@@ -1,0 +1,30 @@
+{
+  "mode": "lexical-hints-only",
+  "filesScanned": 1,
+  "scannedLines": 3,
+  "matchedHints": 4,
+  "truncated": false,
+  "findings": [
+    {
+      "path": "src/profile.ts",
+      "line": 1,
+      "rule": "contact-field"
+    },
+    {
+      "path": "src/profile.ts",
+      "line": 2,
+      "rule": "contact-field"
+    },
+    {
+      "path": "src/profile.ts",
+      "line": 2,
+      "rule": "logging-hint"
+    },
+    {
+      "path": "src/profile.ts",
+      "line": 3,
+      "rule": "external-transfer-hint"
+    }
+  ],
+  "reviewRequired": true
+}

@@ -1,0 +1,22 @@
+{
+  "timeline": [
+    {
+      "ref": "E-01",
+      "eventDate": "2026-01-01",
+      "hashSupplied": true
+    },
+    {
+      "ref": "E-02",
+      "eventDate": "2026-02-01",
+      "hashSupplied": true
+    }
+  ],
+  "duplicateDigestGroups": [
+    [
+      "E-02",
+      "E-01"
+    ]
+  ],
+  "authenticityVerified": false,
+  "hashesRecomputed": false
+}

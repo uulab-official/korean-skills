@@ -1,0 +1,19 @@
+{
+  "purposes": [
+    {
+      "purpose": "marketing",
+      "currentVersion": "v2",
+      "recordedVersion": "v1",
+      "state": "version-review-required",
+      "lastSequence": 1
+    },
+    {
+      "purpose": "analytics",
+      "currentVersion": "v1",
+      "recordedVersion": null,
+      "state": "withdrawn",
+      "lastSequence": 3
+    }
+  ],
+  "legalBasisVerified": false
+}

@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "orderId": "A",
+      "expectedWon": 1000,
+      "actualWon": 1000,
+      "deltaWon": 0,
+      "state": "matched"
+    },
+    {
+      "orderId": "B",
+      "expectedWon": 2000,
+      "actualWon": null,
+      "deltaWon": -2000,
+      "state": "missing"
+    },
+    {
+      "orderId": "C",
+      "expectedWon": null,
+      "actualWon": 300,
+      "deltaWon": 300,
+      "state": "unexpected"
+    }
+  ],
+  "expectedWon": 3000,
+  "actualWon": 1300,
+  "deltaWon": -1700,
+  "unmatchedCount": 2
+}

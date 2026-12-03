@@ -1,0 +1,29 @@
+{
+  "expected": [
+    {
+      "orderId": "A",
+      "won": 1000
+    },
+    {
+      "orderId": "B",
+      "won": 2000
+    }
+  ],
+  "transactions": [
+    {
+      "transactionId": "T1",
+      "orderId": "A",
+      "won": 1200
+    },
+    {
+      "transactionId": "T2",
+      "orderId": "A",
+      "won": -200
+    },
+    {
+      "transactionId": "T3",
+      "orderId": "C",
+      "won": 300
+    }
+  ]
+}

@@ -1,0 +1,590 @@
+[
+  {
+    "skill": "kr-privacy-audit",
+    "input": {
+      "files": [
+        {
+          "path": "src/profile.ts",
+          "content": "const email = input.email;\nconsole.log(email);\nfetch('/api/profile');"
+        }
+      ]
+    },
+    "expected": {
+      "mode": "lexical-hints-only",
+      "filesScanned": 1,
+      "scannedLines": 3,
+      "matchedHints": 4,
+      "truncated": false,
+      "findings": [
+        {
+          "path": "src/profile.ts",
+          "line": 1,
+          "rule": "contact-field"
+        },
+        {
+          "path": "src/profile.ts",
+          "line": 2,
+          "rule": "contact-field"
+        },
+        {
+          "path": "src/profile.ts",
+          "line": 2,
+          "rule": "logging-hint"
+        },
+        {
+          "path": "src/profile.ts",
+          "line": 3,
+          "rule": "external-transfer-hint"
+        }
+      ],
+      "reviewRequired": true
+    },
+    "invalid": {
+      "files": [
+        {
+          "path": "../secret",
+          "content": "abc"
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-service-launch",
+    "input": {
+      "items": []
+    },
+    "expected": {
+      "state": "review-required",
+      "items": [
+        {
+          "key": "data-inventory",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "privacy-notice",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "terms",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "consent",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "account-deletion",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "retention",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "payment-refund",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "accessibility",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "security",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "store-review",
+          "status": "unknown",
+          "evidenceRef": null
+        }
+      ],
+      "unresolved": [
+        "data-inventory",
+        "privacy-notice",
+        "terms",
+        "consent",
+        "account-deletion",
+        "retention",
+        "payment-refund",
+        "accessibility",
+        "security",
+        "store-review"
+      ],
+      "legalApproval": false
+    },
+    "invalid": {
+      "items": [
+        {
+          "key": "privacy-notice",
+          "status": "reviewed"
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-ecommerce-compliance",
+    "input": {
+      "items": [
+        {
+          "key": "product-disclosure",
+          "status": "reviewed",
+          "evidenceRef": "DOC-001"
+        }
+      ]
+    },
+    "expected": {
+      "state": "review-required",
+      "items": [
+        {
+          "key": "seller-disclosure",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "product-disclosure",
+          "status": "reviewed",
+          "evidenceRef": "DOC-001"
+        },
+        {
+          "key": "certification",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "price-shipping",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "order-payment",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "returns-refunds",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "privacy",
+          "status": "unknown",
+          "evidenceRef": null
+        },
+        {
+          "key": "customer-support",
+          "status": "unknown",
+          "evidenceRef": null
+        }
+      ],
+      "unresolved": [
+        "seller-disclosure",
+        "certification",
+        "price-shipping",
+        "order-payment",
+        "returns-refunds",
+        "privacy",
+        "customer-support"
+      ],
+      "legalApproval": false
+    },
+    "invalid": {
+      "items": [
+        {
+          "key": "fake",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-consent-history",
+    "input": {
+      "purposes": [
+        {
+          "purpose": "marketing",
+          "versions": [
+            "v1",
+            "v2"
+          ],
+          "currentVersion": "v2"
+        },
+        {
+          "purpose": "analytics",
+          "versions": [
+            "v1"
+          ],
+          "currentVersion": "v1"
+        }
+      ],
+      "events": [
+        {
+          "eventId": "e1",
+          "sequence": 1,
+          "purpose": "marketing",
+          "action": "grant",
+          "version": "v1",
+          "at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "eventId": "e2",
+          "sequence": 2,
+          "purpose": "analytics",
+          "action": "grant",
+          "version": "v1",
+          "at": "2026-01-01T00:00:01Z"
+        },
+        {
+          "eventId": "e3",
+          "sequence": 3,
+          "purpose": "analytics",
+          "action": "withdraw",
+          "at": "2026-01-01T00:00:02Z"
+        }
+      ]
+    },
+    "expected": {
+      "purposes": [
+        {
+          "purpose": "marketing",
+          "currentVersion": "v2",
+          "recordedVersion": "v1",
+          "state": "version-review-required",
+          "lastSequence": 1
+        },
+        {
+          "purpose": "analytics",
+          "currentVersion": "v1",
+          "recordedVersion": null,
+          "state": "withdrawn",
+          "lastSequence": 3
+        }
+      ],
+      "legalBasisVerified": false
+    },
+    "invalid": {
+      "purposes": [
+        {
+          "purpose": "p",
+          "versions": [
+            "v1"
+          ],
+          "currentVersion": "v2"
+        }
+      ],
+      "events": []
+    }
+  },
+  {
+    "skill": "kr-product-disclosure",
+    "input": {
+      "required": [
+        {
+          "key": "material",
+          "allowNotApplicable": false
+        },
+        {
+          "key": "certification",
+          "allowNotApplicable": true
+        }
+      ],
+      "fields": [
+        {
+          "key": "material",
+          "status": "provided",
+          "evidenceRef": "DOC-01"
+        }
+      ]
+    },
+    "expected": {
+      "fields": [
+        {
+          "key": "material",
+          "status": "provided",
+          "evidenceRef": "DOC-01"
+        },
+        {
+          "key": "certification",
+          "status": "unknown",
+          "evidenceRef": null
+        }
+      ],
+      "missing": [
+        "certification"
+      ],
+      "requirementsVerifiedByTool": false
+    },
+    "invalid": {
+      "required": [
+        {
+          "key": "material",
+          "allowNotApplicable": false
+        }
+      ],
+      "fields": [
+        {
+          "key": "material",
+          "status": "not-applicable",
+          "evidenceRef": "DOC-1"
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-evidence-organizer",
+    "input": {
+      "records": [
+        {
+          "ref": "E-02",
+          "eventDate": "2026-02-01",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "ref": "E-01",
+          "eventDate": "2026-01-01",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    "expected": {
+      "timeline": [
+        {
+          "ref": "E-01",
+          "eventDate": "2026-01-01",
+          "hashSupplied": true
+        },
+        {
+          "ref": "E-02",
+          "eventDate": "2026-02-01",
+          "hashSupplied": true
+        }
+      ],
+      "duplicateDigestGroups": [
+        [
+          "E-02",
+          "E-01"
+        ]
+      ],
+      "authenticityVerified": false,
+      "hashesRecomputed": false
+    },
+    "invalid": {
+      "records": [
+        {
+          "ref": "E1",
+          "eventDate": "2026-02-30"
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-kst-deadline",
+    "input": {
+      "deadline": "2026-12-04T09:00:00+09:00",
+      "asOf": "2026-12-03T23:00:00Z"
+    },
+    "expected": {
+      "deadlineKST": "2026-12-04T09:00:00.000+09:00",
+      "asOfKST": "2026-12-04T08:00:00.000+09:00",
+      "state": "upcoming",
+      "remainingSeconds": 3600,
+      "calendarExtensionApplied": false
+    },
+    "invalid": {
+      "deadline": "2026-02-30T09:00:00+09:00",
+      "asOf": "2026-02-01T00:00:00Z"
+    }
+  },
+  {
+    "skill": "kr-business-number-format",
+    "input": {
+      "value": "000-00-00000"
+    },
+    "expected": {
+      "formatValid": true,
+      "masked": "***-**-*****",
+      "checksumChecked": false,
+      "registrationStatusVerified": false
+    },
+    "invalid": {
+      "value": 123
+    }
+  },
+  {
+    "skill": "kr-korean-csv",
+    "input": {
+      "text": "﻿상품,수량,비고\r\n\"가,나\",2,\"첫줄\r\n둘째줄\"\r\n다,1,=1+1\r\n"
+    },
+    "expected": {
+      "headers": [
+        "상품",
+        "수량",
+        "비고"
+      ],
+      "rows": [
+        [
+          "가,나",
+          "2",
+          "첫줄\r\n둘째줄"
+        ],
+        [
+          "다",
+          "1",
+          "=1+1"
+        ]
+      ],
+      "formulaRisk": [
+        {
+          "row": 3,
+          "column": 3
+        }
+      ],
+      "valuesEvaluated": false
+    },
+    "invalid": {
+      "text": "품목,수량\n\"열림,2"
+    }
+  },
+  {
+    "skill": "kr-korean-currency",
+    "input": {
+      "won": 123456789
+    },
+    "expected": {
+      "won": 123456789,
+      "comma": "123,456,789원",
+      "koreanUnits": "1억 2345만 6789원"
+    },
+    "invalid": {
+      "won": 1.25
+    }
+  },
+  {
+    "skill": "kr-settlement-reconcile",
+    "input": {
+      "expected": [
+        {
+          "orderId": "A",
+          "won": 1000
+        },
+        {
+          "orderId": "B",
+          "won": 2000
+        }
+      ],
+      "transactions": [
+        {
+          "transactionId": "T1",
+          "orderId": "A",
+          "won": 1200
+        },
+        {
+          "transactionId": "T2",
+          "orderId": "A",
+          "won": -200
+        },
+        {
+          "transactionId": "T3",
+          "orderId": "C",
+          "won": 300
+        }
+      ]
+    },
+    "expected": {
+      "rows": [
+        {
+          "orderId": "A",
+          "expectedWon": 1000,
+          "actualWon": 1000,
+          "deltaWon": 0,
+          "state": "matched"
+        },
+        {
+          "orderId": "B",
+          "expectedWon": 2000,
+          "actualWon": null,
+          "deltaWon": -2000,
+          "state": "missing"
+        },
+        {
+          "orderId": "C",
+          "expectedWon": null,
+          "actualWon": 300,
+          "deltaWon": 300,
+          "state": "unexpected"
+        }
+      ],
+      "expectedWon": 3000,
+      "actualWon": 1300,
+      "deltaWon": -1700,
+      "unmatchedCount": 2
+    },
+    "invalid": {
+      "expected": [],
+      "transactions": [
+        {
+          "transactionId": "T",
+          "orderId": "A",
+          "won": 1
+        },
+        {
+          "transactionId": "T",
+          "orderId": "A",
+          "won": 1
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-source-evidence",
+    "input": {
+      "asOf": "2026-12-03",
+      "records": [
+        {
+          "ref": "SRC-1",
+          "effectiveFrom": "2026-01-01",
+          "effectiveTo": "2026-11-30",
+          "accessedOn": "2026-12-01",
+          "verification": "verified"
+        },
+        {
+          "ref": "SRC-2",
+          "verification": "unverified"
+        }
+      ]
+    },
+    "expected": {
+      "asOf": "2026-12-03",
+      "records": [
+        {
+          "ref": "SRC-1",
+          "status": "expired"
+        },
+        {
+          "ref": "SRC-2",
+          "status": "review-required"
+        }
+      ],
+      "externalSourcesChecked": false
+    },
+    "invalid": {
+      "asOf": "2026-12-03",
+      "records": [
+        {
+          "ref": "SRC",
+          "verification": "verified",
+          "effectiveFrom": "2026-12-10",
+          "effectiveTo": "2026-01-01"
+        }
+      ]
+    }
+  }
+]

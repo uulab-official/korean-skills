@@ -1,0 +1,68 @@
+{
+  "state": "review-required",
+  "items": [
+    {
+      "key": "data-inventory",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "privacy-notice",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "terms",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "consent",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "account-deletion",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "retention",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "payment-refund",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "accessibility",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "security",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "store-review",
+      "status": "unknown",
+      "evidenceRef": null
+    }
+  ],
+  "unresolved": [
+    "data-inventory",
+    "privacy-notice",
+    "terms",
+    "consent",
+    "account-deletion",
+    "retention",
+    "payment-refund",
+    "accessibility",
+    "security",
+    "store-review"
+  ],
+  "legalApproval": false
+}

@@ -1,0 +1,18 @@
+{
+  "fields": [
+    {
+      "key": "material",
+      "status": "provided",
+      "evidenceRef": "DOC-01"
+    },
+    {
+      "key": "certification",
+      "status": "unknown",
+      "evidenceRef": null
+    }
+  ],
+  "missing": [
+    "certification"
+  ],
+  "requirementsVerifiedByTool": false
+}

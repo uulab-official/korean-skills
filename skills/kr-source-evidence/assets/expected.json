@@ -1,0 +1,14 @@
+{
+  "asOf": "2026-12-03",
+  "records": [
+    {
+      "ref": "SRC-1",
+      "status": "expired"
+    },
+    {
+      "ref": "SRC-2",
+      "status": "review-required"
+    }
+  ],
+  "externalSourcesChecked": false
+}

@@ -1,0 +1,8 @@
+{
+  "files": [
+    {
+      "path": "src/profile.ts",
+      "content": "const email = input.email;\nconsole.log(email);\nfetch('/api/profile');"
+    }
+  ]
+}

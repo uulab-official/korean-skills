@@ -1,0 +1,16 @@
+{
+  "asOf": "2026-12-03",
+  "records": [
+    {
+      "ref": "SRC-1",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-11-30",
+      "accessedOn": "2026-12-01",
+      "verification": "verified"
+    },
+    {
+      "ref": "SRC-2",
+      "verification": "unverified"
+    }
+  ]
+}

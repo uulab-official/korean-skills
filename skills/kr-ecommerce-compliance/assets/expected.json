@@ -1,0 +1,55 @@
+{
+  "state": "review-required",
+  "items": [
+    {
+      "key": "seller-disclosure",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "product-disclosure",
+      "status": "reviewed",
+      "evidenceRef": "DOC-001"
+    },
+    {
+      "key": "certification",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "price-shipping",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "order-payment",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "returns-refunds",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "privacy",
+      "status": "unknown",
+      "evidenceRef": null
+    },
+    {
+      "key": "customer-support",
+      "status": "unknown",
+      "evidenceRef": null
+    }
+  ],
+  "unresolved": [
+    "seller-disclosure",
+    "certification",
+    "price-shipping",
+    "order-payment",
+    "returns-refunds",
+    "privacy",
+    "customer-support"
+  ],
+  "legalApproval": false
+}

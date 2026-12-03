@@ -1,6 +1,6 @@
 # 로컬 실행 도구
 
-13종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
+25종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
 
 ## kr-quotation
 
@@ -120,3 +120,111 @@ node scripts/run.mjs < assets/example.json
 ```
 
 요율·세목·수수료는 자동 갱신하거나 적합성을 판단하지 않습니다. 금액은 원 단위의 안전한 정수, basis points는 1/10000, 계산 중간값은 BigInt를 사용합니다. 실제 신고·승인·발급·주문을 수행하지 않습니다.
+
+## kr-privacy-audit
+
+입력 files는 사용자가 승인한 비밀 제거 텍스트의 상대 경로 라벨과 content 배열이다. 파일 시스템·네트워크에 접근하지 않고 개인정보 필드, 추적 SDK, 전송·로그·저장 힌트를 줄 번호와 분류로만 반환한다. 원문은 출력하지 않는다. 문맥·호출 그래프·런타임을 분석하지 않으므로 오탐/누락이 있으며 준법 진단이 아니다. 최대 파일 200개, 합계 800,000자.
+
+```sh
+cd skills/kr-privacy-audit
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-service-launch
+
+10개 출시 검토 영역의 증빙 상태를 종합한다. items[].key는 예제/빈 결과의 키를 사용하고 status는 unknown, issue, reviewed, not-applicable 중 하나. reviewed/not-applicable는 가명 evidenceRef 필수. 모두 정리되어도 evidence-recorded일 뿐 법적 승인/스토어 통과를 뜻하지 않는다.
+
+```sh
+cd skills/kr-service-launch
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-ecommerce-compliance
+
+온라인 판매의 8개 검토 영역을 증빙 상태별로 정리한다. items[].key는 빈 결과의 키를 사용한다. reviewed/not-applicable는 evidenceRef가 필요하다. 해당 체크리스트는 법령상 완전한 의무 목록이 아니다.
+
+```sh
+cd skills/kr-ecommerce-compliance
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-consent-history
+
+한 가명 주체에 한정된 이벤트 재구성 도구. purposes는 허용 버전과 현 버전, events는 고유 eventId, 증가 sequence, 시간대 포함 at, purpose, grant/withdraw, grant 시 version을 입력한다. 버전 변경 시 version-review-required로 표시한다. 데이터베이스·감사 무결성·법적 동의 유효성을 판단하지 않는다.
+
+```sh
+cd skills/kr-consent-history
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-product-disclosure
+
+공식 고시와 채널별 기준을 사용자가 확인하여 required 필드 키·해당없음 가능 여부를 입력한다. fields는 제공 여부와 증빙 참조만 담는다. 필수 항목 누락과 무근거 해당없음을 구분한다. 고시 자체를 조회하거나 인증 진위를 판정하지 않는다.
+
+```sh
+cd skills/kr-product-disclosure
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-evidence-organizer
+
+가명 증거 ref, 사건 날짜 YYYY-MM-DD, 선택적으로 외부에서 계산한 SHA-256을 입력한다. 날짜순 타임라인과 동일 해시 후보를 반환한다. 파일을 읽거나 해시를 다시 계산하지 않으며 증거 진정성·법적 효력을 판단하지 않는다.
+
+```sh
+cd skills/kr-evidence-organizer
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-kst-deadline
+
+시간대 명시 ISO timestamp 두 개로 한국 시간 및 남은 초를 산출한다. 시스템 현재 시간을 암묵적으로 사용하지 않는다. 공휴일·기관별 기한 연장·법정 기간 계산 미지원.
+
+```sh
+cd skills/kr-kst-deadline
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-business-number-format
+
+10자리 또는 3-2-5 하이픈 형식인지 검사한다. 원문을 출력하지 않고 완전 마스킹한다. 체크섬, 실존, 사업자 상태·휴폐업은 확인하지 않는다. 필요한 경우 국세청 공식 조회를 별도로 사용한다.
+
+```sh
+cd skills/kr-business-number-format
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-korean-csv
+
+UTF-8 문자열의 BOM, 쉼표, 인용부호, 이스케이프된 인용부호, CRLF와 인용 내부 줄바꿈을 파싱한다. JSON 배열로 원문 셀을 반환하며 수식 후보 좌표를 표시한다. 엑셀 수식 평가·인코딩 변환·CSV 재출력 미지원. 비식별 CSV만 입력한다.
+
+```sh
+cd skills/kr-korean-csv
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-korean-currency
+
+안전한 정수 범위의 KRW를 천 단위 구분 및 만·억·조·경 그룹 표시로 변환한다. 외환 환산, 한글 법정 증서 표기, 소수 단위 금액 처리 미지원.
+
+```sh
+cd skills/kr-korean-currency
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-settlement-reconcile
+
+동일 기간/정산 기준의 원 단위 예상 정산액과 거래 이벤트를 입력한다. 주문당 기대값 1개, 거래 ID 고유, 환불은 음수. 주문별 차이와 미매칭을 표시한다. 실제 PG·쇼핑몰 조회, 정산세액·수수료 산정은 하지 않는다.
+
+```sh
+cd skills/kr-settlement-reconcile
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-source-evidence
+
+사용자가 확인한 출처의 참조 ID와 조회일, 적용 시작/종료일(종료일 포함), 검증 여부를 기준일에 대조한다. 공식 자료 자체를 가져오거나 사실을 검증하지 않는다. 법령·공고·요율 버전 관리의 보조 도구.
+
+```sh
+cd skills/kr-source-evidence
+node scripts/run.mjs < assets/example.json
+```

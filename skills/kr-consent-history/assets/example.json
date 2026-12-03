@@ -1,0 +1,44 @@
+{
+  "purposes": [
+    {
+      "purpose": "marketing",
+      "versions": [
+        "v1",
+        "v2"
+      ],
+      "currentVersion": "v2"
+    },
+    {
+      "purpose": "analytics",
+      "versions": [
+        "v1"
+      ],
+      "currentVersion": "v1"
+    }
+  ],
+  "events": [
+    {
+      "eventId": "e1",
+      "sequence": 1,
+      "purpose": "marketing",
+      "action": "grant",
+      "version": "v1",
+      "at": "2026-01-01T00:00:00Z"
+    },
+    {
+      "eventId": "e2",
+      "sequence": 2,
+      "purpose": "analytics",
+      "action": "grant",
+      "version": "v1",
+      "at": "2026-01-01T00:00:01Z"
+    },
+    {
+      "eventId": "e3",
+      "sequence": 3,
+      "purpose": "analytics",
+      "action": "withdraw",
+      "at": "2026-01-01T00:00:02Z"
+    }
+  ]
+}

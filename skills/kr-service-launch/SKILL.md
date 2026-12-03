@@ -4,7 +4,7 @@ description: "한국 서비스 출시 점검 업무를 한국 환경에 맞춰 �
 license: Apache-2.0
 metadata:
   author: uulab
-  version: "0.1.0"
+  version: "0.2.0"
   category: developer
 ---
 
@@ -36,3 +36,15 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 로컬 실행 도구
+
+Node.js 22 이상. 이 스킬의 폴더에서 실행한다. 표준 입력 JSON / 표준 출력 JSON. 외부 네트워크와 별도 패키지 불필요.
+
+```sh
+node scripts/run.mjs < assets/example.json
+```
+
+10개 출시 검토 영역의 증빙 상태를 종합한다. items[].key는 예제/빈 결과의 키를 사용하고 status는 unknown, issue, reviewed, not-applicable 중 하나. reviewed/not-applicable는 가명 evidenceRef 필수. 모두 정리되어도 evidence-recorded일 뿐 법적 승인/스토어 통과를 뜻하지 않는다.
+
+예제 및 기대 결과는 `assets/example.json`, `assets/expected.json`에 있다. 모든 예제는 합성 자료다. 입력 오류 시 종료 코드 1과 오류 메시지를 반환한다. 운영 비밀·원문 개인정보를 입력 파일, 명령 인자, 로그 또는 Git 저장소에 남기지 않는다.

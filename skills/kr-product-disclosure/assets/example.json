@@ -1,0 +1,19 @@
+{
+  "required": [
+    {
+      "key": "material",
+      "allowNotApplicable": false
+    },
+    {
+      "key": "certification",
+      "allowNotApplicable": true
+    }
+  ],
+  "fields": [
+    {
+      "key": "material",
+      "status": "provided",
+      "evidenceRef": "DOC-01"
+    }
+  ]
+}
