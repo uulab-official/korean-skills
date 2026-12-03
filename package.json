@@ -1,0 +1,14 @@
+{
+  "name": "@uulab/korean-skills",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node scripts/validate.mjs && node --test"
+  },
+  "license": "Apache-2.0"
+}

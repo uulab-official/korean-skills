@@ -1,0 +1,872 @@
+{
+  "version": "0.1.0",
+  "language": "ko-KR",
+  "skills": [
+    {
+      "name": "kr-business-registration",
+      "title": "사업자등록 준비",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "사업자등록 준비 업무를 한국 환경에 맞춰 수행한다. 사업자등록, 개인사업자, 사업 개시 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-corporation-setup",
+      "title": "법인 설립 준비",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "법인 설립 준비 업무를 한국 환경에 맞춰 수행한다. 주식회사 설립, 공동창업, 정관 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-industry-code",
+      "title": "업종코드 확인",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "업종코드 확인 업무를 한국 환경에 맞춰 수행한다. 업종코드, 업태 종목, 한국표준산업분류 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-business-plan",
+      "title": "사업계획서",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "사업계획서 업무를 한국 환경에 맞춰 수행한다. 사업계획서, 창업계획, 투자 제안 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-government-application",
+      "title": "정부지원사업 신청 준비",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "정부지원사업 신청 준비 업무를 한국 환경에 맞춰 수행한다. 지원사업, K-Startup, 기업마당, 창업지원 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-quotation",
+      "title": "견적서 작성",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "견적서 작성 업무를 한국 환경에 맞춰 수행한다. 견적서, 공급가액, 견적 품목 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-transaction-statement",
+      "title": "거래명세서 작성",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "거래명세서 작성 업무를 한국 환경에 맞춰 수행한다. 거래명세서, 납품내역, 거래내역 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-business-profit",
+      "title": "사업 수익성 분석",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "사업 수익성 분석 업무를 한국 환경에 맞춰 수행한다. 손익분기점, 매출 비용, 사업 수익 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-trademark-prep",
+      "title": "상표출원 준비",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "상표출원 준비 업무를 한국 환경에 맞춰 수행한다. 상표등록, 브랜드명, 지정상품 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-business-closure",
+      "title": "폐업 준비",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "폐업 준비 업무를 한국 환경에 맞춰 수행한다. 폐업 신고, 사업 정리, 서비스 종료 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.nts.go.kr/",
+        "https://www.k-startup.go.kr/",
+        "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-contract-review",
+      "title": "계약서 검토 보조",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "계약서 검토 보조 업무를 한국 환경에 맞춰 수행한다. 계약서 검토, 위험 조항, 특약 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-certified-mail",
+      "title": "내용증명 작성",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "내용증명 작성 업무를 한국 환경에 맞춰 수행한다. 내용증명, 이행 촉구, 계약 해지 통지 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-privacy-policy",
+      "title": "개인정보처리방침 초안",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "개인정보처리방침 초안 업무를 한국 환경에 맞춰 수행한다. 개인정보처리방침, PIPA, 개인정보 수집 안내 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-terms-of-service",
+      "title": "이용약관 초안",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "이용약관 초안 업무를 한국 환경에 맞춰 수행한다. 서비스 이용약관, 회원약관, 구독 약관 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-payment-order",
+      "title": "지급명령 준비",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "지급명령 준비 업무를 한국 환경에 맞춰 수행한다. 지급명령, 채권 회수, 미수금 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-evidence-organizer",
+      "title": "증거자료 정리",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "증거자료 정리 업무를 한국 환경에 맞춰 수행한다. 소송 증거, 사건 타임라인, 증거목록 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-consumer-dispute",
+      "title": "소비자 분쟁 대응",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "소비자 분쟁 대응 업무를 한국 환경에 맞춰 수행한다. 환불 분쟁, 하자, 소비자 상담 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-law-diff",
+      "title": "법령 개정 비교",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "법령 개정 비교 업무를 한국 환경에 맞춰 수행한다. 법령 개정, 신구조문대비표, 시행일 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.law.go.kr/",
+        "https://www.scourt.go.kr/",
+        "https://www.pipc.go.kr/",
+        "https://www.ftc.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-vat-estimate",
+      "title": "부가세 예상 계산",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "부가세 예상 계산 업무를 한국 환경에 맞춰 수행한다. 부가세, 공급가액, 매입세액 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-income-tax-prep",
+      "title": "종합소득세 자료 정리",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "종합소득세 자료 정리 업무를 한국 환경에 맞춰 수행한다. 종합소득세, 소득 신고 준비, 필요경비 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-withholding-estimate",
+      "title": "원천징수 예상 계산",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "원천징수 예상 계산 업무를 한국 환경에 맞춰 수행한다. 원천징수, 프리랜서 소득, 지급액 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-payroll-statement",
+      "title": "급여명세서",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "급여명세서 업무를 한국 환경에 맞춰 수행한다. 급여명세서, 임금명세서, 공제내역 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-severance-estimate",
+      "title": "퇴직금 예상 계산",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "퇴직금 예상 계산 업무를 한국 환경에 맞춰 수행한다. 퇴직금, 계속근로기간, 평균임금 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-annual-leave",
+      "title": "연차 계산 보조",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "연차 계산 보조 업무를 한국 환경에 맞춰 수행한다. 연차, 유급휴가, 입사일 연차 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-employment-contract",
+      "title": "근로계약서 초안",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "근로계약서 초안 업무를 한국 환경에 맞춰 수행한다. 근로계약서, 아르바이트 계약, 근로조건 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-tax-calendar",
+      "title": "세무 일정 관리",
+      "category": "finance",
+      "categoryTitle": "세무·회계·노무",
+      "description": "세무 일정 관리 업무를 한국 환경에 맞춰 수행한다. 세무 일정, 부가세 신고일, 원천세 일정 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.nts.go.kr/",
+        "https://www.hometax.go.kr/",
+        "https://www.moel.go.kr/",
+        "https://www.law.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-kakao-login",
+      "title": "카카오 로그인",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "카카오 로그인 업무를 한국 환경에 맞춰 수행한다. 카카오 OAuth, 카카오 로그인 연동 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-naver-login",
+      "title": "네이버 로그인",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "네이버 로그인 업무를 한국 환경에 맞춰 수행한다. 네이버 아이디 로그인, Naver OAuth 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-pass-verification",
+      "title": "PASS 본인확인 연동",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "PASS 본인확인 연동 업무를 한국 환경에 맞춰 수행한다. 휴대폰 본인확인, PASS, CI DI 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-payment-integration",
+      "title": "국내 결제 연동",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "국내 결제 연동 업무를 한국 환경에 맞춰 수행한다. PG, 토스페이먼츠, 포트원, 결제 취소 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-road-address",
+      "title": "도로명주소 연동",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "도로명주소 연동 업무를 한국 환경에 맞춰 수행한다. 도로명주소, 우편번호, 주소 검색 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-pii-masking",
+      "title": "개인정보 마스킹",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "개인정보 마스킹 업무를 한국 환경에 맞춰 수행한다. 전화번호 마스킹, 주민번호, 계좌번호 가리기 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-consent-history",
+      "title": "동의 이력 관리",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "동의 이력 관리 업무를 한국 환경에 맞춰 수행한다. 약관 동의 이력, 개인정보 동의 철회 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-korean-search",
+      "title": "한국어 검색",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "한국어 검색 업무를 한국 환경에 맞춰 수행한다. 한글 검색, 초성 검색, 조사, 띄어쓰기 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-web-accessibility",
+      "title": "한국형 접근성 점검",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "한국형 접근성 점검 업무를 한국 환경에 맞춰 수행한다. KWCAG, 웹 접근성, 스크린리더 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-service-launch",
+      "title": "한국 서비스 출시 점검",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "한국 서비스 출시 점검 업무를 한국 환경에 맞춰 수행한다. 한국 앱 출시, 웹서비스 출시, 서비스 출시 준비 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-privacy-audit",
+      "title": "소스코드 개인정보 점검",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "소스코드 개인정보 점검 업무를 한국 환경에 맞춰 수행한다. 개인정보 감사, SDK 데이터 흐름, 소스코드 PII 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-auth-integration",
+      "title": "국내 인증 통합 설계",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "국내 인증 통합 설계 업무를 한국 환경에 맞춰 수행한다. 국내 소셜 로그인, 본인확인, 인증 설계 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-pii-security",
+      "title": "개인정보 접근권한·조회 이력",
+      "category": "developer",
+      "categoryTitle": "개발자·서비스 출시",
+      "description": "개인정보 접근권한·조회 이력 업무를 한국 환경에 맞춰 수행한다. 개인정보 권한, 식별정보 보기, 마스킹 해제 사유 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.pipc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.privacy.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-smartstore-listing",
+      "title": "스마트스토어 상품등록 준비",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "스마트스토어 상품등록 준비 업무를 한국 환경에 맞춰 수행한다. 스마트스토어 상품등록, 네이버 셀러 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-coupang-listing",
+      "title": "쿠팡 상품등록 준비",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "쿠팡 상품등록 준비 업무를 한국 환경에 맞춰 수행한다. 쿠팡 윙, 상품 등록, 옵션 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-product-disclosure",
+      "title": "상품정보제공고시",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "상품정보제공고시 업무를 한국 환경에 맞춰 수행한다. 상품정보제공고시, 온라인 상품 필수 표시 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-seller-profit",
+      "title": "판매 마진 계산",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "판매 마진 계산 업무를 한국 환경에 맞춰 수행한다. 스마트스토어 마진, 쿠팡 수수료, 배송비, 판매 이익 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-kc-certification",
+      "title": "KC 인증 대상 확인",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "KC 인증 대상 확인 업무를 한국 환경에 맞춰 수행한다. KC 인증, 어린이제품, 전기용품, 생활용품 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-product-detail",
+      "title": "상품 상세페이지",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "상품 상세페이지 업무를 한국 환경에 맞춰 수행한다. 상세페이지, 상품 설명, 옵션 안내 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-return-policy",
+      "title": "반품·교환 정책",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "반품·교환 정책 업무를 한국 환경에 맞춰 수행한다. 반품 정책, 배송비, 청약철회 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-inventory-analysis",
+      "title": "재고 분석",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "재고 분석 업무를 한국 환경에 맞춰 수행한다. 재고, 안전재고, 발주량, 품절 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-ecommerce-compliance",
+      "title": "온라인 판매 종합 점검",
+      "category": "seller",
+      "categoryTitle": "쇼핑몰·셀러",
+      "description": "온라인 판매 종합 점검 업무를 한국 환경에 맞춰 수행한다. 전자상거래 준수, 쇼핑몰 오픈, 통신판매 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.ftc.go.kr/",
+        "https://www.law.go.kr/",
+        "https://www.safetykorea.kr/"
+      ]
+    },
+    {
+      "name": "kr-lease-review",
+      "title": "전월세 계약 점검",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "전월세 계약 점검 업무를 한국 환경에 맞춰 수행한다. 전세 계약, 월세 계약, 임대차 특약 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-jeonse-risk",
+      "title": "전세 위험 신호 확인",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "전세 위험 신호 확인 업무를 한국 환경에 맞춰 수행한다. 전세사기 위험, 깡통전세, 보증금 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-brokerage-fee",
+      "title": "중개수수료 계산 보조",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "중개수수료 계산 보조 업무를 한국 환경에 맞춰 수행한다. 부동산 중개보수, 복비 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-moving-checklist",
+      "title": "이사 체크리스트",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "이사 체크리스트 업무를 한국 환경에 맞춰 수행한다. 이사 준비, 전입신고, 주소 변경 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-welfare-check",
+      "title": "복지지원 대상 확인",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "복지지원 대상 확인 업무를 한국 환경에 맞춰 수행한다. 복지로, 정부24, 지원금, 복지혜택 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-car-cost",
+      "title": "자동차 유지비 비교",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "자동차 유지비 비교 업무를 한국 환경에 맞춰 수행한다. 차량 유지비, 자동차세, 보험, 전기차 충전비 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-wedding-plan",
+      "title": "결혼 준비",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "결혼 준비 업무를 한국 환경에 맞춰 수행한다. 결혼식, 웨딩 예산, 결혼 준비 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-household-budget",
+      "title": "생활비 분석",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "생활비 분석 업무를 한국 환경에 맞춰 수행한다. 가계부, 월 생활비, 고정지출 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.gov.kr/",
+        "https://www.law.go.kr/",
+        "https://www.molit.go.kr/",
+        "https://www.bokjiro.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-hwpx-document",
+      "title": "HWPX 문서 작성 보조",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "HWPX 문서 작성 보조 업무를 한국 환경에 맞춰 수행한다. 한글 문서, HWPX, 한컴 양식 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-official-letter",
+      "title": "공문 작성",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "공문 작성 업무를 한국 환경에 맞춰 수행한다. 공문, 수신 발신, 시행문 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-approval-proposal",
+      "title": "품의서",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "품의서 업무를 한국 환경에 맞춰 수행한다. 품의서, 구매 승인, 지출 승인 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-internal-memo",
+      "title": "기안서",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "기안서 업무를 한국 환경에 맞춰 수행한다. 기안서, 내부 결재, 시행 계획 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-career-description",
+      "title": "경력기술서",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "경력기술서 업무를 한국 환경에 맞춰 수행한다. 경력기술서, 한국 이력서, 직무 경험 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-korean-proofread",
+      "title": "한국어 맞춤법 검수",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "한국어 맞춤법 검수 업무를 한국 환경에 맞춰 수행한다. 맞춤법, 띄어쓰기, 문장 다듬기 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-business-honorifics",
+      "title": "비즈니스 경어체",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "비즈니스 경어체 업무를 한국 환경에 맞춰 수행한다. 경어체, 이메일, 거래처 메시지 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    },
+    {
+      "name": "kr-ceremony-message",
+      "title": "축의·조의 문구",
+      "category": "document",
+      "categoryTitle": "한국형 문서·문화",
+      "description": "축의·조의 문구 업무를 한국 환경에 맞춰 수행한다. 축의금 문구, 조의 문자, 경조사 인사 요청 또는 관련 실무 준비에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.korean.go.kr/",
+        "https://www.gov.kr/",
+        "https://www.hancom.com/"
+      ]
+    }
+  ]
+}
