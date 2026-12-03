@@ -1,0 +1,15 @@
+{
+  "rounding": "half-up",
+  "sales": [
+    {
+      "supply": 100000,
+      "rateBps": 1000
+    }
+  ],
+  "deductiblePurchases": [
+    {
+      "supply": 40000,
+      "rateBps": 1000
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "transactionBase": 300000000,
+  "rateBps": 40,
+  "cap": 1000000,
+  "rounding": "floor"
+}

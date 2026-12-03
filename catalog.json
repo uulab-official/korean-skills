@@ -78,13 +78,14 @@
       "category": "business",
       "categoryTitle": "사업·창업",
       "description": "견적서 작성 업무를 한국 환경에 맞춰 수행한다. 견적서, 공급가액, 견적 품목 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-transaction-statement",
@@ -92,13 +93,14 @@
       "category": "business",
       "categoryTitle": "사업·창업",
       "description": "거래명세서 작성 업무를 한국 환경에 맞춰 수행한다. 거래명세서, 납품내역, 거래내역 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-business-profit",
@@ -106,13 +108,14 @@
       "category": "business",
       "categoryTitle": "사업·창업",
       "description": "사업 수익성 분석 업무를 한국 환경에 맞춰 수행한다. 손익분기점, 매출 비용, 사업 수익 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-trademark-prep",
@@ -260,13 +263,14 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "부가세 예상 계산 업무를 한국 환경에 맞춰 수행한다. 부가세, 공급가액, 매입세액 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-income-tax-prep",
@@ -288,13 +292,14 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "원천징수 예상 계산 업무를 한국 환경에 맞춰 수행한다. 원천징수, 프리랜서 소득, 지급액 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-payroll-statement",
@@ -302,13 +307,14 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "급여명세서 업무를 한국 환경에 맞춰 수행한다. 급여명세서, 임금명세서, 공제내역 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-severance-estimate",
@@ -437,12 +443,13 @@
       "category": "developer",
       "categoryTitle": "개발자·서비스 출시",
       "description": "개인정보 마스킹 업무를 한국 환경에 맞춰 수행한다. 전화번호 마스킹, 주민번호, 계좌번호 가리기 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-consent-history",
@@ -463,12 +470,13 @@
       "category": "developer",
       "categoryTitle": "개발자·서비스 출시",
       "description": "한국어 검색 업무를 한국 환경에 맞춰 수행한다. 한글 검색, 초성 검색, 조사, 띄어쓰기 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-web-accessibility",
@@ -580,12 +588,13 @@
       "category": "seller",
       "categoryTitle": "쇼핑몰·셀러",
       "description": "판매 마진 계산 업무를 한국 환경에 맞춰 수행한다. 스마트스토어 마진, 쿠팡 수수료, 배송비, 판매 이익 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-kc-certification",
@@ -632,12 +641,13 @@
       "category": "seller",
       "categoryTitle": "쇼핑몰·셀러",
       "description": "재고 분석 업무를 한국 환경에 맞춰 수행한다. 재고, 안전재고, 발주량, 품절 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-ecommerce-compliance",
@@ -686,13 +696,14 @@
       "category": "life",
       "categoryTitle": "부동산·생활",
       "description": "중개수수료 계산 보조 업무를 한국 환경에 맞춰 수행한다. 부동산 중개보수, 복비 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-moving-checklist",
@@ -728,13 +739,14 @@
       "category": "life",
       "categoryTitle": "부동산·생활",
       "description": "자동차 유지비 비교 업무를 한국 환경에 맞춰 수행한다. 차량 유지비, 자동차세, 보험, 전기차 충전비 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-wedding-plan",
@@ -756,13 +768,14 @@
       "category": "life",
       "categoryTitle": "부동산·생활",
       "description": "생활비 분석 업무를 한국 환경에 맞춰 수행한다. 가계부, 월 생활비, 고정지출 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.gov.kr/",
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-hwpx-document",

@@ -37,3 +37,18 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 로컬 실행 도구
+Node.js 22 이상. 이 스킬 폴더 안에서 아래 예제를 실행할 수 있다. 네트워크 접근, 외부 API, 패키지 설치가 필요하지 않다.
+
+```sh
+node scripts/run.mjs < assets/example.json
+```
+
+입력은 표준 입력 JSON, 결과는 표준 출력 JSON, 잘못된 입력은 오류 메시지와 non-zero 종료 코드. 지역·거래 유형에 맞는 거래금액 산식, 요율, 한도를 공식 자료로 확인 후 입력. cap=null은 한도 없음. VAT 별도 검토.
+
+합성 예제 입력: `{"transactionBase":300000000,"rateBps":40,"cap":1000000,"rounding":"floor"}`
+
+예제 출력: `{"upperLimitBeforeVat":1000000,"scope":"user-supplied verified transaction base, rate and cap; not an agreed fee"}`
+
+실제 개인정보·비밀값을 명령행 인자나 저장소에 기록하지 않는다. 입력의 적용 근거와 반올림 정책은 공식 자료 확인 후 별도로 기록한다.

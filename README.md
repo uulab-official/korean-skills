@@ -6,7 +6,7 @@ This is an open-source collection of Korea-specific workflows for AI agents. See
 
 > Local-first · 공식 출처 우선 · 검토 가능한 결과 · 사용자 승인 없는 외부 변경 금지
 
-초기 개발 버전입니다. 한국 법령·요율·서비스 API는 계속 변경되므로 작업 시점의 공식 자료를 확인해야 합니다. 법률·세무·노무 관련 결과는 참고용 초안이며 전문가 검토를 대체하지 않습니다.
+초기 개발 버전입니다. 64종 업무 스킬 중 13종은 외부 API 없이 실행 가능한 로컬 도구를 포함합니다. 한국 법령·요율·서비스 API는 계속 변경되므로 작업 시점의 공식 자료를 확인해야 합니다. 법률·세무·노무 관련 결과는 참고용 초안이며 전문가 검토를 대체하지 않습니다.
 
 ## 설치
 
@@ -21,6 +21,7 @@ npx skills add uulab-official/korean-skills --skill kr-service-launch
 ## 문서
 
 - [스킬 카탈로그](docs/catalog.md)
+- [로컬 도구 목록](docs/local-tools.md)
 - [실행 및 검증 가이드](docs/usage.md)
 - [공식 출처 관리 원칙](docs/sources.md)
 - [개발 로드맵](ROADMAP.md)

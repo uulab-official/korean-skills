@@ -37,3 +37,18 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 로컬 실행 도구
+Node.js 22 이상. 이 스킬 폴더 안에서 아래 예제를 실행할 수 있다. 네트워크 접근, 외부 API, 패키지 설치가 필요하지 않다.
+
+```sh
+node scripts/run.mjs < assets/example.json
+```
+
+입력은 표준 입력 JSON, 결과는 표준 출력 JSON, 잘못된 입력은 오류 메시지와 non-zero 종료 코드. 연비/전비는 km/L 또는 km/kWh의 1000배 정수, 가격은 해당 L/kWh 원 단위. 연간 고정비는 실제 견적/확인값 입력.
+
+합성 예제 입력: `{"annualKm":12000,"milliKmPerUnit":12000,"pricePerUnit":1600,"annualFixedCosts":[900000,300000],"annualDepreciation":2000000}`
+
+예제 출력: `{"energyCost":1600000,"annualCashCost":2800000,"annualEconomicCost":4800000,"monthlyCashCost":233333}`
+
+실제 개인정보·비밀값을 명령행 인자나 저장소에 기록하지 않는다. 입력의 적용 근거와 반올림 정책은 공식 자료 확인 후 별도로 기록한다.

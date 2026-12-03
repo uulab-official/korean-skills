@@ -1,0 +1,6 @@
+{
+  "gross": 1000000,
+  "nationalRateBps": 300,
+  "localRateBpsOfGross": 30,
+  "rounding": "floor"
+}

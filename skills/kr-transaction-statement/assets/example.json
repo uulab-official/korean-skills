@@ -1,0 +1,17 @@
+{
+  "rounding": "floor",
+  "lines": [
+    {
+      "kind": "sale",
+      "quantity": 2,
+      "unitPrice": 1000,
+      "taxRateBps": 1000
+    },
+    {
+      "kind": "return",
+      "quantity": 1,
+      "unitPrice": 1000,
+      "taxRateBps": 1000
+    }
+  ]
+}

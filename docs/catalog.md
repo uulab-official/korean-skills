@@ -1,6 +1,6 @@
 # 스킬 카탈로그
 
-총 64종 — 0.1.0 workflow preview. 스킬별 지침은 독립 실행용이며 자동 실행 기능과 법령 검증 범위는 각 스킬을 확인하세요.
+총 64종 — 0.1.0 preview (13 helper-preview, 51 workflow-preview). 스킬별 지침은 독립 실행용이며 자동 실행 기능과 법령 검증 범위는 각 스킬을 확인하세요.
 
 ## 사업·창업 (10)
 
@@ -11,9 +11,9 @@
 | [`kr-industry-code`](../skills/kr-industry-code/SKILL.md) | 업종코드 확인 |
 | [`kr-business-plan`](../skills/kr-business-plan/SKILL.md) | 사업계획서 |
 | [`kr-government-application`](../skills/kr-government-application/SKILL.md) | 정부지원사업 신청 준비 |
-| [`kr-quotation`](../skills/kr-quotation/SKILL.md) | 견적서 작성 |
-| [`kr-transaction-statement`](../skills/kr-transaction-statement/SKILL.md) | 거래명세서 작성 |
-| [`kr-business-profit`](../skills/kr-business-profit/SKILL.md) | 사업 수익성 분석 |
+| [`kr-quotation`](../skills/kr-quotation/SKILL.md) | 견적서 작성 · 로컬 도구 |
+| [`kr-transaction-statement`](../skills/kr-transaction-statement/SKILL.md) | 거래명세서 작성 · 로컬 도구 |
+| [`kr-business-profit`](../skills/kr-business-profit/SKILL.md) | 사업 수익성 분석 · 로컬 도구 |
 | [`kr-trademark-prep`](../skills/kr-trademark-prep/SKILL.md) | 상표출원 준비 |
 | [`kr-business-closure`](../skills/kr-business-closure/SKILL.md) | 폐업 준비 |
 
@@ -34,10 +34,10 @@
 
 | 스킬 | 업무 |
 |---|---|
-| [`kr-vat-estimate`](../skills/kr-vat-estimate/SKILL.md) | 부가세 예상 계산 |
+| [`kr-vat-estimate`](../skills/kr-vat-estimate/SKILL.md) | 부가세 예상 계산 · 로컬 도구 |
 | [`kr-income-tax-prep`](../skills/kr-income-tax-prep/SKILL.md) | 종합소득세 자료 정리 |
-| [`kr-withholding-estimate`](../skills/kr-withholding-estimate/SKILL.md) | 원천징수 예상 계산 |
-| [`kr-payroll-statement`](../skills/kr-payroll-statement/SKILL.md) | 급여명세서 |
+| [`kr-withholding-estimate`](../skills/kr-withholding-estimate/SKILL.md) | 원천징수 예상 계산 · 로컬 도구 |
+| [`kr-payroll-statement`](../skills/kr-payroll-statement/SKILL.md) | 급여명세서 · 로컬 도구 |
 | [`kr-severance-estimate`](../skills/kr-severance-estimate/SKILL.md) | 퇴직금 예상 계산 |
 | [`kr-annual-leave`](../skills/kr-annual-leave/SKILL.md) | 연차 계산 보조 |
 | [`kr-employment-contract`](../skills/kr-employment-contract/SKILL.md) | 근로계약서 초안 |
@@ -52,9 +52,9 @@
 | [`kr-pass-verification`](../skills/kr-pass-verification/SKILL.md) | PASS 본인확인 연동 |
 | [`kr-payment-integration`](../skills/kr-payment-integration/SKILL.md) | 국내 결제 연동 |
 | [`kr-road-address`](../skills/kr-road-address/SKILL.md) | 도로명주소 연동 |
-| [`kr-pii-masking`](../skills/kr-pii-masking/SKILL.md) | 개인정보 마스킹 |
+| [`kr-pii-masking`](../skills/kr-pii-masking/SKILL.md) | 개인정보 마스킹 · 로컬 도구 |
 | [`kr-consent-history`](../skills/kr-consent-history/SKILL.md) | 동의 이력 관리 |
-| [`kr-korean-search`](../skills/kr-korean-search/SKILL.md) | 한국어 검색 |
+| [`kr-korean-search`](../skills/kr-korean-search/SKILL.md) | 한국어 검색 · 로컬 도구 |
 | [`kr-web-accessibility`](../skills/kr-web-accessibility/SKILL.md) | 한국형 접근성 점검 |
 | [`kr-service-launch`](../skills/kr-service-launch/SKILL.md) | 한국 서비스 출시 점검 |
 | [`kr-privacy-audit`](../skills/kr-privacy-audit/SKILL.md) | 소스코드 개인정보 점검 |
@@ -68,11 +68,11 @@
 | [`kr-smartstore-listing`](../skills/kr-smartstore-listing/SKILL.md) | 스마트스토어 상품등록 준비 |
 | [`kr-coupang-listing`](../skills/kr-coupang-listing/SKILL.md) | 쿠팡 상품등록 준비 |
 | [`kr-product-disclosure`](../skills/kr-product-disclosure/SKILL.md) | 상품정보제공고시 |
-| [`kr-seller-profit`](../skills/kr-seller-profit/SKILL.md) | 판매 마진 계산 |
+| [`kr-seller-profit`](../skills/kr-seller-profit/SKILL.md) | 판매 마진 계산 · 로컬 도구 |
 | [`kr-kc-certification`](../skills/kr-kc-certification/SKILL.md) | KC 인증 대상 확인 |
 | [`kr-product-detail`](../skills/kr-product-detail/SKILL.md) | 상품 상세페이지 |
 | [`kr-return-policy`](../skills/kr-return-policy/SKILL.md) | 반품·교환 정책 |
-| [`kr-inventory-analysis`](../skills/kr-inventory-analysis/SKILL.md) | 재고 분석 |
+| [`kr-inventory-analysis`](../skills/kr-inventory-analysis/SKILL.md) | 재고 분석 · 로컬 도구 |
 | [`kr-ecommerce-compliance`](../skills/kr-ecommerce-compliance/SKILL.md) | 온라인 판매 종합 점검 |
 
 ## 부동산·생활 (8)
@@ -81,12 +81,12 @@
 |---|---|
 | [`kr-lease-review`](../skills/kr-lease-review/SKILL.md) | 전월세 계약 점검 |
 | [`kr-jeonse-risk`](../skills/kr-jeonse-risk/SKILL.md) | 전세 위험 신호 확인 |
-| [`kr-brokerage-fee`](../skills/kr-brokerage-fee/SKILL.md) | 중개수수료 계산 보조 |
+| [`kr-brokerage-fee`](../skills/kr-brokerage-fee/SKILL.md) | 중개수수료 계산 보조 · 로컬 도구 |
 | [`kr-moving-checklist`](../skills/kr-moving-checklist/SKILL.md) | 이사 체크리스트 |
 | [`kr-welfare-check`](../skills/kr-welfare-check/SKILL.md) | 복지지원 대상 확인 |
-| [`kr-car-cost`](../skills/kr-car-cost/SKILL.md) | 자동차 유지비 비교 |
+| [`kr-car-cost`](../skills/kr-car-cost/SKILL.md) | 자동차 유지비 비교 · 로컬 도구 |
 | [`kr-wedding-plan`](../skills/kr-wedding-plan/SKILL.md) | 결혼 준비 |
-| [`kr-household-budget`](../skills/kr-household-budget/SKILL.md) | 생활비 분석 |
+| [`kr-household-budget`](../skills/kr-household-budget/SKILL.md) | 생활비 분석 · 로컬 도구 |
 
 ## 한국형 문서·문화 (8)
 

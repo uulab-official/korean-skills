@@ -1,0 +1,11 @@
+{
+  "price": 20000,
+  "costs": [
+    8000,
+    2500,
+    1000
+  ],
+  "feeRateBps": 500,
+  "rounding": "half-up",
+  "fixedCost": 75000
+}

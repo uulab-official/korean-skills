@@ -1,0 +1,10 @@
+{
+  "annualKm": 12000,
+  "milliKmPerUnit": 12000,
+  "pricePerUnit": 1600,
+  "annualFixedCosts": [
+    900000,
+    300000
+  ],
+  "annualDepreciation": 2000000
+}

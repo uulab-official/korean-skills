@@ -9,7 +9,8 @@
 - [ ] Domain expert review for high-stakes skills
 
 ## 0.2 — executable tools
-- [ ] Deterministic calculators with documented inputs and rounding
+- [x] Initial 13 offline helpers with documented inputs and rounding
+- [ ] Expand calculator coverage with independently reviewed domain-specific rules
 - [ ] Privacy code audit adapters and service launch report generation
 - [ ] Korean search fixtures and consent/PII reference schemas
 - [ ] Official API connectors, BYOK, explicit write consent, error handling

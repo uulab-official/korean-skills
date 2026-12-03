@@ -1,0 +1,11 @@
+{
+  "rounding": "half-up",
+  "lines": [
+    {
+      "kind": "sale",
+      "quantity": 2,
+      "unitPrice": 1000,
+      "taxRateBps": 1000
+    }
+  ]
+}

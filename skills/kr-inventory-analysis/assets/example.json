@@ -1,0 +1,10 @@
+{
+  "observedDays": 10,
+  "soldUnits": 50,
+  "stock": 12,
+  "incoming": 0,
+  "reserved": 2,
+  "leadDays": 3,
+  "safetyUnits": 5,
+  "packSize": 6
+}

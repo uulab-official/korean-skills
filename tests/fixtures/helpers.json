@@ -1,0 +1,354 @@
+[
+  {
+    "skill": "kr-quotation",
+    "input": {
+      "rounding": "half-up",
+      "lines": [
+        {
+          "kind": "sale",
+          "quantity": 2,
+          "unitPrice": 1000,
+          "taxRateBps": 1000
+        }
+      ]
+    },
+    "expected": {
+      "lines": [
+        {
+          "supply": 2000,
+          "tax": 200,
+          "total": 2200
+        }
+      ],
+      "supply": 2000,
+      "tax": 200,
+      "total": 2200
+    },
+    "invalid": {
+      "rounding": "half-up",
+      "lines": [
+        {
+          "kind": "sale",
+          "quantity": 0,
+          "unitPrice": 1000,
+          "taxRateBps": 1000
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-transaction-statement",
+    "input": {
+      "rounding": "floor",
+      "lines": [
+        {
+          "kind": "sale",
+          "quantity": 2,
+          "unitPrice": 1000,
+          "taxRateBps": 1000
+        },
+        {
+          "kind": "return",
+          "quantity": 1,
+          "unitPrice": 1000,
+          "taxRateBps": 1000
+        }
+      ]
+    },
+    "expected": {
+      "lines": [
+        {
+          "supply": 2000,
+          "tax": 200,
+          "total": 2200
+        },
+        {
+          "supply": -1000,
+          "tax": -100,
+          "total": -1100
+        }
+      ],
+      "supply": 1000,
+      "tax": 100,
+      "total": 1100
+    },
+    "invalid": {
+      "rounding": "floor",
+      "lines": [
+        {
+          "kind": "sale",
+          "quantity": 1,
+          "unitPrice": 10,
+          "discount": 11,
+          "taxRateBps": 0
+        }
+      ]
+    }
+  },
+  {
+    "skill": "kr-business-profit",
+    "input": {
+      "price": 12000,
+      "variableCost": 7000,
+      "fixedCost": 50000,
+      "units": 12
+    },
+    "expected": {
+      "revenue": 144000,
+      "contributionPerUnit": 5000,
+      "profitBeforeTax": 10000,
+      "breakEvenUnits": 10
+    },
+    "invalid": {
+      "price": 12000,
+      "variableCost": -1,
+      "fixedCost": 100,
+      "units": 1
+    }
+  },
+  {
+    "skill": "kr-vat-estimate",
+    "input": {
+      "rounding": "half-up",
+      "sales": [
+        {
+          "supply": 100000,
+          "rateBps": 1000
+        }
+      ],
+      "deductiblePurchases": [
+        {
+          "supply": 40000,
+          "rateBps": 1000
+        }
+      ]
+    },
+    "expected": {
+      "outputTax": 10000,
+      "deductibleInputTax": 4000,
+      "netEstimate": 6000,
+      "scope": "explicit-rate scenario, not a tax return"
+    },
+    "invalid": {
+      "rounding": "floor",
+      "sales": [
+        {
+          "supply": 100,
+          "rateBps": 10001
+        }
+      ],
+      "deductiblePurchases": []
+    }
+  },
+  {
+    "skill": "kr-withholding-estimate",
+    "input": {
+      "gross": 1000000,
+      "nationalRateBps": 300,
+      "localRateBpsOfGross": 30,
+      "rounding": "floor"
+    },
+    "expected": {
+      "gross": 1000000,
+      "nationalTax": 30000,
+      "localTax": 3000,
+      "net": 967000
+    },
+    "invalid": {
+      "gross": 10,
+      "nationalRateBps": 10000,
+      "localRateBpsOfGross": 10000,
+      "rounding": "floor"
+    }
+  },
+  {
+    "skill": "kr-payroll-statement",
+    "input": {
+      "earnings": [
+        2300000,
+        200000
+      ],
+      "deductions": [
+        100000,
+        50000
+      ]
+    },
+    "expected": {
+      "gross": 2500000,
+      "deductions": 150000,
+      "net": 2350000
+    },
+    "invalid": {
+      "earnings": [
+        100
+      ],
+      "deductions": [
+        101
+      ]
+    }
+  },
+  {
+    "skill": "kr-seller-profit",
+    "input": {
+      "price": 20000,
+      "costs": [
+        8000,
+        2500,
+        1000
+      ],
+      "feeRateBps": 500,
+      "rounding": "half-up",
+      "fixedCost": 75000
+    },
+    "expected": {
+      "fee": 1000,
+      "totalVariableCost": 12500,
+      "contribution": 7500,
+      "marginBps": 3750,
+      "breakEvenUnits": 10
+    },
+    "invalid": {
+      "price": 0,
+      "costs": [],
+      "feeRateBps": 0,
+      "rounding": "floor"
+    }
+  },
+  {
+    "skill": "kr-inventory-analysis",
+    "input": {
+      "observedDays": 10,
+      "soldUnits": 50,
+      "stock": 12,
+      "incoming": 0,
+      "reserved": 2,
+      "leadDays": 3,
+      "safetyUnits": 5,
+      "packSize": 6
+    },
+    "expected": {
+      "inventoryPosition": 10,
+      "leadDemandUnits": 15,
+      "reorderPoint": 20,
+      "suggestedOrderUnits": 12,
+      "stockDaysFloor": 2
+    },
+    "invalid": {
+      "observedDays": 0,
+      "soldUnits": 10,
+      "stock": 1,
+      "leadDays": 3,
+      "safetyUnits": 1
+    }
+  },
+  {
+    "skill": "kr-household-budget",
+    "input": {
+      "income": [
+        3000000
+      ],
+      "expenses": [
+        1000000,
+        500000
+      ],
+      "savings": [
+        300000
+      ]
+    },
+    "expected": {
+      "income": 3000000,
+      "expenses": 1500000,
+      "surplusBeforeSavings": 1500000,
+      "unallocated": 1200000
+    },
+    "invalid": {
+      "income": [
+        -1
+      ],
+      "expenses": []
+    }
+  },
+  {
+    "skill": "kr-car-cost",
+    "input": {
+      "annualKm": 12000,
+      "milliKmPerUnit": 12000,
+      "pricePerUnit": 1600,
+      "annualFixedCosts": [
+        900000,
+        300000
+      ],
+      "annualDepreciation": 2000000
+    },
+    "expected": {
+      "energyCost": 1600000,
+      "annualCashCost": 2800000,
+      "annualEconomicCost": 4800000,
+      "monthlyCashCost": 233333
+    },
+    "invalid": {
+      "annualKm": 1,
+      "milliKmPerUnit": 0,
+      "pricePerUnit": 1,
+      "annualFixedCosts": []
+    }
+  },
+  {
+    "skill": "kr-brokerage-fee",
+    "input": {
+      "transactionBase": 300000000,
+      "rateBps": 40,
+      "cap": 1000000,
+      "rounding": "floor"
+    },
+    "expected": {
+      "upperLimitBeforeVat": 1000000,
+      "scope": "user-supplied verified transaction base, rate and cap; not an agreed fee"
+    },
+    "invalid": {
+      "transactionBase": 100,
+      "rateBps": -1,
+      "rounding": "floor"
+    }
+  },
+  {
+    "skill": "kr-pii-masking",
+    "input": {
+      "type": "phone",
+      "value": "010-0000-1234",
+      "visibleSuffix": 4
+    },
+    "expected": {
+      "masked": "*******1234"
+    },
+    "invalid": {
+      "type": "resident-id",
+      "value": "000000-0000000",
+      "visibleSuffix": 4
+    }
+  },
+  {
+    "skill": "kr-korean-search",
+    "input": {
+      "query": "ㅎㄱ",
+      "mode": "initial",
+      "items": [
+        "한글 검색",
+        "검색창",
+        "한 국"
+      ]
+    },
+    "expected": {
+      "indices": [
+        0,
+        2
+      ]
+    },
+    "invalid": {
+      "query": " ",
+      "items": [
+        "한글"
+      ]
+    }
+  }
+]
