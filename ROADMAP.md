@@ -1,26 +1,25 @@
 # Roadmap
 
-## 0.1.0 — initial workflow preview
-- [x] 64 standalone SKILL.md workflows across seven domains
-- [x] Machine-readable catalog and Korean/English documentation
-- [x] Source provenance and contribution/security policy
-- [x] Structural validation script and CI definition
-- [ ] Execute compatibility smoke tests across Claude Code, Codex, Cursor
-- [ ] Domain expert review for high-stakes skills
+## 0.1.0
+- [x] 64 standalone workflows, 13 offline tools
+- [x] Initial docs, CI and static catalog
 
-## 0.2 — executable tools
-- [x] Initial 13 offline helpers with documented inputs and rounding
-- [ ] Expand calculator coverage with independently reviewed domain-specific rules
-- [ ] Privacy code audit adapters and service launch report generation
-- [ ] Korean search fixtures and consent/PII reference schemas
-- [ ] Official API connectors, BYOK, explicit write consent, error handling
-- [ ] HWPX schema and rendering compatibility tests
+## 0.2.0 preview
+- [x] 70 workflows, 25 offline tools
+- [x] Privacy lexical hints, launch/commerce evidence checklists, consent replay, settlement reconciliation
+- [x] Standalone CLI and generated searchable static catalog
+- [x] Release consistency checks and six-job OS/runtime CI definition
+- [x] Four evaluation specifications per skill
+- [ ] Execute agent compatibility and model-trigger evaluation
+- [ ] Independently review Korean legal/tax/administrative sources
+- [ ] Live deployment of static catalog
 
-## 1.0 — stable release gate
-- [ ] Each stable skill has a positive trigger, negative trigger and failure-path evaluation
-- [ ] All shipped scripts pass unit and integration tests; secrets scanning and dependency review
-- [ ] Current official references and versioned assumptions are reviewed
-- [ ] Compatibility matrix based on observed client tests
-- [ ] Website published with documented deployment and no mandatory server
+## 0.3+
+- [ ] Approved official API adapters, BYOK, rate limits and error handling
+- [ ] HWPX creation and verified rendering, richer Korean input validation
+- [ ] Domain-reviewed calculator rule sets with effective dates and rounding
+- [ ] Release package and versioned distribution
 
-Roadmap items are targets, not shipped capabilities.
+## 1.0
+- [ ] Stable skill quality gates: agent tests, domain review, deterministic tests, least privilege, documented compatibility, versioned sources
+- [ ] No mandatory hosted server; verified site deployment

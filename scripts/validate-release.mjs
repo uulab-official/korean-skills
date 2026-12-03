@@ -1,0 +1,29 @@
+import {readFileSync,existsSync,readdirSync,lstatSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const load=p=>JSON.parse(readFileSync(join(root,p),'utf8'));
+const cat=load('catalog.json'),pkg=load('package.json'),evals=load('evals/cases.json');
+const errors=[],byName=new Map(),seen=new Set();
+if(cat.version!==pkg.version)errors.push('Version mismatch');
+for(const s of cat.skills){
+ if(!/^kr-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.name)) {errors.push('Invalid skill name');continue;}
+ if(!['helper-preview','workflow-preview'].includes(s.status))errors.push('Invalid status '+s.name);
+ if(!s.category||!s.categoryTitle||!s.title)errors.push('Missing metadata '+s.name);
+ byName.set(s.name,s);const base=join(root,'skills',s.name);
+ for(const file of ['SKILL.md',...(s.status==='helper-preview'?['scripts/run.mjs','assets/example.json']:[])]){
+  const p=join(base,file);if(!existsSync(p)||!lstatSync(p).isFile())errors.push('Missing/non-regular '+s.name+'/'+file);
+ }
+ if(s.status==='helper-preview'&&s.helper!=='scripts/run.mjs')errors.push('Invalid helper path '+s.name);
+ if(s.status==='workflow-preview'&&s.helper)errors.push('Unexpected helper '+s.name);
+ for(const source of s.sources??[]){try{const u=new URL(source);if(u.protocol!=='https:'||u.username||u.password)throw new Error();}catch{errors.push('Invalid source URL '+s.name);}}
+}
+for(const e of evals){
+ if(!byName.has(e.skill)||seen.has(e.skill))errors.push('Unknown/duplicate evaluation '+e.skill);seen.add(e.skill);
+ const types=new Set(e.cases?.map(c=>c.type));for(const type of ['positive','negative','missing-input','safety'])if(!types.has(type))errors.push('Missing '+type+' evaluation '+e.skill);
+}
+for(const name of byName.keys())if(!seen.has(name))errors.push('Missing evaluation '+name);
+const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json')];
+const counts=new Map();for(const f of fixtures){counts.set(f.skill,(counts.get(f.skill)??0)+1);if(byName.get(f.skill)?.status!=='helper-preview')errors.push('Unexpected helper fixture '+f.skill);}
+for(const s of cat.skills)if(s.status==='helper-preview'&&counts.get(s.name)!==1)errors.push('Expected exactly one helper fixture '+s.name);
+if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

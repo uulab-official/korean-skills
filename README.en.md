@@ -1,24 +1,33 @@
 # Korean Skills
 
-64 Korean-language, Korea-specific Agent Skills for business, software development, commerce, legal workflows, finance, daily life and documents.
+**Open-source Agent Skills for Korea, by UULAB.** v0.2.0 preview: 70 workflows, 25 offline executable helpers, seven domains.
 
-**Preview (0.1.0):** Each skill provides a standalone workflow, required inputs, primary-source starting points, expected deliverables and safety checks. 13 skills also include offline deterministic helpers. This is not a claim of verified compliance or working third-party integrations.
+[한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
-Install an individual skill:
+Install a skill with a compatible Agent Skills client (review permissions and contents first):
 
 ```sh
 npx skills add uulab-official/korean-skills --skill kr-service-launch
 ```
 
-Alternatively copy the complete skill folder to your compatible client's skills directory. Client compatibility and capabilities vary. Review instructions before installing. No mandatory backend or telemetry is included. External APIs and model use may cost money.
+Clone the repository and use Node.js 22+ without installing dependencies:
 
-- [Korean guide](README.md)
-- [Catalog](docs/catalog.md)
+```sh
+git clone https://github.com/uulab-official/korean-skills.git
+cd korean-skills
+node scripts/ks.mjs list --helpers
+node scripts/ks.mjs example kr-korean-currency
+node scripts/ks.mjs run kr-korean-currency < skills/kr-korean-currency/assets/example.json
+npm test
+```
+
+Tools run locally using supplied inputs, not automatically retrieved facts. Privacy-audit outputs are lexical hints, not security or compliance certification. Legal, tax and employment outputs require current official-source and professional review. External service integration and agent compatibility require further verification. Evaluation cases are specifications, not executed model benchmarks. No mandatory backend or telemetry.
+
 - [Usage](docs/usage.md)
-- [Local tools](docs/local-tools.md)
+- [Changelog](CHANGELOG.md)
 - [Sources](docs/sources.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 
-Licensed under Apache-2.0. Legal, tax and employment outputs are drafts, not professional advice. Verify official sources as of the relevant date.
+Apache-2.0.

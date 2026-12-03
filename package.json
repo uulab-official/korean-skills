@@ -1,14 +1,16 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node scripts/validate.mjs",
-    "test": "node scripts/validate.mjs && node --test"
+    "validate": "node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check",
+    "test": "npm run validate && node --test",
+    "generate": "node scripts/generate-catalog.mjs",
+    "skills": "node scripts/ks.mjs"
   },
   "license": "Apache-2.0"
 }
