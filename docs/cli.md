@@ -47,3 +47,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.8 보고서
 
 `reports`는 보고서 유형, `report-example <type>`은 합성 입력, `report <type>`은 JSON 미리보기를 제공한다. `report <type> --out <new-directory>`로 명시적 로컬 출력을 생성하고 `verify-report <directory>`로 출력 파일의 일치 여부를 검증한다. 자세한 입력과 제한은 [보고서 가이드](reports.md)를 확인한다.
+
+## v0.10 평가 CLI
+
+`node scripts/evaluate.mjs summary`, `list [skill]`, `packet <case-id>`, `rubric <case-id>`, `template [skill]`, `assess [--require-full-pass] < observations.json`. 명세 준비 및 사용자 관찰 집계 도구이며 실제 AI 모델을 실행하지 않는다. [평가 가이드](evaluation.md).

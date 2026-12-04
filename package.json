@@ -1,13 +1,13 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check && node scripts/generate-web-tools.mjs --check",
+    "validate": "node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check && node scripts/generate-web-tools.mjs --check && node scripts/evaluate.mjs summary",
     "test": "npm run validate && node --test",
     "generate": "node scripts/generate-catalog.mjs && node scripts/generate-web-tools.mjs",
     "skills": "node scripts/ks.mjs",
@@ -15,14 +15,16 @@
     "test:bundle": "python -m unittest discover -s tests -p \"bundle_test.py\"",
     "bundle": "python scripts/bundle.py build --out dist",
     "bundle:verify": "python scripts/bundle.py verify --out dist",
-    "test:install": "python -m unittest discover -s tests -p \"install_test.py\"",
+    "test:install": "python -m unittest discover -s tests -p \"install*_test.py\"",
     "test:mcp": "node --test tests/mcp.test.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
     "test:official": "node --test tests/official-connectors.test.mjs tests/v07-tools.test.mjs",
     "test:reports": "node --test tests/reports.test.mjs",
     "build:site": "node scripts/build-site.mjs --out site-dist",
     "test:site": "node --test tests/site.test.mjs",
-    "test:site-browser": "node scripts/site-browser-smoke.mjs"
+    "test:site-browser": "node scripts/site-browser-smoke.mjs",
+    "test:eval": "node --test tests/evaluate.test.mjs",
+    "eval:summary": "node scripts/evaluate.mjs summary"
   },
   "license": "Apache-2.0"
 }

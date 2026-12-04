@@ -160,5 +160,27 @@ class BundleTests(unittest.TestCase):
                 self.assertTrue((out / "report.html").is_file())
                 self.assertTrue((out / "evidence.csv").is_file())
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for extracted evaluation tools")
+    def test_extracted_evaluation_kit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dest = temp / "bundles"
+            manifest = bundle.build(ROOT, dest)
+            bundle.verify(dest)
+            runtime = temp / "runtime"
+            with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
+                z.extractall(runtime)
+            result = subprocess.run(["node", "scripts/evaluate.mjs", "summary"], cwd=runtime,
+                                    capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            summary = json.loads(result.stdout)
+            self.assertEqual(summary["scenarios"], 296)
+            self.assertFalse(summary["modelEvaluationsExecuted"])
+            packet = subprocess.run(["node", "scripts/evaluate.mjs", "packet", "kr-seller-profit:positive"],
+                                    cwd=runtime, capture_output=True, timeout=20)
+            self.assertEqual(packet.returncode, 0, packet.stderr)
+            self.assertIn("20000", json.loads(packet.stdout)["prompt"])
+            self.assertNotIn("fixture", json.loads(packet.stdout))
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.9.0 preview: 74 workflows, 31 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.10.0 preview: 74 workflows, 31 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -59,3 +59,7 @@ Generate seller, launch, and calendar review packages with JSON, Markdown, print
 ## Static public directory (v0.9)
 
 Build with `npm run build:site` and open `site-dist/index.html`. Every skill, category and work pack has an independent guide page, Korean ranked search and calculator deep links. Preview indexing is disabled by default; pass an approved HTTPS `--base-url` when generating a production deployment artifact. See [deployment guide](docs/deployment.md). No live hosting or search-engine indexing is claimed.
+
+## Evaluation and full-install validation (v0.10)
+
+296 task-specific scenarios and 666 reviewer criteria for 74 skills, with 31 linked deterministic helper fixtures. Use `node scripts/evaluate.mjs summary`, `packet`, `rubric`, `template` and `assess` to prepare and record reviewer observations. Full-library temporary-folder installation tests validate every skill and helper. No external model execution or independent certification is claimed. [Evaluation guide](docs/evaluation.md).

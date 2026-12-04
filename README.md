@@ -6,9 +6,22 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.9.0 Preview**
+**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.10.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.10 — 1.0 출시 준비: 스킬별 평가 및 전체 설치 검증
+
+74개 스킬의 296개 업무별 평가 시나리오와 666개 검토 기준을 구체화했다. 31개 실행 도구의 실제 기대 출력과 연결하고, 프롬프트와 검토용 rubric, 평가 기록 템플릿, 사용자 관찰 결과 집계를 분리한다. 3개 OS의 임시 설치 폴더에서 전체 스킬 파일 일치 및 실행 테스트를 구성했다.
+
+```sh
+node scripts/evaluate.mjs summary
+node scripts/evaluate.mjs packet kr-seller-profit:positive
+node scripts/evaluate.mjs rubric kr-seller-profit:positive
+npm run test:install
+```
+
+[평가 및 검증 가이드](docs/evaluation.md). 모델 평가 자동 실행이나 독립 전문가 인증은 제공하지 않는다. 실제 에이전트 시험은 별도 수행한다.
 
 ## v0.9 — 공개 웹사이트 및 검색 디렉터리
 

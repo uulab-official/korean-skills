@@ -71,6 +71,13 @@
 - [x] Static link, hash, escape, SEO and actual Chrome interaction test definitions; deployment artifact build
 - [ ] Approved hosting/domain connection, live indexing and real-device verification
 
+## 0.10.0 preview
+- [x] 296 differentiated task-specific scenarios and 666 rubric criteria; 31 linked helper fixtures
+- [x] Offline prompt packets, reviewer rubric, assessment templates, evidence-reference checks, suite-bound assessment and partial/full gate
+- [x] Complete-library temporary-folder install and local helper tests in the three-OS CI definition
+- [x] Evaluation kit CI artifact definition and aggregate bundle support
+- [ ] Run named real AI clients and independently review actual model outputs
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

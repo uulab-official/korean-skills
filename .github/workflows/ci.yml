@@ -33,7 +33,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p "hwpx_test.py"
-      - run: python -m unittest discover -s tests -p "install_test.py"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m unittest discover -s tests -p "install*_test.py"
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -72,5 +75,21 @@ jobs:
         with:
           name: korean-skills-bundles
           path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prepare unexecuted evaluation kit
+        shell: bash
+        run: |
+          mkdir evaluation-kit
+          node scripts/evaluate.mjs summary > evaluation-kit/suite-summary.json
+          node scripts/evaluate.mjs list > evaluation-kit/case-list.json
+          node scripts/evaluate.mjs template > evaluation-kit/observations-template.json
+          cp evals/cases.json evaluation-kit/reviewer-cases.json
+          cp docs/evaluation.md evaluation-kit/README.md
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: korean-skills-evaluation-kit
+          path: evaluation-kit/
           if-no-files-found: error
           retention-days: 30

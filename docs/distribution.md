@@ -35,3 +35,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.8 보고서 실행 환경
 
 전체 ZIP에는 세 가지 보고서 합성 예제와 로컬 실행 코드가 포함된다. 압축을 풀고 `node scripts/ks.mjs report seller-review --out ../seller-report < examples/reports/seller-review.json`을 실행한다. 기존 파일을 덮어쓰지 않으며 출력 폴더는 압축을 푼 런타임 밖에 지정한다. [보고서 가이드](reports.md).
+
+## v0.10 평가 키트
+
+전체 ZIP에도 평가 CLI, 296개 사례 및 합성 fixture를 포함한다. 별도 CI 아티팩트 `korean-skills-evaluation-kit`에는 미실행 평가 템플릿, 사례 목록, 검토 기준과 사용법이 포함된다. 실제 AI 모델 평가 결과와 구분한다. [평가 가이드](evaluation.md).

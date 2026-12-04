@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — preview
+- Replaced generic evaluation prompts with 296 task-specific cases and 666 reviewer criteria, 222 critical boundaries, 31 linked helper fixtures.
+- Offline prompt/rubric separation, suite-hash-bound observation templates, explicit evidence references, incomplete/failed/partial assessment checks and full-suite reported-pass gate.
+- Complete-library temporary-folder installation and standalone helper valid/invalid execution, official-adapter dry-run and command-help checks across the existing OS matrix.
+- Evaluation kit artifact and aggregate ZIP support. No model evaluations, independent evidence verification or client certification claimed.
+
 ## 0.9.0 — preview
 - Dependency-free static site generator for individual skill guides, domain pages and work packs, plus ranked Korean catalog search and calculator deep links.
 - Safe guide rendering, copyable commands, responsive light/dark layout, explicit preview-indexing controls, canonical/OG and sitemap generation with an approved HTTPS base.
