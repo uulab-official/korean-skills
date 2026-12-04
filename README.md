@@ -6,9 +6,23 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**71개 스킬 · 29개 독립 Node.js 실행 도구 · 별도 HWPX·공식 API 어댑터 2종 · 7개 분야 · v0.6.0 Preview**
+**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.7.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.7 — 공식 법령·공휴일 데이터와 업무 일정
+
+국세청 상태조회에 법제처 법령 목록과 한국천문연구원 공휴일 API를 추가했다. 사용자 소유 인증키와 명시적 live 승인이 필요하다. 신규 영업일 계산 및 세무 일정 ICS 생성 도구는 사용자가 확인한 날짜를 처리한다.
+
+```sh
+node scripts/ks.mjs connectors
+node scripts/ks.mjs lookup kr-law-search --dry-run < skills/kr-law-search/assets/example.json
+node scripts/ks.mjs lookup kr-public-holidays --dry-run < skills/kr-public-holidays/assets/example.json
+node scripts/ks.mjs run kr-business-days < skills/kr-business-days/assets/example.json
+node scripts/ks.mjs run kr-tax-calendar < skills/kr-tax-calendar/assets/example.json
+```
+
+[공식 조회](docs/connectors.md) · [배포 가이드](docs/distribution.md). 실제 발급 키 호출은 미검증이며 공포일 기준 법령 목록은 실제 시행 조문의 적용 여부를 보장하지 않는다.
 
 ## v0.6 — 설치 없는 한국형 웹 계산기
 
@@ -41,7 +55,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**34개 MCP 도구**: 29개 로컬 계산·검토 도구, 2개 복합 업무, 3개 검색·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**36개 MCP 도구**: 31개 로컬 계산·검토 도구, 2개 복합 업무, 3개 검색·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs

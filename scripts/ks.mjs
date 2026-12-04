@@ -9,7 +9,7 @@ import {workflows,runWorkflow,workflowMarkdown} from './workflows.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
 const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs doctor\n\nNo network access or automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
@@ -23,6 +23,17 @@ function run(){
   const words=args.filter(a=>!a.startsWith('--'));if((cmd==='list'&&words.length)||(cmd==='search'&&!words.length)){error(usage);return;}
   const rows=cmd==='list'?catalog.skills.filter(s=>!opts.has('--helpers')||s.status==='helper-preview'):searchSkills(catalog.skills,words.join(' '),{helpersOnly:opts.has('--helpers')});
   if(opts.has('--json'))output(rows);else textRows(rows);return;
+ }
+ if(cmd==='connectors'){
+  if(args.length>1||(args.length===1&&args[0]!=='--json')){error('Usage: connectors [--json]');return;}
+  const rows=catalog.skills.filter(s=>s.adapter).map(s=>({name:s.name,title:s.title,sources:s.sources,credentialEnv:s.adapter.keyEnv}));
+  if(args[0]==='--json')output(rows);else for(const s of rows)console.log(s.name+'\t'+s.title+'\t'+s.credentialEnv);
+  return;
+ }
+ if(cmd==='lookup'){
+  const s=args.length===2?skill(args[0]):null;
+  if(!s?.adapter||!['--dry-run','--live'].includes(args[1])||!/^scripts\/[a-z-]+\.mjs$/.test(s.adapter.script)||s.adapter.mode!=='official-read-only'){error('Usage: lookup <official-adapter-skill> --dry-run|--live');return;}
+  const p=spawnSync(process.execPath,[join(root,'skills',s.name,s.adapter.script),args[1]],{stdio:'inherit',shell:false});process.exitCode=p.status??1;return;
  }
  if(cmd==='packs'){
   if(args.length>1||(args.length===1&&args[0]!=='--json')){error('Usage: packs [--json]');return;}

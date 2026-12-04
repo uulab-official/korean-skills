@@ -1,6 +1,6 @@
 # 로컬 실행 도구
 
-29종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
+31종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
 
 ## kr-quotation
 
@@ -262,5 +262,23 @@ node scripts/run.mjs < assets/example.json
 
 ```sh
 cd skills/kr-law-diff
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-business-days
+
+포함 날짜 범위·ISO 주말 요일·확인된 제외일을 입력해 중복 제외 없이 산술 업무일을 계산한다. 법정 기한·공식 달력 적용을 확정하지 않는다.
+
+```sh
+cd skills/kr-business-days
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-tax-calendar
+
+사용자가 확인 상태를 입력한 일정 중 confirmed 항목만 ICS 텍스트를 생성한다. 미확인 항목은 목록에 표시하되 내보내지 않는다. 실제 캘린더 등록·기한 자동 검증은 하지 않는다.
+
+```sh
+cd skills/kr-tax-calendar
 node scripts/run.mjs < assets/example.json
 ```

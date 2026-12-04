@@ -51,7 +51,15 @@
 - [x] Static website in aggregate ZIP; CI static-site artifact definition
 - [ ] Verify latest CI browser and bundle jobs; deploy static site to approved host
 
-## 0.7+
+## 0.7.0 preview
+- [x] 74 skills, 31 local Node.js helpers, 36 MCP tools
+- [x] MOLEG law-list and KASI holiday read-only adapters with BYOK, explicit modes and mocked response tests
+- [x] Business-day arithmetic and confirmed-date ICS export
+- [x] CLI connector discovery, standalone package smoke-test definitions, regenerated web catalog
+- [x] Manual draft-preview-release workflow gated by successful exact-commit CI and byte-identical rebuild
+- [ ] Authenticated official API tests and actual draft release execution
+
+## 0.8+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding

@@ -15,4 +15,19 @@ node scripts/status.mjs --live < input.json
 
 ## HWPX
 
-[템플릿 가이드](../skills/kr-hwpx-document/references/template-guide.md). Python 표준 라이브러리로 승인된 템플릿의 ZIP/XML 기본 구조를 확인하고 새 HWPX 복사본의 단일 런을 교체한다. 독립 실행 Node 도구 29개와 별도로 제공되는 Python 도구이다. 한컴 렌더링과 전체 스키마 검증은 별도 수행한다.
+[템플릿 가이드](../skills/kr-hwpx-document/references/template-guide.md). Python 표준 라이브러리로 승인된 템플릿의 ZIP/XML 기본 구조를 확인하고 새 HWPX 복사본의 단일 런을 교체한다. 독립 실행 Node 도구 31개와 별도로 제공되는 Python 도구이다. 한컴 렌더링과 전체 스키마 검증은 별도 수행한다.
+
+## 법제처 법령 검색과 한국천문연구원 공휴일 조회 (v0.7)
+
+법제처 [공포일 기준 현행법령 목록 API](https://open.law.go.kr/LSO/openApi/guideResult.do)는 법령명·법령 버전·공포일·시행일·소관부처 등을 조회한다. `LAW_API_OC`는 승인된 인증값이다. 공포된 개정 법령의 시행일이 아직 도래하지 않았을 수 있어 실제 적용 조문과 경과조치는 공식 원문에서 확인해야 한다.
+
+한국천문연구원 [특일 정보 API](https://www.data.go.kr/data/15012690/openapi.do)는 요청 연월의 공휴일 자료를 조회한다. `KASI_SERVICE_KEY`는 승인된 디코딩 API 키다. JSON 응답을 요청하며 XML이나 오류 응답은 성공으로 처리하지 않는다. 같은 날 여러 명칭은 보존하고 날짜 목록은 중복 제거한다. 요청 월과 응답 건수 검증은 해당 기관 데이터의 최신성·완전성을 보장하지 않는다.
+
+```sh
+node scripts/ks.mjs connectors
+node scripts/ks.mjs lookup kr-law-search --dry-run < skills/kr-law-search/assets/example.json
+node scripts/ks.mjs lookup kr-public-holidays --dry-run < skills/kr-public-holidays/assets/example.json
+# 조회 목적, 전송값과 승인된 인증키 확인 후에만 --live 사용
+```
+
+외부 조회는 명시적인 live 모드에서만 실행된다. 공식 HTTPS 호스트 고정, 10초 타임아웃, 리다이렉트 거부, 응답 크기 제한, 응답 구조/페이지 검사, 인증키 비노출을 적용했다. 두 API는 공식 자료 및 mock 응답 기반이며 발급 키를 이용한 실제 호출은 미검증이다. 기본 로컬 MCP는 외부 API 호출을 노출하지 않는다.

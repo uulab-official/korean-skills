@@ -39,3 +39,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 - `node scripts/ks.mjs workflow launch-review < examples/workflows/launch-review.json` — 출시 검토 자료 JSON.
 
 [오프라인 설치](install.md) · [복합 업무 입력 규격](workflows.md)
+
+## v0.7 공식 조회 및 일정
+
+`node scripts/ks.mjs connectors`로 공식 API 어댑터 3종을 확인한다. `lookup <skill> --dry-run` 또는 `lookup <skill> --live`로 명시적 모드를 선택한다. 승인된 키를 환경변수로만 설정한다. [공식 조회 안내](connectors.md). `run kr-business-days`는 확인된 제외일에 대한 산술 계산, `run kr-tax-calendar`는 확인 상태가 입력된 일정에서 ICS 텍스트를 생성한다. 실제 신고 기한 자동 확인이나 캘린더 등록은 하지 않는다.

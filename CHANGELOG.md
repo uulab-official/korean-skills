@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — preview
+- 74 skills, 31 offline Node.js helpers, 36 MCP tools, three official read-only API adapters.
+- MOLEG promulgation-based law-name search with page checks, KASI monthly holiday lookup with response coverage checks and deduplication. Explicit dry-run/live, fixed HTTPS hosts, credential-safe errors, bounded JSON responses.
+- Business-day calculation with supplied exclusions and tax-calendar date-only ICS generation with confirmed-only export, escaping and UTF-8 folding.
+- Unified connector CLI discovery and invocation; schema, mocked network, standalone and generated-catalog consistency checks.
+- Manual preview release draft workflow verifies successful exact-commit CI and byte-identical rebuilt assets before creating a draft. No actual API-key calls or release publication claimed.
+
 ## 0.6.0 — preview
 - Offline tool lab with ten browser calculators, form/JSON editing, synthetic examples, result cards, local result copying and seven work packs.
 - Generated browser engine reuses existing CLI calculations and MCP schemas; golden-fixture equivalence and strict input validation tests.

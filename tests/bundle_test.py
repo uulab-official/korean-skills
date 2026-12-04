@@ -91,15 +91,18 @@ class BundleTests(unittest.TestCase):
             for name, command in (
                 ("kr-business-status", ["node", "scripts/status.mjs", "--dry-run"]),
                 ("kr-hwpx-document", [sys.executable, "scripts/hwpx.py", "--help"]),
-                ("kr-privacy-audit", ["node", "scripts/inspect-project.mjs", "--help"])
+                ("kr-privacy-audit", ["node", "scripts/inspect-project.mjs", "--help"]),
+                ("kr-law-search", ["node", "scripts/lookup.mjs", "--dry-run"]),
+                ("kr-public-holidays", ["node", "scripts/lookup.mjs", "--dry-run"])
             ):
                 with zipfile.ZipFile(dest / (name + ".zip")) as z:
                     z.extractall(temp / "adapter")
                 r = subprocess.run(command, cwd=temp / "adapter" / name,
-                                   input=b'{"businessNumbers":["0000000000"]}',
+                                   input=(temp / "adapter" / name / "assets/example.json").read_bytes()
+                                   if name in ("kr-law-search", "kr-public-holidays") else b'{"businessNumbers":["0000000000"]}',
                                    capture_output=True, timeout=20)
                 self.assertEqual(r.returncode, 0, r.stderr)
-                if name == "kr-business-status":
+                if name in ("kr-business-status", "kr-law-search", "kr-public-holidays"):
                     self.assertFalse(json.loads(r.stdout)["networkCalled"])
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted MCP execution")
@@ -130,7 +133,7 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             responses = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(responses), 3)
-            self.assertEqual(len(responses[1]["result"]["tools"]), 34)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 36)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
 
 if __name__ == "__main__":

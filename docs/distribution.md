@@ -27,3 +27,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.6 정적 웹 도구
 
 전체 ZIP의 `apps/website/`에 카탈로그와 오프라인 계산기 파일이 포함된다. 압축을 푼 뒤 `apps/website/index.html`을 연다. CI의 browser 작업이 실제 Chrome 상호작용 테스트를 통과하면 별도 `korean-skills-website` 아티팩트를 업로드한다. 정적 호스팅에 파일 그대로 배포할 수 있으나 운영 호스트·도메인·배포는 별도다. [웹 도구 안내](web-tools.md)
+
+## v0.7 GitHub Release 초안
+
+[릴리스 준비 가이드](release.md)의 수동 워크플로를 사용한다. 해당 main 커밋의 성공한 CI에서 내려받은 아티팩트와 동일 커밋의 재빌드 결과를 비교한 뒤에만 프리릴리스 초안을 생성한다. 실제 공개는 메인테이너 검토 후 별도로 진행한다.

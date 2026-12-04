@@ -1,6 +1,6 @@
 # 스킬 카탈로그
 
-총 71종 · v0.6.0 preview · 실행 도구 29종.
+총 74종 · v0.7.0 preview · 실행 도구 31종.
 
 helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문가·클라이언트 검토가 필요한 프리뷰이다.
 
@@ -63,11 +63,11 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-income-tax-prep](../skills/kr-income-tax-prep/SKILL.md) | 종합소득세 자료 정리 | 워크플로 |
 | [kr-payroll-statement](../skills/kr-payroll-statement/SKILL.md) | 급여명세서 | 로컬 도구 |
 | [kr-severance-estimate](../skills/kr-severance-estimate/SKILL.md) | 퇴직금 예상 계산 | 워크플로 |
-| [kr-tax-calendar](../skills/kr-tax-calendar/SKILL.md) | 세무 일정 관리 | 워크플로 |
+| [kr-tax-calendar](../skills/kr-tax-calendar/SKILL.md) | 세무 일정 관리 | 로컬 도구 |
 | [kr-vat-estimate](../skills/kr-vat-estimate/SKILL.md) | 부가세 예상 계산 | 로컬 도구 |
 | [kr-withholding-estimate](../skills/kr-withholding-estimate/SKILL.md) | 원천징수 예상 계산 | 로컬 도구 |
 
-## 법률·권리 보호 (9)
+## 법률·권리 보호 (10)
 
 | 스킬 | 업무 | 유형 |
 |---|---|---|
@@ -76,22 +76,25 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-contract-review](../skills/kr-contract-review/SKILL.md) | 계약서 검토 보조 | 워크플로 |
 | [kr-evidence-organizer](../skills/kr-evidence-organizer/SKILL.md) | 증거자료 정리 | 로컬 도구 |
 | [kr-law-diff](../skills/kr-law-diff/SKILL.md) | 법령 개정 비교 | 로컬 도구 |
+| [kr-law-search](../skills/kr-law-search/SKILL.md) | 법제처 공식 법령 검색 | 워크플로 |
 | [kr-payment-order](../skills/kr-payment-order/SKILL.md) | 지급명령 준비 | 워크플로 |
 | [kr-privacy-policy](../skills/kr-privacy-policy/SKILL.md) | 개인정보처리방침 초안 | 로컬 도구 |
 | [kr-source-evidence](../skills/kr-source-evidence/SKILL.md) | 공식 출처 적용일 검증 | 로컬 도구 |
 | [kr-terms-of-service](../skills/kr-terms-of-service/SKILL.md) | 이용약관 초안 | 워크플로 |
 
-## 부동산·생활 (9)
+## 부동산·생활 (11)
 
 | 스킬 | 업무 | 유형 |
 |---|---|---|
 | [kr-brokerage-fee](../skills/kr-brokerage-fee/SKILL.md) | 중개수수료 계산 보조 | 로컬 도구 |
+| [kr-business-days](../skills/kr-business-days/SKILL.md) | 영업일·업무일 계산 | 로컬 도구 |
 | [kr-car-cost](../skills/kr-car-cost/SKILL.md) | 자동차 유지비 비교 | 로컬 도구 |
 | [kr-household-budget](../skills/kr-household-budget/SKILL.md) | 생활비 분석 | 로컬 도구 |
 | [kr-jeonse-risk](../skills/kr-jeonse-risk/SKILL.md) | 전세 위험 신호 확인 | 워크플로 |
 | [kr-kst-deadline](../skills/kr-kst-deadline/SKILL.md) | 한국 시간 마감 관리 | 로컬 도구 |
 | [kr-lease-review](../skills/kr-lease-review/SKILL.md) | 전월세 계약 점검 | 워크플로 |
 | [kr-moving-checklist](../skills/kr-moving-checklist/SKILL.md) | 이사 체크리스트 | 워크플로 |
+| [kr-public-holidays](../skills/kr-public-holidays/SKILL.md) | 한국 공식 공휴일 조회 | 워크플로 |
 | [kr-wedding-plan](../skills/kr-wedding-plan/SKILL.md) | 결혼 준비 | 워크플로 |
 | [kr-welfare-check](../skills/kr-welfare-check/SKILL.md) | 복지지원 대상 확인 | 워크플로 |
 
