@@ -26,4 +26,5 @@ for(const name of byName.keys())if(!seen.has(name))errors.push('Missing evaluati
 const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json')];
 const counts=new Map();for(const f of fixtures){counts.set(f.skill,(counts.get(f.skill)??0)+1);if(byName.get(f.skill)?.status!=='helper-preview')errors.push('Unexpected helper fixture '+f.skill);}
 for(const s of cat.skills)if(s.status==='helper-preview'&&counts.get(s.name)!==1)errors.push('Expected exactly one helper fixture '+s.name);
+for(const path of ['skills/kr-hwpx-document/scripts/hwpx.py','skills/kr-business-status/scripts/status.mjs','docs/connectors.md','tests/hwpx_test.py'])if(!existsSync(join(root,path)))errors.push('Missing adapter asset '+path);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

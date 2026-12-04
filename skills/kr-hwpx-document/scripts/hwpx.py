@@ -10,7 +10,7 @@ import re
 import stat
 import sys
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from xml.dom import minidom, Node
 
 MAX_PACKAGE = 32 * 1024 * 1024
@@ -173,8 +173,9 @@ def fill(raw, fields):
                     parent = node.parentNode
                     while parent is not None:
                         if parent.nodeType == Node.ELEMENT_NODE and parent.namespaceURI == HP and parent.localName == "p":
-                            for cache in list(parent.getElementsByTagNameNS(HP, "linesegarray")):
-                                cache.parentNode.removeChild(cache).unlink()
+                            for cache in list(parent.childNodes):
+                                if cache.nodeType == Node.ELEMENT_NODE and cache.namespaceURI == HP and cache.localName == "linesegarray":
+                                    parent.removeChild(cache).unlink()
                             break
                         parent = parent.parentNode
                 changed.add(name)

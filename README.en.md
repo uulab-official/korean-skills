@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.2.0 preview: 70 workflows, 25 offline executable helpers, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.3.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -21,7 +21,7 @@ node scripts/ks.mjs run kr-korean-currency < skills/kr-korean-currency/assets/ex
 npm test
 ```
 
-Tools run locally using supplied inputs, not automatically retrieved facts. Privacy-audit outputs are lexical hints, not security or compliance certification. Legal, tax and employment outputs require current official-source and professional review. External service integration and agent compatibility require further verification. Evaluation cases are specifications, not executed model benchmarks. No mandatory backend or telemetry.
+Tools run locally using supplied inputs, not automatically retrieved facts. Privacy-audit outputs are lexical hints, not security or compliance certification. Legal, tax and employment outputs require current official-source and professional review. The official NTS status adapter is mock-tested only; live credentials, HWPX rendering, and agent compatibility require separate verification. See [connector and HWPX guide](docs/connectors.md). Evaluation cases are specifications, not executed model benchmarks. No mandatory backend or telemetry.
 
 - [Usage](docs/usage.md)
 - [Changelog](CHANGELOG.md)

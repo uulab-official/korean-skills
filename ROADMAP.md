@@ -14,9 +14,18 @@
 - [ ] Independently review Korean legal/tax/administrative sources
 - [ ] Live deployment of static catalog
 
-## 0.3+
-- [ ] Approved official API adapters, BYOK, rate limits and error handling
-- [ ] HWPX creation and verified rendering, richer Korean input validation
+## 0.3.0 preview
+- [x] 71 workflows and 29 Node.js helpers
+- [x] PII record-scoped access-policy simulation, privacy and official-letter drafts, clause diff
+- [x] NTS read-only status API adapter, dry-run, BYOK and mock tests
+- [x] HWPX template inspection and limited substitution, synthetic ZIP/XML tests
+- [x] Cross-platform Python CI definition
+- [ ] Live NTS API test with authorized key
+- [ ] HWPX tests with real approved templates and Hancom rendering
+
+## 0.4+
+- [ ] Additional official API adapters with rate limits and error handling
+- [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding
 - [ ] Release package and versioned distribution
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — preview
+- 71 skills, 29 offline Node.js helpers and two additional manually invoked adapters.
+- Record-scoped PII policy simulation, privacy-policy draft, printable Korean official-letter draft, supplied-clause diff.
+- Official NTS business-status API adapter with explicit live mode, BYOK, response limits and mocked network tests.
+- Python HWPX basic package inspection and single-run template filling; no overwrite, bounded ZIP/XML processing and synthetic package tests.
+- Added Python HWPX tests to Linux/macOS/Windows CI. No live API credential, full OWPML schema or Hancom rendering verification claimed.
+
 ## 0.2.0 — preview
 - Expanded from 64 to 70 skills and from 13 to 25 offline tools.
 - Added privacy lexical audit, launch/commerce evidence checklists, consent replay, product disclosure evidence and evidence timeline.

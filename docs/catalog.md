@@ -1,10 +1,10 @@
 # 스킬 카탈로그
 
-총 70종 · v0.2.0 preview · 실행 도구 25종.
+총 71종 · v0.3.0 preview · 실행 도구 29종.
 
 helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문가·클라이언트 검토가 필요한 프리뷰이다.
 
-## 사업·창업 (11)
+## 사업·창업 (12)
 
 | 스킬 | 업무 | 유형 |
 |---|---|---|
@@ -13,6 +13,7 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-business-plan](../skills/kr-business-plan/SKILL.md) | 사업계획서 | 워크플로 |
 | [kr-business-profit](../skills/kr-business-profit/SKILL.md) | 사업 수익성 분석 | 로컬 도구 |
 | [kr-business-registration](../skills/kr-business-registration/SKILL.md) | 사업자등록 준비 | 워크플로 |
+| [kr-business-status](../skills/kr-business-status/SKILL.md) | 국세청 사업자 상태 조회 | 워크플로 |
 | [kr-corporation-setup](../skills/kr-corporation-setup/SKILL.md) | 법인 설립 준비 | 워크플로 |
 | [kr-government-application](../skills/kr-government-application/SKILL.md) | 정부지원사업 신청 준비 | 워크플로 |
 | [kr-industry-code](../skills/kr-industry-code/SKILL.md) | 업종코드 확인 | 워크플로 |
@@ -32,7 +33,7 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-pass-verification](../skills/kr-pass-verification/SKILL.md) | PASS 본인확인 연동 | 워크플로 |
 | [kr-payment-integration](../skills/kr-payment-integration/SKILL.md) | 국내 결제 연동 | 워크플로 |
 | [kr-pii-masking](../skills/kr-pii-masking/SKILL.md) | 개인정보 마스킹 | 로컬 도구 |
-| [kr-pii-security](../skills/kr-pii-security/SKILL.md) | 개인정보 접근권한·조회 이력 | 워크플로 |
+| [kr-pii-security](../skills/kr-pii-security/SKILL.md) | 개인정보 접근권한·조회 이력 | 로컬 도구 |
 | [kr-privacy-audit](../skills/kr-privacy-audit/SKILL.md) | 소스코드 개인정보 점검 | 로컬 도구 |
 | [kr-road-address](../skills/kr-road-address/SKILL.md) | 도로명주소 연동 | 워크플로 |
 | [kr-service-launch](../skills/kr-service-launch/SKILL.md) | 한국 서비스 출시 점검 | 로컬 도구 |
@@ -51,7 +52,7 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-korean-csv](../skills/kr-korean-csv/SKILL.md) | 한국어 CSV 검증 | 로컬 도구 |
 | [kr-korean-currency](../skills/kr-korean-currency/SKILL.md) | 원화 금액 표기 | 로컬 도구 |
 | [kr-korean-proofread](../skills/kr-korean-proofread/SKILL.md) | 한국어 맞춤법 검수 | 워크플로 |
-| [kr-official-letter](../skills/kr-official-letter/SKILL.md) | 공문 작성 | 워크플로 |
+| [kr-official-letter](../skills/kr-official-letter/SKILL.md) | 공문 작성 | 로컬 도구 |
 
 ## 세무·회계·노무 (8)
 
@@ -74,9 +75,9 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 | [kr-consumer-dispute](../skills/kr-consumer-dispute/SKILL.md) | 소비자 분쟁 대응 | 워크플로 |
 | [kr-contract-review](../skills/kr-contract-review/SKILL.md) | 계약서 검토 보조 | 워크플로 |
 | [kr-evidence-organizer](../skills/kr-evidence-organizer/SKILL.md) | 증거자료 정리 | 로컬 도구 |
-| [kr-law-diff](../skills/kr-law-diff/SKILL.md) | 법령 개정 비교 | 워크플로 |
+| [kr-law-diff](../skills/kr-law-diff/SKILL.md) | 법령 개정 비교 | 로컬 도구 |
 | [kr-payment-order](../skills/kr-payment-order/SKILL.md) | 지급명령 준비 | 워크플로 |
-| [kr-privacy-policy](../skills/kr-privacy-policy/SKILL.md) | 개인정보처리방침 초안 | 워크플로 |
+| [kr-privacy-policy](../skills/kr-privacy-policy/SKILL.md) | 개인정보처리방침 초안 | 로컬 도구 |
 | [kr-source-evidence](../skills/kr-source-evidence/SKILL.md) | 공식 출처 적용일 검증 | 로컬 도구 |
 | [kr-terms-of-service](../skills/kr-terms-of-service/SKILL.md) | 이용약관 초안 | 워크플로 |
 

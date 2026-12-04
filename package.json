@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,8 @@
     "validate": "node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check",
     "test": "npm run validate && node --test",
     "generate": "node scripts/generate-catalog.mjs",
-    "skills": "node scripts/ks.mjs"
+    "skills": "node scripts/ks.mjs",
+    "test:hwpx": "python -m unittest discover -s tests -p \"hwpx_test.py\""
   },
   "license": "Apache-2.0"
 }
