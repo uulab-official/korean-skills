@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,7 +19,10 @@
     "test:mcp": "node --test tests/mcp.test.mjs",
     "test:browser": "node scripts/browser-smoke.mjs",
     "test:official": "node --test tests/official-connectors.test.mjs tests/v07-tools.test.mjs",
-    "test:reports": "node --test tests/reports.test.mjs"
+    "test:reports": "node --test tests/reports.test.mjs",
+    "build:site": "node scripts/build-site.mjs --out site-dist",
+    "test:site": "node --test tests/site.test.mjs",
+    "test:site-browser": "node scripts/site-browser-smoke.mjs"
   },
   "license": "Apache-2.0"
 }

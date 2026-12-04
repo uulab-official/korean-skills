@@ -143,5 +143,7 @@
  input.addEventListener('input',()=>invalidate());$('tool-search').addEventListener('input',e=>renderChoices(e.target.value));
  $('reset').addEventListener('click',loadExample);$('clear').addEventListener('click',()=>{if(active){applyMode(mode,{});invalidate('입력을 초기화했습니다. 필요한 값을 입력하세요.');}});
  $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
- renderPacks();selectTool(tools[0].name);
+ renderPacks();
+ const selected=new URLSearchParams(globalThis.location?.search??'').get('tool');
+ selectTool(byName.has(selected)?selected:tools[0].name);
 })();

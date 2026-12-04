@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0 — preview
+- Dependency-free static site generator for individual skill guides, domain pages and work packs, plus ranked Korean catalog search and calculator deep links.
+- Safe guide rendering, copyable commands, responsive light/dark layout, explicit preview-indexing controls, canonical/OG and sitemap generation with an approved HTTPS base.
+- Deterministic output manifest, static links and SEO checks, Chrome desktop/mobile viewport interaction tests, generated deployment CI artifact.
+- No actual hosting, domain or search-engine indexing claimed.
+
 ## 0.8.0 — preview
 - Evidence-aware seller, launch, and calendar review packages: source register, scope bindings, review dates and inclusive applicability coverage; all reports require independent review.
 - Deterministic JSON/Markdown/printable HTML/CSV export, evidence-filtered calendar ICS, SHA-256 manifest, exclusive output and tamper checks.

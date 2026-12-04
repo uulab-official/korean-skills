@@ -6,9 +6,20 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.8.0 Preview**
+**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.9.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.9 — 공개 웹사이트 및 검색 디렉터리
+
+74개 스킬의 개별 실무 가이드, 7개 분야·7개 업무 팩, 초성·복수 검색어 검색, 실행 방식 필터, 계산기 딥링크를 제공하는 정적 사이트 생성기를 추가했다.
+
+```sh
+npm run build:site
+# site-dist/index.html 열기
+```
+
+미리보기는 색인을 비활성화한다. 승인된 실제 HTTPS 주소를 지정한 운영 빌드만 canonical·sitemap을 생성한다. [배포 가이드](docs/deployment.md). 실제 운영 도메인 배포와 검색엔진 등록은 별도다.
 
 ## v0.8 — 근거 기반 업무 보고서
 

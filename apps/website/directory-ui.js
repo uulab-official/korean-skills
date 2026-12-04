@@ -21,7 +21,7 @@
  }
  for(const button of document.querySelectorAll('button[data-copy]')){
   button.addEventListener('click',async()=>{
-   const target=feedback??button.closest('section')?.querySelector('.copy-status')??document.querySelector('.copy-status');
+   const target=button.closest('.skill-card')?.querySelector('.copy-status')??feedback??button.closest('section')?.querySelector('.copy-status')??document.querySelector('.copy-status');
    if(!target)return;
    try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(button.dataset.copy);target.textContent='설치 명령을 복사했습니다.';}
    catch{target.textContent='복사할 명령: '+button.dataset.copy;}

@@ -65,7 +65,13 @@
 - [x] Exclusive local output, deterministic SHA-256 manifest, tamper checks and extracted-bundle report test
 - [ ] Verify generated documents visually in real user workflows and independent domain review
 
-## 0.9+
+## 0.9.0 preview
+- [x] Static public directory: individual skill, category and pack pages; ranked Korean search and calculator deep links
+- [x] Explicit production base URL, canonical/OG metadata, sitemap and preview noindex controls
+- [x] Static link, hash, escape, SEO and actual Chrome interaction test definitions; deployment artifact build
+- [ ] Approved hosting/domain connection, live indexing and real-device verification
+
+## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding

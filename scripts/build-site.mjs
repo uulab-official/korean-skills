@@ -78,7 +78,7 @@ function frame({title,description,path,base,version,body,scripts=[]}){
 function copyButton(command){return '<button class="copy" type="button" data-copy="'+esc(command)+'">명령 복사</button>';}
 function skillCard(s,prefix=''){
  const c=capability(s);
- return '<article class="skill-card" data-name="'+esc(s.name)+'" data-category="'+esc(s.category)+'" data-capability="'+c.id+'"><div class="meta"><span>'+esc(s.categoryTitle)+'</span><span class="pill '+c.id+'">'+esc(c.label)+'</span></div><h3><a href="'+prefix+skillPath(s.name)+'">'+esc(s.title)+'</a></h3><code>'+esc(s.name)+'</code><p>'+esc(s.description)+'</p><div class="card-actions"><a href="'+prefix+skillPath(s.name)+'">자세히 보기 ↗</a>'+copyButton(install(s))+'</div></article>';
+ return '<article class="skill-card" data-name="'+esc(s.name)+'" data-category="'+esc(s.category)+'" data-capability="'+c.id+'"><div class="meta"><span>'+esc(s.categoryTitle)+'</span><span class="pill '+c.id+'">'+esc(c.label)+'</span></div><h3><a href="'+prefix+skillPath(s.name)+'">'+esc(s.title)+'</a></h3><code>'+esc(s.name)+'</code><p>'+esc(s.description)+'</p><div class="card-actions"><a href="'+prefix+skillPath(s.name)+'">자세히 보기 ↗</a>'+copyButton(install(s))+'</div><p class="copy-status" role="status"></p></article>';
 }
 function packCard(p,byName){
  return '<article class="pack-card"><p class="kicker">WORK PACK · '+p.skills.length+'개</p><h3><a href="'+packPath(p.id)+'">'+esc(p.title)+'</a></h3><p>'+esc(p.description)+'</p><p class="pack-members">'+p.skills.slice(0,3).map(n=>esc(byName.get(n).title)).join(' · ')+' 외</p><a href="'+packPath(p.id)+'">팩 살펴보기 ↗</a></article>';
@@ -116,6 +116,8 @@ export function createSite({baseUrl}={}){
  files.set('tools.html',tools.replace(/<meta name="description" content="한국 사업자와 개발자를 위한 설치 없는 오프라인 계산기와 업무별 AI 스킬 팩">\n\s*/,''));
  pages.push('tools.html');
  for(const name of ['tools.css','tools-engine.js','tools-ui.js','directory.css','directory-ui.js'])files.set(name,read('apps/website/'+name));
+ // In the expanded site, the calculator links back to its generated guide.
+ files.set('tools-ui.js',files.get('tools-ui.js').replace("'https://github.com/uulab-official/korean-skills/tree/main/skills/'+tool.name", "'skills/'+tool.name+'/index.html'").replace("'https://github.com/uulab-official/korean-skills/tree/main/skills/'+s.name", "'skills/'+s.name+'/index.html'"));
  const searchSource=read('scripts/search.mjs').replace(/^export function searchSkills/m,'function searchSkills');
  if(/^\s*(?:import|export)\b/m.test(searchSource))fail('Unexpected search module dependency');
  files.set('directory-data.js',"// Generated. Do not edit.\n(function(){'use strict';\n"+searchSource+"\nconst skills="+JSON.stringify(cat.skills)+";\nglobalThis.KoreanSkillsDirectory=Object.freeze({version:"+JSON.stringify(cat.version)+",search:(query)=>searchSkills(skills,query).map(s=>s.name)});\n})();\n");
