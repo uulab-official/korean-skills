@@ -52,7 +52,9 @@
         "kr-vat-estimate",
         "kr-income-tax-prep",
         "kr-tax-calendar",
-        "kr-government-application"
+        "kr-government-application",
+        "kr-business-days",
+        "kr-public-holidays"
       ]
     },
     {
@@ -82,7 +84,8 @@
         "kr-consumer-dispute",
         "kr-law-diff",
         "kr-source-evidence",
-        "kr-kst-deadline"
+        "kr-kst-deadline",
+        "kr-law-search"
       ]
     },
     {
@@ -113,7 +116,9 @@
         "kr-household-budget",
         "kr-car-cost",
         "kr-wedding-plan",
-        "kr-kst-deadline"
+        "kr-kst-deadline",
+        "kr-business-days",
+        "kr-public-holidays"
       ]
     }
   ]

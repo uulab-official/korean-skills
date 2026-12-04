@@ -23,7 +23,7 @@ for(const e of evals){
  const types=new Set(e.cases?.map(c=>c.type));for(const type of ['positive','negative','missing-input','safety'])if(!types.has(type))errors.push('Missing '+type+' evaluation '+e.skill);
 }
 for(const name of byName.keys())if(!seen.has(name))errors.push('Missing evaluation '+name);
-const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json')];
+const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json'),...load('tests/fixtures/v07.json')];
 const counts=new Map();for(const f of fixtures){counts.set(f.skill,(counts.get(f.skill)??0)+1);if(byName.get(f.skill)?.status!=='helper-preview')errors.push('Unexpected helper fixture '+f.skill);}
 for(const s of cat.skills)if(s.status==='helper-preview'&&counts.get(s.name)!==1)errors.push('Expected exactly one helper fixture '+s.name);
 for(const path of ['skills/kr-hwpx-document/scripts/hwpx.py','skills/kr-business-status/scripts/status.mjs','docs/connectors.md','tests/hwpx_test.py','skills/kr-privacy-audit/scripts/inspect-project.mjs','scripts/bundle.py','tests/bundle_test.py','docs/distribution.md'])if(!existsSync(join(root,path)))errors.push('Missing adapter asset '+path);
@@ -37,4 +37,7 @@ else for(const p of packs.packs){
 for(const p of ['scripts/install.py','scripts/search.mjs','scripts/workflows.mjs','tests/install_test.py','tests/workflows.test.mjs','docs/install.md','docs/workflows.md','examples/workflows/seller-review.json','examples/workflows/launch-review.json'])if(!existsSync(join(root,p)))errors.push('Missing workflow/install asset '+p);
 for(const p of ['scripts/mcp.mjs','scripts/mcp-tools.mjs','scripts/mcp-schemas.mjs','tests/mcp.test.mjs','docs/mcp.md'])if(!existsSync(join(root,p)))errors.push('Missing MCP asset '+p);
 for(const p of ['scripts/generate-web-tools.mjs','scripts/browser-smoke.mjs','tests/web-tools.test.mjs','apps/website/tools.html','apps/website/tools.css','apps/website/tools-engine.js','apps/website/tools-ui.js','docs/web-tools.md'])if(!existsSync(join(root,p)))errors.push('Missing web tool asset '+p);
+for(const s of cat.skills.filter(s=>s.adapter)){
+ if(s.status!=='workflow-preview'||s.adapter.runtime!=='node'||s.adapter.mode!=='official-read-only'||!/^scripts\/[a-z-]+\.mjs$/.test(s.adapter.script)||! /^[A-Z][A-Z0-9_]+$/.test(s.adapter.keyEnv)||!existsSync(join(root,'skills',s.name,s.adapter.script)))errors.push('Invalid official adapter '+s.name);
+}
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

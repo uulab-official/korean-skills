@@ -1,0 +1,26 @@
+{
+  "asOf": "2026-12-04",
+  "events": [
+    {
+      "ref": "E-02",
+      "dueDate": "2026-12-01",
+      "title": "확인 전 예제 일정",
+      "sourceRef": "SRC-02",
+      "verification": "unconfirmed",
+      "state": "past"
+    },
+    {
+      "ref": "E-01",
+      "dueDate": "2026-12-10",
+      "title": "예제 증빙 정리",
+      "sourceRef": "SRC-01",
+      "verification": "confirmed",
+      "state": "upcoming"
+    }
+  ],
+  "exportedCount": 1,
+  "excludedUnconfirmed": 1,
+  "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//UULAB//Korean Skills Preview//KO\r\nCALSCALE:GREGORIAN\r\nBEGIN:VEVENT\r\nUID:E-01-20261210@korean-skills.local\r\nDTSTAMP:20261204T000000Z\r\nDTSTART;VALUE=DATE:20261210\r\nSUMMARY:예제 증빙 정리\r\nDESCRIPTION:입력으로 제공된 일정. 근거 참조: SRC-01. 실제 \r\n 신고 기한은 기관에서 확인하세요.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+  "officialDeadlinesVerified": false,
+  "calendarWritten": false
+}

@@ -8,7 +8,7 @@ import {skillSchemas,workflowSchemas,matches} from '../scripts/mcp-schemas.mjs';
 const root=new URL('../',import.meta.url);
 const json=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
 const catalog=json('catalog.json');
-const fixtures=['helpers','v02','v03'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
+const fixtures=['helpers','v02','v03','v07'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
 const mcp=fileURLToPath(new URL('scripts/mcp.mjs',root));
 const req=(id,method,params={})=>({jsonrpc:'2.0',id,method,params});
 const initialized={jsonrpc:'2.0',method:'notifications/initialized'};
@@ -39,7 +39,7 @@ test('every existing helper fixture matches its schema and reproduces the CLI re
   assert.throws(()=>invoke(name,f.invalid),undefined,f.skill+' invalid input');
  }
 });
-test('all 29 helpers execute through actual stdio tool calls with structured results',()=>{
+test('all registered helpers execute through actual stdio tool calls with structured results',()=>{
  const r=exchange([init(),initialized,req(2,'tools/list'),...fixtures.map((f,i)=>call(100+i,f.skill.replaceAll('-','_'),f.input))]);
  assert.equal(r[0].result.protocolVersion,'2025-11-25');
  assert.equal(r[1].result.tools.length,toolDefinitions.length);
@@ -88,7 +88,7 @@ test('workflow calls, catalog search, guides and packs are local only',()=>{
  assert.ok(r[4].result.structuredContent.guide.includes('SKILL')||r[4].result.structuredContent.guide.includes('판매 마진'));
  assert.equal(r[5].result.structuredContent.packs.length,7);
  const names=toolDefinitions.map(x=>x.name);
- for(const forbidden of ['kr_business_status','kr_hwpx_document','audit_project','install','run_shell'])assert.ok(!names.includes(forbidden));
+ for(const forbidden of ['kr_business_status','kr_law_search','kr_public_holidays','kr_hwpx_document','audit_project','install','run_shell'])assert.ok(!names.includes(forbidden));
 });
 test('malformed, oversized, deeply nested, and prototype-key inputs fail without killing process',()=>{
  const deep='['.repeat(40)+'0'+']'.repeat(40);

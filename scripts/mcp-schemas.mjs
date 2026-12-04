@@ -57,7 +57,9 @@ export const skillSchemas={
  'kr-pii-security':obj({actorId:identifier,screenId:identifier,fieldId:identifier,recordRef:identifier,requestId:identifier,asOf:instant,reasonCode:nullable(identifier),allowedReasons:arr(identifier,100),permissions:arr(obj({actorId:identifier,screenId:identifier,fieldId:identifier,recordRef:identifier,effect:enumeration('allow','deny'),validFrom:instant,validUntil:instant}),1000)},['actorId','screenId','fieldId','recordRef','requestId','asOf','allowedReasons','permissions']),
  'kr-privacy-policy':obj({service:str(100),controller:str(100),asOf:day,processing:arr(processRow,100),transfer:nullable(str(3000)),processors:nullable(str(3000)),rights:nullable(str(3000)),deletion:nullable(str(3000)),security:nullable(str(3000)),children:nullable(str(3000)),contact:nullable(str(3000)),tracking:nullable(str(3000))},['service','controller','asOf','processing']),
  'kr-official-letter':obj({title:str(150),recipient:str(150),sender:str(150),date:day,body:arr(str(3000),50,1),attachments:arr(str(300),30)},['title','recipient','sender','date','body']),
- 'kr-law-diff':obj({beforeDate:day,afterDate:day,before:clause,after:clause})
+ 'kr-law-diff':obj({beforeDate:day,afterDate:day,before:clause,after:clause}),
+ 'kr-business-days':obj({start:day,end:day,weekendIsoDays:arr(integer(1,7),7),excludedDates:arr(day,3660)}),
+ 'kr-tax-calendar':obj({asOf:day,events:arr(obj({ref:identifier,dueDate:day,title:str(150),sourceRef:identifier,verification:enumeration('confirmed','unconfirmed')}),200)})
 };
 export const workflowSchemas={
  'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement)},['period','products']),

@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.7.0",
   "language": "ko-KR",
   "skills": [
     {
@@ -82,7 +82,13 @@
       "sources": [
         "https://www.data.go.kr/data/15081808/openapi.do",
         "https://www.nts.go.kr/"
-      ]
+      ],
+      "adapter": {
+        "script": "scripts/status.mjs",
+        "runtime": "node",
+        "mode": "official-read-only",
+        "keyEnv": "NTS_SERVICE_KEY"
+      }
     },
     {
       "name": "kr-corporation-setup",
@@ -551,13 +557,14 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "세무 일정 관리 업무를 한국 환경에 맞춰 수행한다. 세무 일정, 부가세 신고일, 원천세 일정 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-vat-estimate",
@@ -662,6 +669,24 @@
       "helper": "scripts/run.mjs"
     },
     {
+      "name": "kr-law-search",
+      "title": "법제처 공식 법령 검색",
+      "category": "legal",
+      "categoryTitle": "법률·권리 보호",
+      "description": "법제처 국가법령정보 공동활용 API에서 공포일 기준 현행법령 목록을 조회한다. 법령명 검색, 법령 버전 식별, 공식 출처 확보 요청에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://open.law.go.kr/LSO/openApi/guideResult.do",
+        "https://www.law.go.kr/"
+      ],
+      "adapter": {
+        "script": "scripts/lookup.mjs",
+        "runtime": "node",
+        "mode": "official-read-only",
+        "keyEnv": "LAW_API_OC"
+      }
+    },
+    {
       "name": "kr-payment-order",
       "title": "지급명령 준비",
       "category": "legal",
@@ -729,6 +754,19 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "helper": "scripts/run.mjs"
+    },
+    {
+      "name": "kr-business-days",
+      "title": "영업일·업무일 계산",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "확인된 제외일과 주말 요일을 입력받아 날짜 범위의 영업일·업무일을 계산한다. 공휴일 포함 근무일수, 영업일 계산, 업무 기간 검토 요청에 사용한다.",
+      "status": "helper-preview",
+      "sources": [
+        "https://www.data.go.kr/data/15012690/openapi.do",
+        "https://www.law.go.kr/"
       ],
       "helper": "scripts/run.mjs"
     },
@@ -816,6 +854,23 @@
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
       ]
+    },
+    {
+      "name": "kr-public-holidays",
+      "title": "한국 공식 공휴일 조회",
+      "category": "life",
+      "categoryTitle": "부동산·생활",
+      "description": "한국천문연구원 특일 정보 공식 API에서 지정 연월의 공휴일 목록을 조회한다. 공휴일, 대체공휴일, 휴일 데이터 확인 및 영업일 계산 입력 준비 요청에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.data.go.kr/data/15012690/openapi.do"
+      ],
+      "adapter": {
+        "script": "scripts/lookup.mjs",
+        "runtime": "node",
+        "mode": "official-read-only",
+        "keyEnv": "KASI_SERVICE_KEY"
+      }
     },
     {
       "name": "kr-wedding-plan",

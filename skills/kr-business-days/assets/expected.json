@@ -1,0 +1,11 @@
+{
+  "start": "2026-01-01",
+  "end": "2026-01-07",
+  "inclusiveDays": 7,
+  "weekendDays": 2,
+  "excludedOnWorkingDays": 1,
+  "excludedOnWeekend": 1,
+  "workingDays": 4,
+  "calendarCoverageVerified": false,
+  "legalDeadlineDetermined": false
+}

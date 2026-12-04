@@ -1,0 +1,19 @@
+{
+  "asOf": "2026-12-04",
+  "events": [
+    {
+      "ref": "E-01",
+      "dueDate": "2026-12-10",
+      "title": "예제 증빙 정리",
+      "sourceRef": "SRC-01",
+      "verification": "confirmed"
+    },
+    {
+      "ref": "E-02",
+      "dueDate": "2026-12-01",
+      "title": "확인 전 예제 일정",
+      "sourceRef": "SRC-02",
+      "verification": "unconfirmed"
+    }
+  ]
+}
