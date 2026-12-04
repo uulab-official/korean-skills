@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — v0.3 distribution hardening
+- Read-only project scanner, bounded file selection and Markdown evidence reports for 10 launch areas; no automatic approvals.
+- Reproducible skill-level and aggregate ZIP packaging with SHA-256 manifests, archive consistency validation and standalone extraction tests.
+- CI bundle artifact job gated by Node and HWPX tests. Actual client installations, live API calls and Hancom rendering remain unverified.
+
 ## 0.3.0 — preview
 - 71 skills, 29 offline Node.js helpers and two additional manually invoked adapters.
 - Record-scoped PII policy simulation, privacy-policy draft, printable Korean official-letter draft, supplied-clause diff.

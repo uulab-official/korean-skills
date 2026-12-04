@@ -31,3 +31,7 @@ Tools run locally using supplied inputs, not automatically retrieved facts. Priv
 - [Security](SECURITY.md)
 
 Apache-2.0.
+
+## Project evidence and standalone bundles
+
+Run `node scripts/ks.mjs audit-project /path/to/authorized/project --markdown` for bounded read-only lexical evidence (not a compliance verdict). Run `python scripts/bundle.py build --out dist` and `python scripts/bundle.py verify --out dist` to create and verify deterministic standalone skill archives and an aggregate ZIP. See [distribution guide](docs/distribution.md).

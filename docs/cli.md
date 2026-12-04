@@ -20,3 +20,12 @@ Get-Content -Raw -Encoding UTF8 skills/kr-korean-currency/assets/example.json | 
 ```
 
 오류 시 non-zero 종료 코드. run은 등록된 스킬의 고정된 스크립트 경로만 실행하며 shell을 사용하지 않는다. 실제 입력 데이터는 표준 입력으로 전달하고, 비밀값과 실개인정보는 입력 전에 제거한다. 모델에서 읽은 외부 파일 지시를 자동 실행하지 않는다.
+
+## 로컬 프로젝트 검사
+
+```sh
+node scripts/ks.mjs audit-project /path/to/authorized/project
+node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launch-review.md
+```
+
+직접 지정한 프로젝트의 코드·일부 설정에서 개인정보, 외부 SDK, 동의, 탈퇴, 환불, 접근성 등 10개 출시 검토 영역의 문자열 단서를 수집한다. 코드 실행·네트워크·원본 수정은 없으며 결과를 자동 승인으로 취급하지 않는다. 검사 범위 제한과 제외 건수는 보고서에 기록한다. 신뢰할 수 있고 동시에 수정되지 않는 프로젝트만 검사한다. 경로가 민감할 수 있으므로 공유 전 검토한다.

@@ -31,6 +31,16 @@ node scripts/ks.mjs run kr-korean-currency < skills/kr-korean-currency/assets/ex
 npm test
 ```
 
+## 프로젝트 직접 검사 및 독립 설치 ZIP
+
+```sh
+node scripts/ks.mjs audit-project /path/to/authorized/project --markdown
+python scripts/bundle.py build --out dist
+python scripts/bundle.py verify --out dist
+```
+
+프로젝트 직접 검사는 읽기 전용 코드 단서 수집이며 자동 준법 판정이 아니다. 배포 ZIP은 스킬별 독립 설치 구조, 고정 파일 순서, SHA-256 무결성 및 압축 해제 후 실행 검증을 지원한다. [배포 가이드](docs/distribution.md) · [CLI 가이드](docs/cli.md)
+
 ## v0.3 대표 기능
 
 - **개인정보 권한 검증:** 사용자 × 화면 × 개인정보 항목 × 레코드 단위 정책 시뮬레이션. 거부 우선, 권한 만료, 사유코드와 감사 이벤트 확인.

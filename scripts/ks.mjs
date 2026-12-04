@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs doctor\n\nNo network access or automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs doctor\n\nNo network access or automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
@@ -22,6 +22,10 @@ function run(){
   const q=normalized(words.join(' '));if(cmd==='search'&&!q){error('Empty search');return;}
   const rows=catalog.skills.filter(s=>(!opts.has('--helpers')||s.status==='helper-preview')&&(cmd==='list'||normalized(s.name+' '+s.title+' '+s.description+' '+s.categoryTitle).includes(q)));
   if(opts.has('--json'))output(rows);else textRows(rows);return;
+ }
+ if(cmd==='audit-project'){
+  if(args.length<1||args.length>2||args[0].startsWith('-')||(args.length===2&&args[1]!=='--markdown')){error('Usage: audit-project <directory> [--markdown]');return;}
+  const p=spawnSync(process.execPath,[join(root,'skills','kr-privacy-audit','scripts','inspect-project.mjs'),...args],{stdio:'inherit',shell:false});process.exitCode=p.status??1;return;
  }
  if(cmd==='doctor'){
   if(args.length){error(usage);return;}

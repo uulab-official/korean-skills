@@ -1,0 +1,106 @@
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("bundle", ROOT / "scripts/bundle.py")
+bundle = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bundle)
+
+class BundleTests(unittest.TestCase):
+    def test_reproducibility_and_integrity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a", Path(tmp) / "b"
+            m = bundle.build(ROOT, a)
+            bundle.build(ROOT, b)
+            self.assertEqual({p.name: p.read_bytes() for p in a.iterdir()},
+                             {p.name: p.read_bytes() for p in b.iterdir()})
+            result = bundle.verify(a)
+            self.assertEqual(result["skills"], m["skillCount"])
+            self.assertEqual(result["archives"], m["skillCount"] + 1)
+            self.assertFalse(result["authenticityVerified"])
+            with self.assertRaises(bundle.Invalid):
+                bundle.build(ROOT, a)
+            sample = a / m["archives"][0]["file"]
+            sample.write_bytes(sample.read_bytes() + b"x")
+            with self.assertRaises(bundle.Invalid):
+                bundle.verify(a)
+
+    def test_rejects_symlink_or_secret_asset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root / "skills/kr-test"
+            (base / "assets").mkdir(parents=True)
+            (base / "SKILL.md").write_text("test", encoding="utf-8")
+            secret = base / "assets/service-account.json"
+            secret.write_text("{}", encoding="utf-8")
+            with self.assertRaises(bundle.Invalid):
+                bundle.skill_files(root, "kr-test")
+            secret.unlink()
+            outside = root / "outside.txt"
+            outside.write_text("x", encoding="utf-8")
+            try:
+                (base / "assets/link.txt").symlink_to(outside)
+            except OSError:
+                if os.name == "nt":
+                    return
+                raise
+            with self.assertRaises(bundle.Invalid):
+                bundle.skill_files(root, "kr-test")
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for extracted helper execution")
+    def test_all_extracted_helpers_run_independently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dest = temp / "bundles"
+            bundle.build(ROOT, dest)
+            bundle.verify(dest)
+            catalog = json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
+            fixtures = {}
+            for path in sorted((ROOT / "tests/fixtures").glob("*.json")):
+                rows = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(rows, list):
+                    for row in rows:
+                        if isinstance(row, dict) and {"skill", "input", "expected"}.issubset(row):
+                            fixtures[row["skill"]] = row
+            for row in catalog["skills"]:
+                name = row["name"]
+                if row["status"] != "helper-preview":
+                    continue
+                with self.subTest(skill=name):
+                    work = temp / "extract"
+                    with zipfile.ZipFile(dest / (name + ".zip")) as z:
+                        # The bundle has already passed strict path and integrity checks.
+                        z.extractall(work)
+                    skill = work / name
+                    fixture = fixtures[name]
+                    r = subprocess.run(["node", str(skill / row["helper"])],
+                                       cwd=skill, input=json.dumps(fixture["input"], ensure_ascii=False).encode("utf-8"),
+                                       capture_output=True, timeout=20)
+                    self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", errors="replace"))
+                    self.assertEqual(json.loads(r.stdout), fixture["expected"])
+                    shutil.rmtree(work)
+            # Specialized tools also work from their own standalone ZIPs.
+            for name, command in (
+                ("kr-business-status", ["node", "scripts/status.mjs", "--dry-run"]),
+                ("kr-hwpx-document", [sys.executable, "scripts/hwpx.py", "--help"]),
+                ("kr-privacy-audit", ["node", "scripts/inspect-project.mjs", "--help"])
+            ):
+                with zipfile.ZipFile(dest / (name + ".zip")) as z:
+                    z.extractall(temp / "adapter")
+                r = subprocess.run(command, cwd=temp / "adapter" / name,
+                                   input=b'{"businessNumbers":["0000000000"]}',
+                                   capture_output=True, timeout=20)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                if name == "kr-business-status":
+                    self.assertFalse(json.loads(r.stdout)["networkCalled"])
+
+if __name__ == "__main__":
+    unittest.main()

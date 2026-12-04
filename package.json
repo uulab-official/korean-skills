@@ -11,7 +11,10 @@
     "test": "npm run validate && node --test",
     "generate": "node scripts/generate-catalog.mjs",
     "skills": "node scripts/ks.mjs",
-    "test:hwpx": "python -m unittest discover -s tests -p \"hwpx_test.py\""
+    "test:hwpx": "python -m unittest discover -s tests -p \"hwpx_test.py\"",
+    "test:bundle": "python -m unittest discover -s tests -p \"bundle_test.py\"",
+    "bundle": "python scripts/bundle.py build --out dist",
+    "bundle:verify": "python scripts/bundle.py verify --out dist"
   },
   "license": "Apache-2.0"
 }

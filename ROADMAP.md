@@ -23,11 +23,18 @@
 - [ ] Live NTS API test with authorized key
 - [ ] HWPX tests with real approved templates and Hancom rendering
 
+## 0.3 distribution and evidence hardening
+- [x] Bounded read-only project inspection and Markdown evidence report
+- [x] Deterministic per-skill and aggregate ZIP builder, SHA-256 verifier
+- [x] Extracted standalone helper and adapter smoke-test suite
+- [x] CI artifact upload definition gated by Node/HWPX tests
+- [ ] Verify produced CI artifacts and client-specific installations
+
 ## 0.4+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding
-- [ ] Release package and versioned distribution
+- [ ] Signed/tagged GitHub Release and verified client distribution
 
 ## 1.0
 - [ ] Stable skill quality gates: agent tests, domain review, deterministic tests, least privilege, documented compatibility, versioned sources
