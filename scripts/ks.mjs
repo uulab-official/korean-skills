@@ -6,10 +6,12 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {searchSkills} from './search.mjs';
 import {workflows,runWorkflow,workflowMarkdown} from './workflows.mjs';
+import {buildReport,reportFiles,reportTypes} from './reports.mjs';
+import {writeReport,verifyReport} from './report-io.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
 const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
@@ -23,6 +25,23 @@ function run(){
   const words=args.filter(a=>!a.startsWith('--'));if((cmd==='list'&&words.length)||(cmd==='search'&&!words.length)){error(usage);return;}
   const rows=cmd==='list'?catalog.skills.filter(s=>!opts.has('--helpers')||s.status==='helper-preview'):searchSkills(catalog.skills,words.join(' '),{helpersOnly:opts.has('--helpers')});
   if(opts.has('--json'))output(rows);else textRows(rows);return;
+ }
+ if(cmd==='reports'){
+  if(args.length){error('Usage: reports');return;}
+  output(reportTypes);return;
+ }
+ if(cmd==='report-example'||cmd==='report'){
+  const type=args[0];
+  if(!reportTypes.includes(type)||(cmd==='report-example'?args.length!==1:!(args.length===1||args.length===3&&args[1]==='--out'&&!args[2].startsWith('-')))){error('Usage: report <report-type> [--out <new-directory>]');return;}
+  if(cmd==='report-example'){process.stdout.write(readFileSync(join(root,'examples','reports',type+'.json'),'utf8'));return;}
+  const raw=readFileSync(0,'utf8');if(Buffer.byteLength(raw,'utf8')>1000000){error('Input too large');return;}
+  const bundle=buildReport(type,JSON.parse(raw),catalog.version);
+  if(args.length===3)output(writeReport(args[2],reportFiles(bundle)));else output(bundle.report);
+  return;
+ }
+ if(cmd==='verify-report'){
+  if(args.length!==1||args[0].startsWith('-')){error('Usage: verify-report <directory>');return;}
+  output(verifyReport(args[0]));return;
  }
  if(cmd==='connectors'){
   if(args.length>1||(args.length===1&&args[0]!=='--json')){error('Usage: connectors [--json]');return;}

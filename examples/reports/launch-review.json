@@ -1,0 +1,36 @@
+{
+  "reportDate": "2026-12-04",
+  "input": {
+    "asOf": "2026-12-04",
+    "items": [
+      {
+        "key": "privacy-notice",
+        "status": "reviewed",
+        "evidenceRef": "DOC-001"
+      },
+      {
+        "key": "account-deletion",
+        "status": "issue",
+        "evidenceRef": "ISSUE-001"
+      }
+    ],
+    "files": [
+      {
+        "path": "src/profile.ts",
+        "content": "const email = input.email;\nconsole.log(email);"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "ref": "DOC-001",
+      "title": "합성 처리방침 검토본",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-12-04",
+      "validTo": "2026-12-04"
+    }
+  ],
+  "bindings": []
+}

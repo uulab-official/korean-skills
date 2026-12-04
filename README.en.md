@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.7.0 preview: 74 workflows, 31 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.8.0 preview: 74 workflows, 31 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -51,3 +51,7 @@ Open `apps/website/tools.html` in a browser for ten offline calculators, form/JS
 ## Official data and calendar tools (v0.7)
 
 Three explicit-mode official lookup adapters: NTS business status, MOLEG promulgation-based law search, KASI public holidays. Bring your own approved credentials. Live calls are not exposed via MCP, and authenticated live tests remain outstanding. Business-day counting and tax-calendar ICS generation consume user-confirmed dates; no automatic legal deadline decision or calendar write.
+
+## Evidence-aware reports (v0.8)
+
+Generate seller, launch, and calendar review packages with JSON, Markdown, printable HTML, CSV, optional calendar ICS and a SHA-256 manifest. User-supplied source references and date coverage are tracked separately from actual external verification. `node scripts/ks.mjs report seller-review --out ../seller-report < examples/reports/seller-review.json` exports to an explicitly selected new directory outside the checkout; `verify-report` checks integrity, not authenticity. See [report guide](docs/reports.md).

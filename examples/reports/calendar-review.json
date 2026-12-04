@@ -1,0 +1,52 @@
+{
+  "reportDate": "2026-12-04",
+  "input": {
+    "businessDays": {
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "weekendIsoDays": [
+        6,
+        7
+      ],
+      "excludedDates": []
+    },
+    "schedule": {
+      "asOf": "2026-12-04",
+      "events": [
+        {
+          "ref": "E1",
+          "dueDate": "2026-12-10",
+          "title": "합성 업무 일정",
+          "sourceRef": "S1",
+          "verification": "confirmed"
+        },
+        {
+          "ref": "E2",
+          "dueDate": "2026-12-11",
+          "title": "근거 없는 합성 일정",
+          "sourceRef": "S2",
+          "verification": "confirmed"
+        },
+        {
+          "ref": "E3",
+          "dueDate": "2026-12-12",
+          "title": "미확인 일정",
+          "sourceRef": "S1",
+          "verification": "unconfirmed"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "ref": "S1",
+      "title": "합성 사내 업무 일정표",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-12-04",
+      "validTo": "2026-12-31"
+    }
+  ],
+  "bindings": []
+}

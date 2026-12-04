@@ -22,3 +22,7 @@ node scripts/ks.mjs workflow launch-review --markdown < examples/workflows/launc
 입력: asOf(YYYY-MM-DD), 10개 출시 영역 중 실제 검토된 items 및 증빙 참조, 선택적인 files(사용 권한이 있고 비밀을 제거한 파일 상대 경로와 텍스트). 결과는 체크리스트와 코드 문자열 단서를 별도로 제공한다. 모든 영역을 reviewed로 표시해도 독립 검토가 필요하며 적법성, 플랫폼 심사, 보안 승인 결과를 만들지 않는다. 로컬 디렉터리를 직접 검사하려면 audit-project 명령을 사용한다.
 
 예제는 합성 데이터다. 실제 민감자료, 고객 식별정보, 계약 원문, 비밀값을 Git·로그·공개 보고서에 저장하지 않는다.
+
+## 근거 기반 결과물 내보내기
+
+v0.8의 `report` 명령은 기존 업무 흐름의 산술/검토 결과와 사용자가 제공한 근거 정보를 연결해 JSON·Markdown·HTML·CSV 문서로 내보낸다. 별도의 calendar-review에서는 근거 부족 일정을 제외한 ICS도 생성한다. [보고서 사용법](reports.md).

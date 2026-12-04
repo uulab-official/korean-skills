@@ -31,3 +31,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.7 GitHub Release 초안
 
 [릴리스 준비 가이드](release.md)의 수동 워크플로를 사용한다. 해당 main 커밋의 성공한 CI에서 내려받은 아티팩트와 동일 커밋의 재빌드 결과를 비교한 뒤에만 프리릴리스 초안을 생성한다. 실제 공개는 메인테이너 검토 후 별도로 진행한다.
+
+## v0.8 보고서 실행 환경
+
+전체 ZIP에는 세 가지 보고서 합성 예제와 로컬 실행 코드가 포함된다. 압축을 풀고 `node scripts/ks.mjs report seller-review --out ../seller-report < examples/reports/seller-review.json`을 실행한다. 기존 파일을 덮어쓰지 않으며 출력 폴더는 압축을 푼 런타임 밖에 지정한다. [보고서 가이드](reports.md).

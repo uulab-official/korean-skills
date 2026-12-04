@@ -41,4 +41,5 @@ for(const s of cat.skills.filter(s=>s.adapter)){
  if(s.status!=='workflow-preview'||s.adapter.runtime!=='node'||s.adapter.mode!=='official-read-only'||!/^scripts\/[a-z-]+\.mjs$/.test(s.adapter.script)||! /^[A-Z][A-Z0-9_]+$/.test(s.adapter.keyEnv)||!existsSync(join(root,'skills',s.name,s.adapter.script)))errors.push('Invalid official adapter '+s.name);
 }
 for(const p of ['tests/official-connectors.test.mjs','tests/connectors-cli.test.mjs','tests/v07-tools.test.mjs','docs/release.md','.github/workflows/release-preview.yml'])if(!existsSync(join(root,p)))errors.push('Missing v0.7 asset '+p);
+for(const p of ['scripts/reports.mjs','scripts/report-io.mjs','tests/reports.test.mjs','examples/reports/seller-review.json','examples/reports/launch-review.json','examples/reports/calendar-review.json','docs/reports.md'])if(!existsSync(join(root,p)))errors.push('Missing report asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

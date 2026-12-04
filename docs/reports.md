@@ -1,0 +1,68 @@
+# 근거 기반 업무 보고서 (v0.8 Preview)
+
+Korean Skills는 로컬 계산 및 검토 결과를 실제 전달 가능한 문서 묶음으로 내보낼 수 있다. Node.js 22+만 필요하다. 보고서 생성은 사용자가 제공한 입력과 출처 메타데이터를 연결하는 것이며, 법령이나 외부 출처를 자동으로 확인하거나 전문가의 승인을 대신하지 않는다.
+
+## 빠른 시작
+
+```sh
+node scripts/ks.mjs reports
+node scripts/ks.mjs report-example seller-review
+# 미리보기: JSON만 출력, 파일 생성 없음
+node scripts/ks.mjs report seller-review < examples/reports/seller-review.json
+
+# 명시적인 신규 출력 폴더(저장소 외부, 부모 폴더는 기존에 있어야 함)
+node scripts/ks.mjs report seller-review --out ../seller-report < examples/reports/seller-review.json
+node scripts/ks.mjs verify-report ../seller-report
+```
+
+`launch-review`와 `calendar-review`도 동일하게 실행한다. 명령은 외부 서비스 호출, 파일 업로드, 일정 등록, 신고, 발주, 승인, 임의 셸 실행을 하지 않는다. MCP에는 파일 쓰기 도구를 추가하지 않았다.
+
+## 업무별 결과물
+
+| 유형 | 기본 출력 외 추가 파일 |
+|---|---|
+| seller-review | products.csv, 정산 입력이 있을 때 settlement.csv |
+| launch-review | checklist.csv, 코드 입력이 있을 때 privacy-hints.csv |
+| calendar-review | schedule.csv, schedule.ics |
+
+모든 결과에는 report.json, report.md, report.html, evidence.csv, sources.csv, manifest.json이 포함된다. HTML은 외부 스크립트·이미지·폰트 없이 열람 및 A4 인쇄를 준비한 정적 문서다. 실제 인쇄 페이지·렌더링은 브라우저에서 확인한다. CSV는 UTF-8 BOM, CRLF, 인용부호 이스케이프와 텍스트 수식 선두 문자 완화 처리를 적용한다. 숫자 음수는 숫자로 유지한다. CSV를 다른 편집 도구로 다시 저장할 때 해당 도구의 안전 설정도 확인한다.
+
+## 입력 규격
+
+- reportDate: 보고서 기준 날짜 YYYY-MM-DD.
+- input: 기존 seller-review/launch-review 입력 스키마, 또는 calendar-review의 businessDays 및 schedule 입력.
+- sources: 사용자가 제공한 출처 배열. ref, title, kind(public-agency/vendor/internal), reviewState(user-reviewed/unreviewed), reviewedOn, validFrom, validTo. 날짜는 YYYY-MM-DD이고 미확인 날짜는 생략하거나 null로 둔다.
+- url: public-agency/vendor에서만 사용하는 공개 HTTPS 링크. 사용자명·암호·포트·쿼리·프래그먼트는 허용하지 않는다. 내부 근거는 URL 없이 가명 ref를 사용한다.
+- bindings: scope와 sourceRefs 배열. seller-review는 product:<SKU>:economics, product:<SKU>:inventory 및 settlement. launch-review는 10개 체크리스트 키와 기존 evidenceRef. calendar-review는 business-day-calendar 및 event:<ref>.
+
+한 출처가 여러 범위에 사용될 수 있다. 적용기간은 시작과 종료 모두 포함한다. 출처 검토일이 보고서 날짜 이후이면 오류다. 적용기간의 어느 한 경계라도 누락된 경우 기간을 검증하지 않는다. 날짜가 맞더라도 사용자 검토 기록일 뿐 독립 검증은 아니다. 미래 계획도 입력할 수 있으나 공식 요율·법령의 적용을 자동 확정하지 않는다.
+
+## 증빙 상태
+
+| 상태 | 의미 |
+|---|---|
+| missing-evidence | 범위에 연결된 출처 참조 없음 |
+| missing-source | 참조는 있으나 출처 목록에 해당 ID 없음 |
+| review-needed | 검토 상태·검토일 등 부족 또는 범위 내 일부 출처 문제 |
+| outside-supplied-period | 제공된 적용기간이 해당 범위와 맞지 않음 |
+| coverage-unspecified | 적용 시작 또는 종료 날짜 미입력 |
+| user-evidence-recorded | 사용자 입력상의 검토 기록과 적용기간이 일치함 |
+
+보고서 자체의 상태는 항상 review-required이다. 모든 항목이 user-evidence-recorded여도 법적 적합성, 세무 신고액, 출시 승인을 확정하지 않는다.
+
+## 업무 일정 및 ICS
+
+calendar-review는 사용자가 제공한 휴무 요일·제외일로 업무일을 계산하고 일정 데이터를 정렬한다. 확인됨으로 입력한 일정 중에서도 원래 sourceRef와 추가 연결된 출처의 검토 상태 및 해당 날짜 적용기간이 모두 기록된 것만 ICS에 넣는다. 미확인 일정과 근거 부족 일정의 수를 분리한다. 달력 규칙의 완전성과 법정 기한 자체는 확인하지 않는다. ICS는 텍스트 파일로 저장할 뿐 실제 캘린더에 추가하지 않는다.
+
+## 파일 검증 및 보안
+
+manifest.json에는 출력 파일 목록·크기·SHA-256을 저장한다. verify-report는 고정된 파일 이름, 누락/추가 파일, 파일 크기, 해시와 메타데이터를 점검한다. 동일 입력·버전의 출력은 결정적이며, 기존 파일 또는 디렉터리를 덮어쓰지 않는다. 신뢰할 수 있고 다른 프로세스가 동시에 수정하지 않는 신규 출력 폴더를 사용한다. POSIX에서는 제한된 기본 권한으로 생성하며 Windows 파일 권한은 시스템 설정에 따르므로 별도 보호가 필요하다.
+
+해시는 출력 바이트의 일치 확인이며, 증거의 진정성·서명·작성자 인증 또는 원본 입력이 사실이라는 보장이 아니다. 입력 소스코드 원문을 결과에 복사하지 않지만 사용자가 제공한 일부 제목, 상대 파일 라벨, 가명 참조, 날짜와 금액은 결과에 포함된다. 실제 계정정보·원문 계약·비밀값·개인 식별정보를 넣지 말고 공유 전 검토한다. 외부 출처 자체나 증빙 원본을 자동 열람하지 않는다.
+
+```sh
+npm run test:reports
+npm test
+```
+
+합성 예제는 실제 법령, 휴일, 채널 수수료, 신고 의무의 근거가 아니다.

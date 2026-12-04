@@ -43,3 +43,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.7 공식 조회 및 일정
 
 `node scripts/ks.mjs connectors`로 공식 API 어댑터 3종을 확인한다. `lookup <skill> --dry-run` 또는 `lookup <skill> --live`로 명시적 모드를 선택한다. 승인된 키를 환경변수로만 설정한다. [공식 조회 안내](connectors.md). `run kr-business-days`는 확인된 제외일에 대한 산술 계산, `run kr-tax-calendar`는 확인 상태가 입력된 일정에서 ICS 텍스트를 생성한다. 실제 신고 기한 자동 확인이나 캘린더 등록은 하지 않는다.
+
+## v0.8 보고서
+
+`reports`는 보고서 유형, `report-example <type>`은 합성 입력, `report <type>`은 JSON 미리보기를 제공한다. `report <type> --out <new-directory>`로 명시적 로컬 출력을 생성하고 `verify-report <directory>`로 출력 파일의 일치 여부를 검증한다. 자세한 입력과 제한은 [보고서 가이드](reports.md)를 확인한다.

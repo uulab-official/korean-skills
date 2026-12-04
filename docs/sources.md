@@ -24,3 +24,7 @@
 
 ## 외부 프로젝트
 아이디어 및 생태계 참고: [korean-privacy-terms](https://github.com/kimlawtech/korean-privacy-terms), [k-skill](https://github.com/NomaDamas/k-skill), [Agent Skills](https://agentskills.io/). 이 저장소는 해당 프로젝트의 스킬 파일을 복제하지 않고 독자적인 절차를 제공한다. 외부 코드 도입 시 라이선스·저작권·NOTICE를 검토한다.
+
+## 보고서 내 출처 추적
+
+v0.8의 보고서 입력은 가명 ref, 공개 HTTPS URL 또는 내부 근거 참조, 출처 종류, 사용자 검토 상태/일자, 적용기간, 업무 범위와의 연결을 받는다. 사용자 기록 날짜와 업무 기간을 비교하지만 실제 공식 출처의 최신성·진정성을 확인하지 않는다. 미확인·누락·기간 불일치를 별도로 표시한다. [입력 규격](reports.md).

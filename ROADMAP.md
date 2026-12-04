@@ -59,7 +59,13 @@
 - [x] Manual draft-preview-release workflow gated by successful exact-commit CI and byte-identical rebuild
 - [ ] Authenticated official API tests and actual draft release execution
 
-## 0.8+
+## 0.8.0 preview
+- [x] Three evidence-aware report types with user-supplied source register, scope bindings and date-coverage checks
+- [x] JSON, Markdown, printable HTML, CSV and evidence-gated ICS export
+- [x] Exclusive local output, deterministic SHA-256 manifest, tamper checks and extracted-bundle report test
+- [ ] Verify generated documents visually in real user workflows and independent domain review
+
+## 0.9+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding

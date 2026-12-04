@@ -6,9 +6,22 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.7.0 Preview**
+**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.8.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.8 — 근거 기반 업무 보고서
+
+쇼핑몰 운영, 한국 서비스 출시, 업무일·일정의 세 가지 검토 보고서를 **JSON·Markdown·인쇄용 HTML·CSV·조건부 ICS·SHA-256 manifest**로 생성한다. 출처 참조·검토일·적용기간·누락 증빙을 연결하고, 근거가 부족한 일정은 ICS에서 제외한다. 사용자가 제공한 증빙 기록은 외부 검증이나 법적 승인과 다르다.
+
+```sh
+node scripts/ks.mjs reports
+node scripts/ks.mjs report seller-review < examples/reports/seller-review.json
+node scripts/ks.mjs report seller-review --out ../seller-report < examples/reports/seller-review.json
+node scripts/ks.mjs verify-report ../seller-report
+```
+
+[보고서 입력 규격 및 사용법](docs/reports.md). 파일 쓰기는 명시적인 로컬 CLI에서만 허용한다. 기존 출력은 덮어쓰지 않는다.
 
 ## v0.7 — 공식 법령·공휴일 데이터와 업무 일정
 

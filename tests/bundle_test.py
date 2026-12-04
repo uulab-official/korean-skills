@@ -136,5 +136,29 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(len(responses[1]["result"]["tools"]), 36)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for extracted report execution")
+    def test_extracted_aggregate_report_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dest = temp / "bundles"
+            manifest = bundle.build(ROOT, dest)
+            bundle.verify(dest)
+            runtime = temp / "runtime"
+            with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
+                z.extractall(runtime)
+            for kind in ("seller-review", "launch-review", "calendar-review"):
+                out = temp / ("report-" + kind)
+                payload = (runtime / "examples/reports" / (kind + ".json")).read_bytes()
+                result = subprocess.run(["node", "scripts/ks.mjs", "report", kind, "--out", str(out)],
+                                        cwd=runtime, input=payload, capture_output=True, timeout=20)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(json.loads(result.stdout)["integrityVerified"])
+                verification = subprocess.run(["node", "scripts/ks.mjs", "verify-report", str(out)],
+                                              cwd=runtime, capture_output=True, timeout=20)
+                self.assertEqual(verification.returncode, 0, verification.stderr)
+                self.assertFalse(json.loads(verification.stdout)["authenticityVerified"])
+                self.assertTrue((out / "report.html").is_file())
+                self.assertTrue((out / "evidence.csv").is_file())
+
 if __name__ == "__main__":
     unittest.main()

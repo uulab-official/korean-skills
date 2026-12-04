@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — preview
+- Evidence-aware seller, launch, and calendar review packages: source register, scope bindings, review dates and inclusive applicability coverage; all reports require independent review.
+- Deterministic JSON/Markdown/printable HTML/CSV export, evidence-filtered calendar ICS, SHA-256 manifest, exclusive output and tamper checks.
+- Report preview and export CLI, fixed output file allowlist, CSV formula-prefix mitigation, escaped HTML, source-code content omitted from reports, aggregate ZIP runtime support and regression tests.
+- No new live data sources, automated approvals, authenticated evidence, or MCP file-write capabilities claimed.
+
 ## 0.7.0 — preview
 - 74 skills, 31 offline Node.js helpers, 36 MCP tools, three official read-only API adapters.
 - MOLEG promulgation-based law-name search with page checks, KASI monthly holiday lookup with response coverage checks and deduplication. Explicit dry-run/live, fixed HTTPS hosts, credential-safe errors, bounded JSON responses.
