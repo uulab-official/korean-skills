@@ -4,13 +4,15 @@ import {readFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {searchSkills} from './search.mjs';
+import {workflows,runWorkflow,workflowMarkdown} from './workflows.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs doctor\n\nNo network access or automatic installation. Node.js >=22.';
+const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs doctor\n\nNo network access or automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
-function normalized(s){return s.normalize('NFC').toLowerCase().replace(/[\s_-]+/gu,'');}
 function textRows(rows){for(const s of rows)console.log(s.name+'\t'+s.title+'\t'+(s.status==='helper-preview'?'helper':'workflow'));}
 function run(){
  const [cmd='help',...args]=process.argv.slice(2);
@@ -19,9 +21,25 @@ function run(){
  if(cmd==='list'||cmd==='search'){
   const opts=new Set(args.filter(a=>a.startsWith('--')));if([...opts].some(x=>!['--helpers','--json'].includes(x))){error('Unknown option');return;}
   const words=args.filter(a=>!a.startsWith('--'));if((cmd==='list'&&words.length)||(cmd==='search'&&!words.length)){error(usage);return;}
-  const q=normalized(words.join(' '));if(cmd==='search'&&!q){error('Empty search');return;}
-  const rows=catalog.skills.filter(s=>(!opts.has('--helpers')||s.status==='helper-preview')&&(cmd==='list'||normalized(s.name+' '+s.title+' '+s.description+' '+s.categoryTitle).includes(q)));
+  const rows=cmd==='list'?catalog.skills.filter(s=>!opts.has('--helpers')||s.status==='helper-preview'):searchSkills(catalog.skills,words.join(' '),{helpersOnly:opts.has('--helpers')});
   if(opts.has('--json'))output(rows);else textRows(rows);return;
+ }
+ if(cmd==='packs'){
+  if(args.length>1||(args.length===1&&args[0]!=='--json')){error('Usage: packs [--json]');return;}
+  if(args[0]==='--json')output(packs);else for(const p of packs)console.log(p.id+'\t'+p.title+'\t'+p.skills.length);
+  return;
+ }
+ if(cmd==='pack'){
+  const p=args.length===1?packs.find(x=>x.id===args[0]):null;if(!p){error('Unknown pack or invalid arguments');return;}
+  output({...p,skills:p.skills.map(n=>skill(n))});return;
+ }
+ if(cmd==='workflows'){if(args.length){error(usage);return;}output(workflows);return;}
+ if(cmd==='workflow-example'||cmd==='workflow'){
+  const name=args[0],found=workflows.find(w=>w.id===name);
+  if(!found||args.length<1||args.length>(cmd==='workflow'?2:1)||(args.length===2&&args[1]!=='--markdown')){error('Unknown workflow or invalid arguments');return;}
+  if(cmd==='workflow-example'){process.stdout.write(readFileSync(join(root,'examples','workflows',name+'.json'),'utf8'));return;}
+  const raw=readFileSync(0,'utf8');if(raw.length>1000000){error('Input too large');return;}
+  const r=runWorkflow(name,JSON.parse(raw));if(args[1]==='--markdown')process.stdout.write(workflowMarkdown(r));else output(r);return;
  }
  if(cmd==='audit-project'){
   if(args.length<1||args.length>2||args[0].startsWith('-')||(args.length===2&&args[1]!=='--markdown')){error('Usage: audit-project <directory> [--markdown]');return;}
@@ -41,4 +59,4 @@ function run(){
  if(cmd==='example'){const file=join(base,'assets','example.json');if(!existsSync(file)){error('Example not available');return;}process.stdout.write(readFileSync(file,'utf8'));return;}
  const p=spawnSync(process.execPath,[join(base,'scripts','run.mjs')],{stdio:'inherit',shell:false});if(p.error){error('Helper process failed to start');return;}process.exitCode=p.status??1;
 }
-run();
+try{run();}catch(e){error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Command failed');}

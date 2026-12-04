@@ -33,6 +33,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p "hwpx_test.py"
+      - run: python -m unittest discover -s tests -p "install_test.py"
   bundle:
     needs: [test, hwpx]
     runs-on: ubuntu-latest

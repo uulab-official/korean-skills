@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.3.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.4.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -35,3 +35,7 @@ Apache-2.0.
 ## Project evidence and standalone bundles
 
 Run `node scripts/ks.mjs audit-project /path/to/authorized/project --markdown` for bounded read-only lexical evidence (not a compliance verdict). Run `python scripts/bundle.py build --out dist` and `python scripts/bundle.py verify --out dist` to create and verify deterministic standalone skill archives and an aggregate ZIP. See [distribution guide](docs/distribution.md).
+
+## v0.4 packs and workflows
+
+Seven task-specific packs; offline, explicit-destination installer with plan/apply/verify, no overwrites; ranked Korean multi-term and initial-consonant search. `node scripts/ks.mjs packs` lists packs. `node scripts/ks.mjs workflow seller-review < examples/workflows/seller-review.json` and `node scripts/ks.mjs workflow launch-review < examples/workflows/launch-review.json` combine existing helpers into review reports without external calls. See [installation](docs/install.md) and [workflows](docs/workflows.md). Client recognition is not established by folder-copy verification.

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "id": "app-launch",
+      "title": "한국 앱·웹 출시",
+      "description": "국내 서비스 출시, 개인정보, 이용약관, 결제, 인증, 접근성을 종합 검토한다.",
+      "skills": [
+        "kr-service-launch",
+        "kr-privacy-audit",
+        "kr-privacy-policy",
+        "kr-terms-of-service",
+        "kr-consent-history",
+        "kr-pii-security",
+        "kr-pii-masking",
+        "kr-payment-integration",
+        "kr-auth-integration",
+        "kr-web-accessibility"
+      ]
+    },
+    {
+      "id": "seller-operations",
+      "title": "온라인 쇼핑몰 운영",
+      "description": "스마트스토어·쿠팡 상품 등록, 상품 고시, 재고, 마진, 정산 및 반품을 준비한다.",
+      "skills": [
+        "kr-smartstore-listing",
+        "kr-coupang-listing",
+        "kr-product-detail",
+        "kr-product-disclosure",
+        "kr-ecommerce-compliance",
+        "kr-kc-certification",
+        "kr-seller-profit",
+        "kr-inventory-analysis",
+        "kr-settlement-reconcile",
+        "kr-return-policy",
+        "kr-korean-csv"
+      ]
+    },
+    {
+      "id": "small-business",
+      "title": "개인사업자·창업",
+      "description": "사업자등록 준비부터 견적, 거래명세, 수익성, 세무 자료, 지원사업까지 정리한다.",
+      "skills": [
+        "kr-business-registration",
+        "kr-industry-code",
+        "kr-business-number-format",
+        "kr-business-status",
+        "kr-business-plan",
+        "kr-business-profit",
+        "kr-quotation",
+        "kr-transaction-statement",
+        "kr-vat-estimate",
+        "kr-income-tax-prep",
+        "kr-tax-calendar",
+        "kr-government-application"
+      ]
+    },
+    {
+      "id": "company-hr",
+      "title": "법인·인사·급여",
+      "description": "법인 설립, 근로계약, 급여, 연차와 퇴직 자료를 준비한다.",
+      "skills": [
+        "kr-corporation-setup",
+        "kr-employment-contract",
+        "kr-payroll-statement",
+        "kr-withholding-estimate",
+        "kr-annual-leave",
+        "kr-severance-estimate",
+        "kr-approval-proposal",
+        "kr-internal-memo"
+      ]
+    },
+    {
+      "id": "contracts-evidence",
+      "title": "계약·분쟁·증빙",
+      "description": "계약 검토, 내용증명, 증거 목록, 소비자 분쟁, 지급명령 자료와 출처 관리를 보조한다.",
+      "skills": [
+        "kr-contract-review",
+        "kr-certified-mail",
+        "kr-evidence-organizer",
+        "kr-payment-order",
+        "kr-consumer-dispute",
+        "kr-law-diff",
+        "kr-source-evidence",
+        "kr-kst-deadline"
+      ]
+    },
+    {
+      "id": "korean-documents",
+      "title": "한국형 문서·데이터",
+      "description": "한글 템플릿, 공문, 기안, 품의, 경어체, CSV와 한국어 금액 표시를 처리한다.",
+      "skills": [
+        "kr-hwpx-document",
+        "kr-official-letter",
+        "kr-internal-memo",
+        "kr-approval-proposal",
+        "kr-korean-csv",
+        "kr-korean-currency",
+        "kr-korean-proofread",
+        "kr-business-honorifics"
+      ]
+    },
+    {
+      "id": "housing-life",
+      "title": "주거·일상생활",
+      "description": "전월세 계약, 이사, 중개보수, 복지와 가계·자동차 비용을 준비한다.",
+      "skills": [
+        "kr-lease-review",
+        "kr-jeonse-risk",
+        "kr-brokerage-fee",
+        "kr-moving-checklist",
+        "kr-welfare-check",
+        "kr-household-budget",
+        "kr-car-cost",
+        "kr-wedding-plan",
+        "kr-kst-deadline"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+  },
+  "products": [
+    {
+      "sku": "DEMO-001",
+      "economics": {
+        "price": 20000,
+        "costs": [
+          8000,
+          2500,
+          1000
+        ],
+        "feeRateBps": 500,
+        "rounding": "half-up",
+        "fixedCost": 75000
+      },
+      "plannedUnits": 20,
+      "inventory": {
+        "observedDays": 10,
+        "soldUnits": 50,
+        "stock": 12,
+        "incoming": 0,
+        "reserved": 2,
+        "leadDays": 3,
+        "safetyUnits": 5,
+        "packSize": 6
+      }
+    }
+  ],
+  "settlement": {
+    "expected": [
+      {
+        "orderId": "A",
+        "won": 1000
+      },
+      {
+        "orderId": "B",
+        "won": 2000
+      }
+    ],
+    "transactions": [
+      {
+        "transactionId": "T1",
+        "orderId": "A",
+        "won": 1000
+      },
+      {
+        "transactionId": "T2",
+        "orderId": "B",
+        "won": 1900
+      }
+    ]
+  }
+}

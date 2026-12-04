@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+import {run as seller} from '../skills/kr-seller-profit/scripts/run.mjs';
+import {run as inventory} from '../skills/kr-inventory-analysis/scripts/run.mjs';
+import {run as reconcile} from '../skills/kr-settlement-reconcile/scripts/run.mjs';
+import {run as launch} from '../skills/kr-service-launch/scripts/run.mjs';
+import {run as audit} from '../skills/kr-privacy-audit/scripts/run.mjs';
+
+export const workflows=[
+ {id:'seller-review',title:'쇼핑몰 마진·재고·정산 종합 검토',skills:['kr-seller-profit','kr-inventory-analysis','kr-settlement-reconcile']},
+ {id:'launch-review',title:'한국 서비스 출시 검토 자료 통합',skills:['kr-service-launch','kr-privacy-audit']}
+];
+function obj(v,key){if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Expected object: '+key);return v;}
+function list(v,key,max){if(!Array.isArray(v)||v.length>max)throw new Error('Invalid array: '+key);return v;}
+function id(v,key){if(typeof v!=='string'||! /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(v))throw new Error('Invalid identifier: '+key);return v;}
+function nonneg(v,key){if(!Number.isSafeInteger(v)||v<0)throw new Error('Invalid nonnegative integer: '+key);return BigInt(v);}
+function safe(v){if(v>BigInt(Number.MAX_SAFE_INTEGER)||v<BigInt(Number.MIN_SAFE_INTEGER))throw new Error('Result outside safe integer range');return Number(v);}
+function date(v,key){if(typeof v!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000'))throw new Error('Invalid date: '+key);const t=new Date(v+'T00:00:00.000Z');if(!Number.isFinite(+t)||t.toISOString().slice(0,10)!==v)throw new Error('Invalid date: '+key);return v;}
+function period(v){obj(v,'period');const start=date(v.start,'period.start'),end=date(v.end,'period.end');if(start>end)throw new Error('Period is reversed');return {start,end};}
+function sellerReview(input){
+ obj(input,'input');const range=period(input.period),rows=list(input.products,'products',100);if(rows.length===0)throw new Error('At least one product is required');
+ const seen=new Set(),warnings=[];
+ const products=rows.map(p=>{
+  obj(p,'product');const sku=id(p.sku,'sku');if(seen.has(sku))throw new Error('Duplicate product SKU');seen.add(sku);
+  const e=obj(p.economics,'economics'),unit=seller(e);
+  let scenario=null;
+  if(p.plannedUnits!==undefined&&p.plannedUnits!==null){
+   const units=nonneg(p.plannedUnits,'plannedUnits'),fixed=nonneg(e.fixedCost??0,'fixedCost');
+   scenario={plannedUnits:Number(units),salesWon:safe(nonneg(e.price,'price')*units),contributionWon:safe(BigInt(unit.contribution)*units),profitBeforeTaxWon:safe(BigInt(unit.contribution)*units-fixed),scope:'user-supplied scenario, not realized profit'};
+  }
+  const stock=p.inventory==null?null:inventory(p.inventory);
+  const flags=[];
+  if(unit.contribution<0)flags.push('negative-unit-contribution');
+  else if(unit.contribution===0)flags.push('zero-unit-contribution');
+  if(scenario&&scenario.profitBeforeTaxWon<0)flags.push('planned-period-loss');
+  if(!scenario)flags.push('missing-planned-units');
+  if(!stock)flags.push('missing-inventory');
+  else if(stock.suggestedOrderUnits>0)flags.push('reorder-review');
+  for(const code of flags)warnings.push({scope:sku,code});
+  return {sku,unitEconomics:unit,scenario,inventory:stock,flags};
+ });
+ const settlement=input.settlement==null?null:reconcile(input.settlement);
+ if(!settlement)warnings.push({scope:'settlement',code:'missing-settlement'});
+ else if(settlement.unmatchedCount>0)warnings.push({scope:'settlement',code:'settlement-mismatch'});
+ return {schemaVersion:1,workflow:'seller-review',period:range,products,settlement,warnings,reviewRequired:true,networkCalled:false,ordersPlaced:false,limitations:['KRW inputs and fees are supplied by the user; current channel terms and tax treatment are not verified.','Product scenarios and reported settlement are separate; do not treat projected profit as realized profit or sum shared fixed costs twice.','Inventory output is a reorder-review suggestion, not a purchase authorization.']};
+}
+function launchReview(input){
+ obj(input,'input');const asOf=date(input.asOf,'asOf');
+ const checklist=launch({items:input.items??[]});
+ const privacy=input.files==null?null:audit({files:input.files});
+ const reviewReasons=[];
+ if(checklist.unresolved.length)reviewReasons.push('unresolved-checklist-items');
+ if(!privacy)reviewReasons.push('no-code-evidence-supplied');
+ else {if(privacy.matchedHints)reviewReasons.push('lexical-hints-to-review');if(privacy.truncated)reviewReasons.push('privacy-findings-truncated');}
+ reviewReasons.push('independent-evidence-and-policy-review-required');
+ return {schemaVersion:1,workflow:'launch-review',asOf,state:'review-required',checklist,privacy,reviewReasons,legalApproval:false,storeApproval:false,networkCalled:false,limitations:['Checklist statuses and evidence references are user-supplied, not independently verified.','Privacy findings are lexical hints from supplied files; absent findings do not demonstrate absence of personal data.','Current law, platform policy, actual data flow and release approval require separate review.']};
+}
+export function runWorkflow(name,input){
+ if(name==='seller-review')return sellerReview(input);
+ if(name==='launch-review')return launchReview(input);
+ throw new Error('Unknown workflow');
+}
+const money=n=>n===null?'미확인':String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';
+const cell=s=>String(s).replace(/[\\|*_\x60<>\r\n]/g,c=>c==='\r'||c==='\n'?' ':'\\'+c);
+export function workflowMarkdown(r){
+ const lines=[];
+ if(r.workflow==='seller-review'){
+  lines.push('# 쇼핑몰 운영 종합 검토','',r.period.start+' ~ '+r.period.end,'','**입력 기반 시뮬레이션 · 실제 정산 및 발주 승인과 별도**','','## 상품별 단위 경제성','','| SKU | 단위 공헌이익 | 마진율 | 손익분기 수량 | 계획 손익 | 발주 검토 수량 |','|---|---:|---:|---:|---:|---:|');
+  for(const p of r.products)lines.push('| '+cell(p.sku)+' | '+money(p.unitEconomics.contribution)+' | '+(p.unitEconomics.marginBps/100).toFixed(2)+'% | '+(p.unitEconomics.breakEvenUnits??'미도달')+' | '+money(p.scenario?.profitBeforeTaxWon??null)+' | '+(p.inventory?.suggestedOrderUnits??'미확인')+' |');
+  lines.push('','## 정산 대사','');
+  if(r.settlement)lines.push('- 기대 정산액: '+money(r.settlement.expectedWon),'- 입력 실정산액: '+money(r.settlement.actualWon),'- 차이: '+money(r.settlement.deltaWon),'- 불일치 주문: '+r.settlement.unmatchedCount+'건');
+  else lines.push('- 정산 입력 없음.');
+  lines.push('','## 검토 신호','',...(r.warnings.length?r.warnings.map(w=>'- '+cell(w.scope)+': '+cell(w.code)):['- 계산된 경고 없음. 추가 검토는 필요함.']));
+ }else if(r.workflow==='launch-review'){
+  lines.push('# 한국 서비스 출시 종합 검토','',r.asOf,'','**검토 필요 · 법적 적합성 또는 스토어 승인 결과가 아닙니다.**','','| 영역 | 입력 상태 | 증빙 참조 |','|---|---|---|');
+  for(const a of r.checklist.items)lines.push('| '+cell(a.key)+' | '+cell(a.status)+' | '+cell(a.evidenceRef??'미확인')+' |');
+  lines.push('','## 개인정보 코드 단서','');
+  if(r.privacy){lines.push('- 검사 파일: '+r.privacy.filesScanned,'- 발견 단서: '+r.privacy.matchedHints,'','| 파일 | 줄 | 분류 |','|---|---:|---|');for(const f of r.privacy.findings)lines.push('| '+cell(f.path)+' | '+f.line+' | '+cell(f.rule)+' |');}
+  else lines.push('- 코드 입력 없음.');
+  lines.push('','## 추가 검토','',...r.reviewReasons.map(x=>'- '+cell(x)));
+ }else throw new Error('Unknown report');
+ lines.push('','## 한계','',...r.limitations.map(x=>'- '+x),'');
+ return lines.join('\n');
+}

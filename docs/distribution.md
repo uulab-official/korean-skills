@@ -7,7 +7,7 @@ python scripts/bundle.py build --out dist
 python scripts/bundle.py verify --out dist
 ```
 
-출력에는 전체 카탈로그와 스킬이 들어 있는 버전 ZIP, 각 스킬의 독립 ZIP, manifest.json, SHA256SUMS.txt가 포함된다. 개별 ZIP을 풀면 SKILL.md가 있는 스킬 폴더와 실행 도구·참고자료·라이선스가 함께 나온다. 기존 출력 폴더는 덮어쓰지 않는다. 검증은 ZIP 목록, 안전 경로, CRC, SHA-256, 카탈로그 커버리지 및 전체/개별 패키지 일치를 확인한다.
+출력에는 전체 카탈로그, 팩 메타데이터 및 스킬이 들어 있는 버전 ZIP, 각 스킬의 독립 ZIP, manifest.json, SHA256SUMS.txt가 포함된다. 개별 ZIP을 풀면 SKILL.md가 있는 스킬 폴더와 실행 도구·참고자료·라이선스가 함께 나온다. 기존 출력 폴더는 덮어쓰지 않는다. 검증은 ZIP 목록, 안전 경로, CRC, SHA-256, 카탈로그 커버리지 및 전체/개별 패키지 일치를 확인한다.
 
 ## 설치
 
@@ -17,3 +17,5 @@ python scripts/bundle.py verify --out dist
 4. 사용하는 에이전트의 공식 설치 안내에 따라 해당 폴더를 복사한다. 덮어쓰거나 전역 설치하기 전에 승인한다.
 
 CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 검증을 수행한다. 테스트는 압축을 푼 각 Node 실행 도구의 합성 입력/기대 출력과 별도 어댑터의 로컬 명령을 점검한다. 라이브 API, 한컴 렌더링, Claude Code/Codex/Cursor 실제 동작은 별도 검증이 필요하다. CI 아티팩트는 정식 GitHub Release가 아니며 보존 기간 후 만료될 수 있다.
+
+현재 체크아웃에서 스킬을 직접 복사하는 경우 [오프라인 설치 가이드](install.md)의 plan/apply/verify를 사용한다.

@@ -122,6 +122,7 @@ def build(root, out):
     archives = {}
     combined = {
         "catalog.json": checked_file(root / "catalog.json"),
+        "packs.json": checked_file(root / "packs.json"),
         "LICENSE": license_data,
         "NOTICE": notice,
         "README.md": (
@@ -198,7 +199,7 @@ def verify(out):
                 raise Invalid("Archive CRC check failed")
             if skill and not {skill + "/SKILL.md", skill + "/LICENSE", skill + "/NOTICE"}.issubset(files):
                 raise Invalid("Missing standalone skill files")
-            if not skill and not {"catalog.json", "README.md", "LICENSE", "NOTICE"}.issubset(files):
+            if not skill and not {"catalog.json", "packs.json", "README.md", "LICENSE", "NOTICE"}.issubset(files):
                 raise Invalid("Missing aggregate files")
     if expected_all not in names or len(skills) != manifest.get("skillCount") or not skills:
         raise Invalid("Manifest skill coverage mismatch")

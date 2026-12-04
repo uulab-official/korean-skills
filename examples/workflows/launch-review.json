@@ -1,0 +1,21 @@
+{
+  "asOf": "2026-12-04",
+  "items": [
+    {
+      "key": "privacy-notice",
+      "status": "reviewed",
+      "evidenceRef": "DOC-001"
+    },
+    {
+      "key": "account-deletion",
+      "status": "issue",
+      "evidenceRef": "ISSUE-001"
+    }
+  ],
+  "files": [
+    {
+      "path": "src/profile.ts",
+      "content": "const email = input.email;\nconsole.log(email);"
+    }
+  ]
+}

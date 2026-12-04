@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     "test:hwpx": "python -m unittest discover -s tests -p \"hwpx_test.py\"",
     "test:bundle": "python -m unittest discover -s tests -p \"bundle_test.py\"",
     "bundle": "python scripts/bundle.py build --out dist",
-    "bundle:verify": "python scripts/bundle.py verify --out dist"
+    "bundle:verify": "python scripts/bundle.py verify --out dist",
+    "test:install": "python -m unittest discover -s tests -p \"install_test.py\""
   },
   "license": "Apache-2.0"
 }

@@ -29,3 +29,13 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ```
 
 직접 지정한 프로젝트의 코드·일부 설정에서 개인정보, 외부 SDK, 동의, 탈퇴, 환불, 접근성 등 10개 출시 검토 영역의 문자열 단서를 수집한다. 코드 실행·네트워크·원본 수정은 없으며 결과를 자동 승인으로 취급하지 않는다. 검사 범위 제한과 제외 건수는 보고서에 기록한다. 신뢰할 수 있고 동시에 수정되지 않는 프로젝트만 검사한다. 경로가 민감할 수 있으므로 공유 전 검토한다.
+
+## v0.4 검색, 팩 및 복합 업무
+
+- `node scripts/ks.mjs search "ㄱㅇㅈㅂ"` — 한국어 초성 검색 및 관련도 정렬. 여러 검색어도 지원한다.
+- `node scripts/ks.mjs packs` — 업무별 팩 7종, `pack app-launch` — 구성 스킬 조회.
+- `node scripts/ks.mjs workflows` — 복합 업무 목록, `workflow-example seller-review` — 합성 입력 출력.
+- `node scripts/ks.mjs workflow seller-review --markdown < examples/workflows/seller-review.json` — 마진·재고·정산 검토 자료.
+- `node scripts/ks.mjs workflow launch-review < examples/workflows/launch-review.json` — 출시 검토 자료 JSON.
+
+[오프라인 설치](install.md) · [복합 업무 입력 규격](workflows.md)

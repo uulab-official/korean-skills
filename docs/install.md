@@ -1,0 +1,24 @@
+# 로컬 오프라인 설치 가이드
+
+Python 3.11+ 표준 라이브러리로 신뢰할 수 있는 현재 저장소의 스킬을 사용자가 지정한 폴더에 복사한다. 외부 다운로드, 모델 실행, 스크립트 실행, 자동 전역 설치를 수행하지 않는다. 먼저 사용 중인 에이전트의 공식 설치 경로를 확인하고, 전용 스킬 폴더를 지정한다.
+
+```sh
+# 1. 미리보기: 파일을 만들지 않음
+python scripts/install.py plan --dest /path/to/skills --pack app-launch
+
+# 2. 내용과 설치 위치 확인 후 실행
+python scripts/install.py apply --dest /path/to/skills --pack app-launch
+
+# 3. 설치 후 현재 체크아웃의 파일과 비교
+python scripts/install.py verify --dest /path/to/skills --pack app-launch
+```
+
+개별 스킬과 여러 팩을 함께 선택할 수 있다.
+
+```sh
+python scripts/install.py plan --dest /path/to/skills --skill kr-korean-csv --pack seller-operations
+```
+
+팩 목록은 [packs.json](../packs.json) 또는 `node scripts/ks.mjs packs`에서 확인한다. 중복 선택은 한 번만 설치한다. 현재 파일과 동일한 폴더는 건너뛰며, 기존 수정 사항 또는 추가 파일이 있으면 충돌로 표시하고 전체 설치를 중단한다. 대소문자 충돌과 심볼릭 링크를 거부하며 출력에 SHA-256 파일 목록을 포함한다. 검증은 현재 체크아웃 기준 일치 여부이지 디지털 서명 또는 배포자 인증은 아니다.
+
+이미 설치된 스킬을 자동 업데이트/삭제하지 않는다. 새로운 버전을 사용하려면 기존 파일을 별도로 백업하고 사용자가 승인한 신규 폴더를 지정한다. 목적지가 없다면 부모 폴더를 먼저 만들고 마지막 폴더만 생성하도록 지정한다. 동시에 다른 프로세스가 수정하지 않는 신뢰된 로컬 디렉터리에서만 실행한다. 설치 도구의 복사 검증은 Codex·Claude Code·Cursor의 실제 스킬 인식 및 동작 확인을 대체하지 않는다.

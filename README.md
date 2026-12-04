@@ -6,7 +6,7 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**71개 스킬 · 29개 독립 Node.js 실행 도구 · 별도 HWPX·공식 API 어댑터 2종 · 7개 분야 · v0.3.0 Preview**
+**71개 스킬 · 29개 독립 Node.js 실행 도구 · 별도 HWPX·공식 API 어댑터 2종 · 7개 분야 · v0.4.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
 
@@ -30,6 +30,29 @@ node scripts/ks.mjs example kr-korean-currency
 node scripts/ks.mjs run kr-korean-currency < skills/kr-korean-currency/assets/example.json
 npm test
 ```
+
+## v0.4 — 업무 팩, 오프라인 설치, 복합 업무 실행
+
+일곱 개 업무 팩으로 필요한 스킬만 선택할 수 있다. Python 3.11+ 설치 도구는 명시적 대상 폴더에 대해서만 동작하고, 미리보기·설치·검증을 분리한다. 기존 수정 파일은 덮어쓰지 않는다.
+
+```sh
+node scripts/ks.mjs packs
+node scripts/ks.mjs pack seller-operations
+node scripts/ks.mjs search "ㄱㅇㅈㅂ"
+python scripts/install.py plan --dest /path/to/skills --pack app-launch
+# 설치 내용과 경로 검토 후:
+python scripts/install.py apply --dest /path/to/skills --pack app-launch
+python scripts/install.py verify --dest /path/to/skills --pack app-launch
+```
+
+두 가지 복합 업무는 별도 서버 없이 입력을 계산·검토 자료로 통합한다.
+
+```sh
+node scripts/ks.mjs workflow seller-review --markdown < examples/workflows/seller-review.json
+node scripts/ks.mjs workflow launch-review --markdown < examples/workflows/launch-review.json
+```
+
+[설치 가이드](docs/install.md) · [복합 업무 가이드](docs/workflows.md)
 
 ## 프로젝트 직접 검사 및 독립 설치 ZIP
 

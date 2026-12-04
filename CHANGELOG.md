@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — preview
+- Seven curated, deduplicated skill packs; offline explicit-destination installation planning, conflict detection, exclusive writes, and installed-file verification.
+- Ranked Korean initial-consonant and multi-term CLI search, pack discovery.
+- Two composite workflows: SKU margin, inventory and settlement review; launch checklist and privacy evidence review. JSON and Markdown outputs, with explicit missing data and no approval claims.
+- Pack metadata included in aggregate bundles; installer regression tests in three OS jobs. Client recognition and live legal/API validation remain outstanding.
+
 ## Unreleased — v0.3 distribution hardening
 - Read-only project scanner, bounded file selection and Markdown evidence reports for 10 launch areas; no automatic approvals.
 - Reproducible skill-level and aggregate ZIP packaging with SHA-256 manifests, archive consistency validation and standalone extraction tests.

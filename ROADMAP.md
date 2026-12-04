@@ -30,7 +30,14 @@
 - [x] CI artifact upload definition gated by Node/HWPX tests
 - [ ] Verify produced CI artifacts and client-specific installations
 
-## 0.4+
+## 0.4.0 preview
+- [x] Seven task-specific packs and explicit offline plan/apply/verify installer
+- [x] Ranked Korean multi-term and initial-consonant CLI search
+- [x] Seller operations and service-launch composite workflows with examples and regression tests
+- [x] Pack metadata in aggregate bundles; cross-platform installer-test definition
+- [ ] Verify new CI artifacts and actual client recognition
+
+## 0.5+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding
