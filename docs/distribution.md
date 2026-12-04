@@ -23,3 +23,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.5 전체 ZIP 실행
 
 전체 ZIP에는 고정 목록의 CLI 및 MCP 실행 파일과 복합 업무 예제가 포함된다. 압축 해제 위치에서 `node scripts/ks.mjs list`를 실행하거나, [MCP 연결 안내](mcp.md)에 따라 `node scripts/mcp.mjs`를 stdio 서버로 등록한다. 개별 스킬 ZIP은 여전히 독립 설치용이다. CI는 압축을 푼 전체 ZIP의 CLI와 MCP 요청도 테스트한다. 설치·빌드·전체 테스트 소스가 필요한 경우 Git 저장소를 복제한다.
+
+## v0.6 정적 웹 도구
+
+전체 ZIP의 `apps/website/`에 카탈로그와 오프라인 계산기 파일이 포함된다. 압축을 푼 뒤 `apps/website/index.html`을 연다. CI의 browser 작업이 실제 Chrome 상호작용 테스트를 통과하면 별도 `korean-skills-website` 아티팩트를 업로드한다. 정적 호스팅에 파일 그대로 배포할 수 있으나 운영 호스트·도메인·배포는 별도다. [웹 도구 안내](web-tools.md)

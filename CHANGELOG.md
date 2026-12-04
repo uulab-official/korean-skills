@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — preview
+- Offline tool lab with ten browser calculators, form/JSON editing, synthetic examples, result cards, local result copying and seven work packs.
+- Generated browser engine reuses existing CLI calculations and MCP schemas; golden-fixture equivalence and strict input validation tests.
+- Responsive layout, dark mode, keyboard focus, stale-result invalidation, and a connection-blocking CSP.
+- Actual Chrome desktop/mobile-viewport smoke-test definition and static-site CI artifact; website files included in aggregate ZIP. No live hosting or actual model-client validation claimed.
+
 ## 0.5.0 — preview
 - Local, dependency-free stdio MCP with 34 read-only tools, explicit JSON schemas, bounded framing and sanitized errors.
 - Modern 2026-07-28 request metadata and legacy 2025-11-25 / 2025-06-18 / 2025-03-26 initialization paths.

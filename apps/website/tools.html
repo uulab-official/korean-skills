@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="한국 사업자와 개발자를 위한 설치 없는 오프라인 계산기와 업무별 AI 스킬 팩">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Korean Skills | 오프라인 도구</title>
+  <link rel="stylesheet" href="tools.css">
+  <script defer src="tools-engine.js"></script>
+  <script defer src="tools-ui.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">계산기로 바로 가기</a>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">UULAB <span>/ KOREAN SKILLS</span></a>
+      <nav aria-label="주 메뉴"><a href="index.html">전체 스킬</a><a href="#packs">업무 팩</a><a href="https://github.com/uulab-official/korean-skills">GitHub ↗</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div class="eyebrow">LOCAL TOOL LAB <span id="version"></span></div>
+      <h1>한국의 업무를<br>브라우저에서 바로.</h1>
+      <p>판매 마진, 손익분기점, 급여, 재고와 같은 계산을 설치 없이 실행하세요. CLI와 같은 계산 코드를 사용합니다.</p>
+      <div class="trust"><span>기본 실행: 네트워크 없음</span><span>로그인 불필요</span><span>입력 저장 안 함</span></div>
+    </section>
+    <noscript><p class="notice">계산기를 사용하려면 JavaScript가 필요합니다. <a href="index.html">전체 스킬 카탈로그</a>는 계속 열람할 수 있습니다.</p></noscript>
+    <section class="workspace" id="workspace" aria-label="오프라인 계산기">
+      <aside class="panel selector">
+        <h2>계산 도구 <span id="tool-count"></span></h2>
+        <label for="tool-search" class="sr">도구 검색</label>
+        <input type="search" id="tool-search" placeholder="마진, 급여, 재고…" autocomplete="off">
+        <div id="tool-list" class="tool-list" aria-label="도구 선택"></div>
+        <p id="no-tools" hidden>일치하는 도구가 없습니다.</p>
+      </aside>
+      <div class="work">
+        <div class="panel input-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow" id="tool-category"></p><h2 id="tool-title">도구 선택</h2></div>
+            <a id="guide-link" class="subtle-link" href="index.html">스킬 가이드 ↗</a>
+          </div>
+          <p class="description" id="tool-description"></p>
+          <div class="notice" id="tool-note"></div>
+          <div class="mode" aria-label="입력 방식"><button type="button" id="form-mode" aria-pressed="true">입력 폼</button><button type="button" id="json-mode" aria-pressed="false">JSON 모드</button></div>
+          <form id="tool-form" novalidate autocomplete="off">
+            <div id="fields" class="fields"></div>
+            <div id="json-panel" hidden><label for="json-input">입력 JSON</label><textarea id="json-input" rows="13" spellcheck="false" autocomplete="off"></textarea><p class="hint">현재 스킬의 명시된 필드만 허용합니다. 비식별·합성 데이터를 사용하세요.</p></div>
+            <p id="input-status" class="hint" role="status">합성 예제 입력값입니다. 실제 값으로 바꿔 계산할 수 있습니다.</p>
+            <p id="input-error" class="error" role="alert" hidden></p>
+            <div class="form-actions"><button class="primary" type="submit">계산하기</button><button class="secondary" type="button" id="reset">예제 불러오기</button><button class="secondary" type="button" id="clear">입력 초기화</button></div>
+          </form>
+        </div>
+        <div class="panel result-panel">
+          <div class="panel-heading"><div><p class="eyebrow">RESULT</p><h2>계산 결과</h2></div><span id="result-state" class="status" role="status">입력 대기</span></div>
+          <p id="result-empty" class="description">값을 확인한 뒤 계산하기를 누르면 결과를 표시합니다.</p>
+          <div id="metrics" class="metrics" hidden></div>
+          <details id="raw-result" hidden><summary>전체 JSON 결과</summary><pre id="output" tabindex="0"></pre><button class="secondary" id="copy-result" type="button">JSON 복사</button><p id="copy-status" class="hint" role="status"></p></details>
+          <p class="footnote">산술 및 사용자 제공 정보에 기반한 참고 결과입니다. 현재 법령, 채널 수수료, 공제 대상 및 신고 여부는 별도 확인이 필요합니다.</p>
+        </div>
+      </div>
+    </section>
+    <section id="packs" class="packs">
+      <div class="section-head"><p class="eyebrow">WORKFLOW PACKS</p><h2>업무에 맞는 스킬을 한 번에</h2><p>팩에 포함된 스킬과 설치 준비 명령을 확인하세요. 이 페이지는 스킬 설치나 외부 변경을 자동 실행하지 않습니다.</p></div>
+      <div id="pack-grid" class="pack-grid"></div>
+      <p id="pack-status" class="hint" role="status"></p>
+    </section>
+    <footer>Apache-2.0 · UULAB Open Source · 프리뷰 버전. <a href="https://github.com/uulab-official/korean-skills/blob/main/SECURITY.md">보안 안내</a> · <a href="https://github.com/uulab-official/korean-skills/blob/main/docs/web-tools.md">사용법 및 제한</a></footer>
+  </main>
+</body>
+</html>

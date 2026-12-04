@@ -1,3 +1,3 @@
-# Korean Skills catalog
+# Korean Skills static catalog and tool lab
 
-Static, dependency-free HTML catalog. From the repository root run `npm run generate`, then open `apps/website/index.html` locally or deploy this directory to a static hosting service. The site has no cookies, analytics, runtime API calls or mandatory backend. Search/filter/copy use local JavaScript. Copy falls back to showing the command when clipboard permission is unavailable. The catalog is generated from catalog.json. `npm test` checks generated file freshness. No hosted deployment or live browser compatibility claim is made.
+Open index.html for the 71-skill catalog and tools.html for ten offline calculators and seven curated work packs. All runtime CSS and JavaScript are local. The tool engine is generated from approved repository helpers and schemas; do not edit tools-engine.js manually. From the checkout run `npm run generate`, `npm test`, and `npm run test:browser` with Chrome/Chromium available. Static hosting may serve this directory without a build step or backend. Actual hosting and all-client/browser compatibility are not claimed.

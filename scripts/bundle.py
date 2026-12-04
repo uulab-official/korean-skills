@@ -22,7 +22,7 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 10000
 EPOCH = (2026, 1, 1, 0, 0, 0)
-RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md"]
+RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md","apps/website/index.html","apps/website/tools.html","apps/website/tools.css","apps/website/tools-engine.js","apps/website/tools-ui.js","apps/website/README.md","docs/web-tools.md"]
 
 class Invalid(ValueError):
     pass

@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.5.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.6.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -43,3 +43,7 @@ Seven task-specific packs; offline, explicit-destination installer with plan/app
 ## Local MCP (v0.5)
 
 34 tools: 29 offline helpers, two review workflows and three discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
+
+## Browser tool lab (v0.6)
+
+Open `apps/website/tools.html` in a browser for ten offline calculators, form/JSON inputs, example values, result summaries, and seven work packs. The generated browser engine reuses existing CLI calculation code and MCP schemas; inputs are not sent over the network by the page. No hosted deployment is claimed. See [web tools](docs/web-tools.md).

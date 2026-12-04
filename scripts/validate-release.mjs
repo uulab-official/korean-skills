@@ -36,4 +36,5 @@ else for(const p of packs.packs){
 }
 for(const p of ['scripts/install.py','scripts/search.mjs','scripts/workflows.mjs','tests/install_test.py','tests/workflows.test.mjs','docs/install.md','docs/workflows.md','examples/workflows/seller-review.json','examples/workflows/launch-review.json'])if(!existsSync(join(root,p)))errors.push('Missing workflow/install asset '+p);
 for(const p of ['scripts/mcp.mjs','scripts/mcp-tools.mjs','scripts/mcp-schemas.mjs','tests/mcp.test.mjs','docs/mcp.md'])if(!existsSync(join(root,p)))errors.push('Missing MCP asset '+p);
+for(const p of ['scripts/generate-web-tools.mjs','scripts/browser-smoke.mjs','tests/web-tools.test.mjs','apps/website/tools.html','apps/website/tools.css','apps/website/tools-engine.js','apps/website/tools-ui.js','docs/web-tools.md'])if(!existsSync(join(root,p)))errors.push('Missing web tool asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

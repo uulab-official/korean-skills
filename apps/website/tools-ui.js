@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: Apache-2.0
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const engine=globalThis.KoreanSkillsWeb;
+ const err=$('input-error');
+ if(!engine){err.hidden=false;err.textContent='계산 엔진을 불러오지 못했습니다. 같은 폴더의 파일을 확인하세요.';return;}
+ const tools=engine.listTools(),packs=engine.listPacks(),byName=new Map(tools.map(t=>[t.name,t]));
+ const form=$('tool-form'),fields=$('fields'),input=$('json-input'),metrics=$('metrics'),output=$('output');
+ let active=null,mode='form',controls=new Map(),resultText='';
+ const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
+ const roundLabels={'floor':'내림','ceil':'올림','half-up':'반올림'};
+ const fmt=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(n);
+ $('version').textContent='· V'+engine.version+' PREVIEW';
+ $('tool-count').textContent=tools.length+'개';
+ function error(message){err.hidden=false;err.textContent=message;}
+ function clearError(){err.hidden=true;err.textContent='';}
+ function invalidate(message='입력값이 변경됐습니다. 다시 계산해 주세요.'){
+  resultText='';metrics.replaceChildren();metrics.hidden=true;output.textContent='';$('raw-result').hidden=true;$('raw-result').open=false;$('copy-status').textContent='';$('result-empty').hidden=false;$('result-state').className='status';$('result-state').textContent='입력 대기';$('input-status').textContent=message;clearError();
+ }
+ function normalize(s){return String(s).normalize('NFKC').toLowerCase().replace(/[\s_-]+/gu,'');}
+ function renderChoices(query=''){
+  const q=normalize(query);$('tool-list').replaceChildren();let count=0;
+  for(const t of tools){
+   if(q&&!normalize(t.title+' '+t.name+' '+t.description).includes(q))continue;
+   const b=el('button',undefined,'tool-choice');b.type='button';b.dataset.tool=t.name;b.setAttribute('aria-pressed',String(active?.name===t.name));b.append(el('span',t.title),el('small','↗'));b.addEventListener('click',()=>selectTool(t.name));$('tool-list').append(b);count++;
+  }
+  $('no-tools').hidden=count!==0;
+ }
+ function integer(raw,label){
+  if(!/^-?\d+$/.test(raw.trim()))throw new Error(label+'에는 정수만 입력해 주세요.');
+  const n=Number(raw.trim());if(!Number.isSafeInteger(n))throw new Error(label+'의 숫자 범위를 확인해 주세요.');return n;
+ }
+ function encodeField(s,v){
+  if(v===undefined)return '';
+  if(s.type==='array'&&s.items?.type==='integer')return v.join(', ');
+  if(s.type==='array'||s.type==='object')return JSON.stringify(v,null,2);
+  return String(v);
+ }
+ function renderFields(data){
+  fields.replaceChildren();controls=new Map();
+  for(const [key,s] of Object.entries(active.schema.properties)){
+   const required=active.schema.required.includes(key),label=active.fields[key]??key;
+   const row=el('div',undefined,'field'),tagId='field-'+key;
+   const lab=el('label',label);lab.htmlFor=tagId;if(!required)lab.append(el('span','선택','optional'));row.append(lab);
+   let ctrl,hint='';
+   if(s.enum){
+    ctrl=el('select');for(const value of s.enum){const option=el('option',roundLabels[value]??value);option.value=value;ctrl.append(option);}
+    if(!required||data[key]===undefined){const option=el('option','선택하세요');option.value='';ctrl.prepend(option);}
+   }else if(s.type==='integer'){
+    ctrl=el('input');ctrl.type='text';ctrl.inputMode=s.minimum>=0?'numeric':'text';ctrl.placeholder='정수 입력';
+    hint=key.endsWith('Bps')?'100bps = 1%, 1000bps = 10%.':'쉼표 없이 정수로 입력하세요.';
+   }else if(s.type==='array'&&s.items?.type==='integer'){
+    ctrl=el('input');ctrl.type='text';ctrl.placeholder='1000, 2000, 3000';hint='각 정수 금액을 쉼표로 구분 (천 단위 구분 쉼표 사용 금지).';
+   }else{
+    ctrl=el('textarea');ctrl.rows=6;ctrl.spellcheck=false;row.classList.add('full');hint='예제 형식과 같은 JSON 배열을 입력하세요.';
+   }
+   ctrl.id=tagId;ctrl.name=key;ctrl.autocomplete='off';ctrl.value=encodeField(s,data[key]);if(required)ctrl.setAttribute('aria-required','true');
+   if(hint){const h=el('p',hint,'hint');h.id='hint-'+key;ctrl.setAttribute('aria-describedby',h.id);row.append(ctrl,h);}else row.append(ctrl);
+   ctrl.addEventListener('input',()=>invalidate());ctrl.addEventListener('change',()=>invalidate());fields.append(row);controls.set(key,{ctrl,s,required,label});
+  }
+ }
+ function formValue(){
+  const data={};
+  for(const [key,{ctrl,s,required,label}] of controls){
+   const raw=ctrl.value.trim();
+   if(!raw){
+    if(!required)continue;
+    if(s.type==='array'&&s.items?.type==='integer'){data[key]=[];continue;}
+    throw new Error(label+'을(를) 입력해 주세요.');
+   }
+   if(s.type==='integer')data[key]=integer(raw,label);
+   else if(s.enum)data[key]=raw;
+   else if(s.type==='array'&&s.items?.type==='integer')data[key]=raw.split(',').map(v=>integer(v,label));
+   else {try{data[key]=JSON.parse(raw);}catch{throw new Error(label+'의 JSON 형식을 확인해 주세요.');}}
+  }
+  return data;
+ }
+ function jsonValue(){
+  if(input.value.length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
+  let v;try{v=JSON.parse(input.value);}catch{throw new Error('JSON 문법을 확인해 주세요.');}
+  if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('JSON 객체를 입력해 주세요.');
+  return v;
+ }
+ function applyMode(next,data){
+  mode=next;$('form-mode').setAttribute('aria-pressed',String(next==='form'));$('json-mode').setAttribute('aria-pressed',String(next==='json'));fields.hidden=next!=='form';$('json-panel').hidden=next!=='json';
+  if(next==='form')renderFields(data);else input.value=JSON.stringify(data,null,2);
+ }
+ function switchMode(next){
+  if(!active||next===mode)return;
+  try{
+   const data=mode==='form'?formValue():jsonValue();
+   // Form view must never silently discard unknown keys or values it cannot represent.
+   if(next==='form')for(const [k,v] of Object.entries(data)){
+    const s=active.schema.properties[k];if(!Object.hasOwn(active.schema.properties,k))throw new Error('알 수 없는 입력 항목을 삭제해 주세요.');
+    if(s.type==='integer'&&!Number.isSafeInteger(v)||s.enum&&!s.enum.includes(v)||s.type==='array'&&!Array.isArray(v))throw new Error('입력 폼에서 편집할 수 없는 값입니다. JSON을 수정해 주세요.');
+    if(s.type==='array'&&s.items?.type==='integer'&&v.some(n=>!Number.isSafeInteger(n)))throw new Error('배열의 정수 값을 확인해 주세요.');
+   }
+   applyMode(next,data);clearError();
+  }catch(e){error(e.message);}
+ }
+ function loadExample(){
+  if(!active)return;applyMode(mode,active.example);invalidate('합성 예제 입력값입니다. 실제 값으로 바꿔 계산할 수 있습니다.');
+ }
+ function selectTool(name){
+  const tool=byName.get(name);if(!tool)return;
+  active=tool;$('tool-title').textContent=tool.title;$('tool-category').textContent=tool.category;$('tool-description').textContent=tool.description;$('tool-note').textContent=tool.note;
+  $('guide-link').href='https://github.com/uulab-official/korean-skills/tree/main/skills/'+tool.name;
+  mode='form';loadExample();renderChoices($('tool-search').value);
+ }
+ function displayValue(v,kind){
+  if(v===null||v===undefined)return '해당 없음 / 미확인';
+  if(kind==='won')return fmt(v)+'원';if(kind==='bps')return fmt(v/100)+'%';if(kind==='count')return fmt(v)+'개';if(kind==='days')return fmt(v)+'일';return String(v);
+ }
+ function calculate(event){
+  event.preventDefault();if(!active)return;invalidate('계산에 사용한 입력값을 확인하세요.');
+  try{
+   const data=mode==='form'?formValue():jsonValue();
+   if(JSON.stringify(data).length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
+   const result=engine.execute(active.name,data);
+   for(const [key,label,kind] of active.results){
+    const value=result[key],card=el('div',undefined,'metric'+(typeof value==='number'&&value<0?' negative':''));
+    card.append(el('div',label,'metric-label'),el('div',displayValue(value,kind),'metric-value'));metrics.append(card);
+   }
+   resultText=JSON.stringify(result,null,2);output.textContent=resultText;metrics.hidden=false;$('raw-result').hidden=false;$('result-empty').hidden=true;$('result-state').className='status done';$('result-state').textContent='계산 완료';
+  }catch{
+   error('계산하지 못했습니다. 필수 항목, 숫자 범위, 세율·수수료, JSON 형식 및 입력 간 관계를 확인해 주세요.');
+  }
+ }
+ async function copy(value,status){
+  if(!value)return;
+  try{if(!navigator.clipboard)throw new Error();await navigator.clipboard.writeText(value);status.textContent='복사했습니다.';}
+  catch{status.textContent='클립보드 복사가 제한되었습니다. 표시된 텍스트를 직접 선택해 복사해 주세요.';}
+ }
+ function renderPacks(){
+  for(const p of packs){
+   const card=el('article',undefined,'panel pack');card.append(el('h3',p.title),el('p',p.description),el('p',p.skills.length+'개 스킬 · '+p.skills.filter(s=>s.helper).length+'개 실행 도구'));
+   const details=el('details'),summary=el('summary','구성 스킬 보기'),ul=el('ul');for(const s of p.skills){const li=el('li'),a=el('a',s.title);a.href='https://github.com/uulab-official/korean-skills/tree/main/skills/'+s.name;li.append(a);ul.append(li);}details.append(summary,ul);card.append(details);
+   const command='python scripts/install.py plan --dest /path/to/skills --pack '+p.id,code=el('code',command),b=el('button','설치 준비 명령 복사','secondary');b.type='button';b.addEventListener('click',()=>copy(command,$('pack-status')));card.append(code,b);$('pack-grid').append(card);
+  }
+ }
+ form.addEventListener('submit',calculate);$('form-mode').addEventListener('click',()=>switchMode('form'));$('json-mode').addEventListener('click',()=>switchMode('json'));
+ input.addEventListener('input',()=>invalidate());$('tool-search').addEventListener('input',e=>renderChoices(e.target.value));
+ $('reset').addEventListener('click',loadExample);$('clear').addEventListener('click',()=>{if(active){applyMode(mode,{});invalidate('입력을 초기화했습니다. 필요한 값을 입력하세요.');}});
+ $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
+ renderPacks();selectTool(tools[0].name);
+})();

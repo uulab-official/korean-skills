@@ -44,7 +44,14 @@
 - [x] Aggregate bundle CLI/MCP runtime and extracted-process regression test
 - [ ] Independent MCP client interoperability and actual model evaluations
 
-## 0.6+
+## 0.6.0 preview
+- [x] Ten offline browser calculators sharing existing CLI computation and input schema code
+- [x] Form/JSON inputs, example reset, result cards, pack navigation and responsive layout
+- [x] Golden fixture and actual Chrome interaction smoke-test definitions
+- [x] Static website in aggregate ZIP; CI static-site artifact definition
+- [ ] Verify latest CI browser and bundle jobs; deploy static site to approved host
+
+## 0.7+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding
