@@ -1,0 +1,17 @@
+{
+  "service": "예제 서비스",
+  "controller": "예제 운영사",
+  "asOf": "2026-12-04",
+  "processing": [
+    {
+      "ref": "P-01",
+      "purpose": "계정 관리",
+      "items": [
+        "가명 계정 ID"
+      ],
+      "retention": null,
+      "basis": null
+    }
+  ],
+  "rights": "권리 행사 절차 검토 중"
+}

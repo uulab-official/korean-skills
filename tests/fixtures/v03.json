@@ -1,0 +1,175 @@
+[
+  {
+    "skill": "kr-pii-security",
+    "input": {
+      "actorId": "USER-A",
+      "screenId": "SCREEN-01",
+      "fieldId": "PHONE",
+      "recordRef": "REC-01",
+      "requestId": "REQ-01",
+      "asOf": "2026-12-04T09:00:00+09:00",
+      "reasonCode": "CUSTOMER_SUPPORT",
+      "allowedReasons": [
+        "CUSTOMER_SUPPORT"
+      ],
+      "permissions": [
+        {
+          "actorId": "USER-A",
+          "screenId": "SCREEN-01",
+          "fieldId": "PHONE",
+          "recordRef": "REC-01",
+          "effect": "allow",
+          "validFrom": "2026-12-04T00:00:00+09:00",
+          "validUntil": "2026-12-05T00:00:00+09:00"
+        }
+      ]
+    },
+    "expected": {
+      "decision": "allow-simulation",
+      "reason": "policy-match",
+      "audit": {
+        "requestId": "REQ-01",
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "reasonCode": "CUSTOMER_SUPPORT",
+        "at": "2026-12-04T00:00:00.000Z",
+        "decision": "policy-match"
+      },
+      "authorizationEnforced": false
+    },
+    "invalid": {
+      "actorId": "A"
+    }
+  },
+  {
+    "skill": "kr-privacy-policy",
+    "input": {
+      "service": "예제 서비스",
+      "controller": "예제 운영사",
+      "asOf": "2026-12-04",
+      "processing": [
+        {
+          "ref": "P-01",
+          "purpose": "계정 관리",
+          "items": [
+            "가명 계정 ID"
+          ],
+          "retention": null,
+          "basis": null
+        }
+      ],
+      "rights": "권리 행사 절차 검토 중"
+    },
+    "expected": {
+      "markdown": "# 예제 서비스 개인정보처리방침 검토용 초안\n\n운영 주체: 예제 운영사\n작성 기준일: 2026-12-04\n\n**게시 금지: 실제 처리 현황과 적용 법령 검토 전 초안입니다.**\n\n## 처리 목적·항목·보유기간·근거\n\n| 목적 | 항목 | 보유기간 | 처리 근거 | 증빙 |\n|---|---|---|---|---|\n| 계정 관리 | 가명 계정 ID | 확인 필요 | 확인 필요 | 확인 필요 |\n\n## 제3자 제공 및 국외 이전\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 처리 위탁\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 정보주체 권리 및 행사 방법\n\n권리 행사 절차 검토 중\n\n## 파기 및 보존 절차\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 안전성 확보조치\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 아동 및 연령 관련 처리\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 개인정보 문의 및 담당자\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n\n## 행태정보·자동 수집 및 자동화 결정\n\n확인 필요 — 실제 현황 및 적용 기준 검토.\n",
+      "missing": [
+        "P-01:retention",
+        "P-01:basis",
+        "P-01:evidence",
+        "transfer",
+        "processors",
+        "deletion",
+        "security",
+        "children",
+        "contact",
+        "tracking"
+      ],
+      "publicationReady": false,
+      "legalReviewRequired": true
+    },
+    "invalid": {
+      "service": "예제",
+      "controller": "예제",
+      "asOf": "2026-02-30",
+      "processing": []
+    }
+  },
+  {
+    "skill": "kr-official-letter",
+    "input": {
+      "title": "자료 제출 요청",
+      "recipient": "예제 담당 부서",
+      "sender": "예제 운영팀",
+      "date": "2026-12-04",
+      "body": [
+        "검토용 자료를 제출해 주시기 바랍니다."
+      ],
+      "attachments": [
+        "자료 목록 1부"
+      ]
+    },
+    "expected": {
+      "markdown": "# 자료 제출 요청\n\n**공문 초안 (미결재)**\n\n- 수신: 예제 담당 부서\n- 발신: 예제 운영팀\n- 작성일: 2026-12-04\n\n## 본문\n\n검토용 자료를 제출해 주시기 바랍니다.\n\n## 붙임\n\n1. 자료 목록 1부\n",
+      "html": "<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>자료 제출 요청</title><style>@page{size:A4;margin:20mm}body{font:15px/1.8 system-ui,sans-serif;max-width:170mm;margin:20mm auto;color:#222}h1{font-size:24px;border-bottom:2px solid #222;padding-bottom:12px}dt{font-weight:700}dd{margin:0 0 8px}p{white-space:pre-wrap;overflow-wrap:anywhere}.draft{font-size:12px;color:#555}@media print{body{margin:0}}</style><body><main><p class=\"draft\">공문 초안 · 미결재</p><h1>자료 제출 요청</h1><dl><dt>수신</dt><dd>예제 담당 부서</dd><dt>발신</dt><dd>예제 운영팀</dd><dt>작성일</dt><dd>2026-12-04</dd></dl><section><h2>본문</h2><p>검토용 자료를 제출해 주시기 바랍니다.</p></section><section><h2>붙임</h2><ol><li>자료 목록 1부</li></ol></section></main></body></html>",
+      "approved": false
+    },
+    "invalid": {
+      "title": "예제",
+      "recipient": "예제",
+      "sender": "예제",
+      "date": "2026-12-04",
+      "body": []
+    }
+  },
+  {
+    "skill": "kr-law-diff",
+    "input": {
+      "beforeDate": "2026-01-01",
+      "afterDate": "2026-12-04",
+      "before": [
+        {
+          "id": "A1",
+          "text": "예제 이전 문장"
+        },
+        {
+          "id": "A2",
+          "text": "삭제될 예제"
+        }
+      ],
+      "after": [
+        {
+          "id": "A1",
+          "text": "예제 변경 문장"
+        },
+        {
+          "id": "A3",
+          "text": "추가된 예제"
+        }
+      ]
+    },
+    "expected": {
+      "beforeDate": "2026-01-01",
+      "afterDate": "2026-12-04",
+      "rows": [
+        {
+          "id": "A1",
+          "status": "changed",
+          "before": "예제 이전 문장",
+          "after": "예제 변경 문장"
+        },
+        {
+          "id": "A2",
+          "status": "removed",
+          "before": "삭제될 예제",
+          "after": null
+        },
+        {
+          "id": "A3",
+          "status": "added",
+          "before": null,
+          "after": "추가된 예제"
+        }
+      ],
+      "sourceVerified": false,
+      "legalEffectDetermined": false
+    },
+    "invalid": {
+      "beforeDate": "2026-12-04",
+      "afterDate": "2026-01-01",
+      "before": [],
+      "after": []
+    }
+  }
+]

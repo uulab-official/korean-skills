@@ -4,7 +4,7 @@ description: "HWPX 문서 작성 보조 업무를 한국 환경에 맞춰 수행
 license: Apache-2.0
 metadata:
   author: uulab
-  version: "0.1.0"
+  version: "0.3.0"
   category: document
 ---
 
@@ -36,3 +36,13 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 실제 템플릿 작업 도구
+Python 3.11+ 표준 라이브러리만 사용한다. [템플릿 작성 가이드](references/template-guide.md)를 읽고 승인된 빈 HWPX 템플릿을 준비한다.
+
+```sh
+python scripts/hwpx.py inspect template.hwpx
+python scripts/hwpx.py fill template.hwpx --fields assets/fields.example.json --out result.hwpx
+``
+
+ZIP/XML 기본 구조 검사, 전체 단일 텍스트 런 플레이스홀더 교체, 원본 보존과 출력 파일 덮어쓰기 금지. 안전을 위해 캐시 이미지·서명·스크립트 포함 템플릿은 편집하지 않는다. 완전한 OWPML 스키마 검증 또는 한컴 렌더링은 제공하지 않는다. 구조 검사 성공 후 실제 한글에서 열어 양식과 레이아웃을 확인한다.

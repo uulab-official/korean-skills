@@ -1,0 +1,26 @@
+{
+  "beforeDate": "2026-01-01",
+  "afterDate": "2026-12-04",
+  "rows": [
+    {
+      "id": "A1",
+      "status": "changed",
+      "before": "예제 이전 문장",
+      "after": "예제 변경 문장"
+    },
+    {
+      "id": "A2",
+      "status": "removed",
+      "before": "삭제될 예제",
+      "after": null
+    },
+    {
+      "id": "A3",
+      "status": "added",
+      "before": null,
+      "after": "추가된 예제"
+    }
+  ],
+  "sourceVerified": false,
+  "legalEffectDetermined": false
+}

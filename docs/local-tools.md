@@ -1,6 +1,6 @@
 # 로컬 실행 도구
 
-25종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
+29종의 독립형 Node.js 22+ 도구. 모든 스크립트는 스킬 폴더 내부에서 실행되며 설치 후 다른 공통 패키지나 서버가 필요하지 않습니다. JSON을 표준 입력으로 받고 표준 출력으로 계산 결과를 돌려줍니다. 예제는 합성 자료입니다.
 
 ## kr-quotation
 
@@ -226,5 +226,41 @@ node scripts/run.mjs < assets/example.json
 
 ```sh
 cd skills/kr-source-evidence
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-pii-security
+
+사용자×화면×필드×대상 레코드 단위의 명시적 권한을 시뮬레이션한다. 유효기간은 시작 포함·종료 제외, 기본 거부, 활성 deny 우선, 사유코드 허용 목록 확인. 감사 이벤트는 식별자와 결과만 담는다. 데이터 원문을 읽거나 실제 권한을 집행하지 않는다. 운영에서는 서버 인증·권한 조회·감사 로그 저장 및 데이터 조회를 신뢰 경계에서 구현해야 한다.
+
+```sh
+cd skills/kr-pii-security
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-privacy-policy
+
+입력으로 제공한 실제 처리 흐름과 목적·항목·보유기간·근거·증빙을 표로 작성한다. 미입력 항목을 확인 필요로 표시하는 게시 금지 Markdown 초안이며, 법정 필수사항 완전성이나 처리 근거의 적법성을 판정하지 않는다. 제공값 자체의 정확성은 사용자가 검증해야 한다.
+
+```sh
+cd skills/kr-privacy-policy
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-official-letter
+
+미결재 표기가 있는 공문 Markdown과 A4 인쇄용 HTML을 생성한다. 사용자 입력은 HTML 이스케이프 처리한다. 공식 기관 양식이나 시행문 번호, 결재, 직인, HWPX 파일은 자동 생성하지 않는다.
+
+```sh
+cd skills/kr-official-letter
+node scripts/run.mjs < assets/example.json
+```
+
+## kr-law-diff
+
+공식 자료에서 확인한 조문 ID와 두 버전 텍스트를 입력받아 추가·삭제·변경·동일 여부를 분류한다. 입력 조문 정렬과 내용 확인은 사용자가 수행한다. 법령을 직접 다운로드하거나 개정 효과, 경과조치, 현행 여부를 결정하지 않는다.
+
+```sh
+cd skills/kr-law-diff
 node scripts/run.mjs < assets/example.json
 ```

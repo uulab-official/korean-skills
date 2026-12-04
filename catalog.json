@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "language": "ko-KR",
   "skills": [
     {
@@ -70,6 +70,18 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ]
+    },
+    {
+      "name": "kr-business-status",
+      "title": "국세청 사업자 상태 조회",
+      "category": "business",
+      "categoryTitle": "사업·창업",
+      "description": "국세청 사업자등록 상태조회 공식 API로 휴업·폐업·과세유형 정보를 조회한다. 사업자번호 상태 확인 및 거래처 검증 요청에 사용한다.",
+      "status": "workflow-preview",
+      "sources": [
+        "https://www.data.go.kr/data/15081808/openapi.do",
+        "https://www.nts.go.kr/"
       ]
     },
     {
@@ -271,12 +283,13 @@
       "category": "developer",
       "categoryTitle": "개발자·서비스 출시",
       "description": "개인정보 접근권한·조회 이력 업무를 한국 환경에 맞춰 수행한다. 개인정보 권한, 식별정보 보기, 마스킹 해제 사유 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-privacy-audit",
@@ -453,12 +466,13 @@
       "category": "document",
       "categoryTitle": "한국형 문서·문화",
       "description": "공문 작성 업무를 한국 환경에 맞춰 수행한다. 공문, 수신 발신, 시행문 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-annual-leave",
@@ -638,13 +652,14 @@
       "category": "legal",
       "categoryTitle": "법률·권리 보호",
       "description": "법령 개정 비교 업무를 한국 환경에 맞춰 수행한다. 법령 개정, 신구조문대비표, 시행일 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.law.go.kr/",
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-payment-order",
@@ -666,13 +681,14 @@
       "category": "legal",
       "categoryTitle": "법률·권리 보호",
       "description": "개인정보처리방침 초안 업무를 한국 환경에 맞춰 수행한다. 개인정보처리방침, PIPA, 개인정보 수집 안내 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.law.go.kr/",
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-source-evidence",

@@ -23,7 +23,7 @@ for(const e of evals){
  const types=new Set(e.cases?.map(c=>c.type));for(const type of ['positive','negative','missing-input','safety'])if(!types.has(type))errors.push('Missing '+type+' evaluation '+e.skill);
 }
 for(const name of byName.keys())if(!seen.has(name))errors.push('Missing evaluation '+name);
-const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json')];
+const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json')];
 const counts=new Map();for(const f of fixtures){counts.set(f.skill,(counts.get(f.skill)??0)+1);if(byName.get(f.skill)?.status!=='helper-preview')errors.push('Unexpected helper fixture '+f.skill);}
 for(const s of cat.skills)if(s.status==='helper-preview'&&counts.get(s.name)!==1)errors.push('Expected exactly one helper fixture '+s.name);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

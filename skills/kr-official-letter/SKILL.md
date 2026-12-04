@@ -4,7 +4,7 @@ description: "공문 작성 업무를 한국 환경에 맞춰 수행한다. 공�
 license: Apache-2.0
 metadata:
   author: uulab
-  version: "0.1.0"
+  version: "0.3.0"
   category: document
 ---
 
@@ -35,3 +35,10 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 로컬 실행 도구
+Node.js 22 이상. 스킬 디렉터리에서 `node scripts/run.mjs < assets/example.json` 실행. JSON 표준 입력/출력, 네트워크 없음.
+
+미결재 표기가 있는 공문 Markdown과 A4 인쇄용 HTML을 생성한다. 사용자 입력은 HTML 이스케이프 처리한다. 공식 기관 양식이나 시행문 번호, 결재, 직인, HWPX 파일은 자동 생성하지 않는다.
+
+합성 예제와 기대 출력은 assets/example.json, assets/expected.json에 있다. 민감자료를 Git 저장소나 로그에 남기지 않는다.

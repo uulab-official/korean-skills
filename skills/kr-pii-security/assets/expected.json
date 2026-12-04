@@ -1,0 +1,15 @@
+{
+  "decision": "allow-simulation",
+  "reason": "policy-match",
+  "audit": {
+    "requestId": "REQ-01",
+    "actorId": "USER-A",
+    "screenId": "SCREEN-01",
+    "fieldId": "PHONE",
+    "recordRef": "REC-01",
+    "reasonCode": "CUSTOMER_SUPPORT",
+    "at": "2026-12-04T00:00:00.000Z",
+    "decision": "policy-match"
+  },
+  "authorizationEnforced": false
+}
