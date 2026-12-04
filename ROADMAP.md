@@ -37,7 +37,14 @@
 - [x] Pack metadata in aggregate bundles; cross-platform installer-test definition
 - [ ] Verify new CI artifacts and actual client recognition
 
-## 0.5+
+## 0.5.0 preview
+- [x] Local stdio MCP server: 29 helpers, two composite workflows, three discovery tools
+- [x] Explicit input schemas, runtime validation, bounded transport and read-only tool exposure
+- [x] Modern per-request protocol and three legacy handshake-version paths
+- [x] Aggregate bundle CLI/MCP runtime and extracted-process regression test
+- [ ] Independent MCP client interoperability and actual model evaluations
+
+## 0.6+
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
 - [ ] Domain-reviewed calculator rule sets with effective dates and rounding

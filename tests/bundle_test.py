@@ -102,5 +102,36 @@ class BundleTests(unittest.TestCase):
                 if name == "kr-business-status":
                     self.assertFalse(json.loads(r.stdout)["networkCalled"])
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for extracted MCP execution")
+    def test_extracted_aggregate_cli_and_mcp(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dest = temp / "bundles"
+            manifest = bundle.build(ROOT, dest)
+            bundle.verify(dest)
+            runtime = temp / "aggregate"
+            with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
+                z.extractall(runtime)
+            cli = subprocess.run(["node", "scripts/ks.mjs", "search", "kr-korean-currency", "--json"],
+                                 cwd=runtime, capture_output=True, timeout=20)
+            self.assertEqual(cli.returncode, 0, cli.stderr)
+            self.assertEqual(json.loads(cli.stdout)[0]["name"], "kr-korean-currency")
+            meta = {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities": {}}
+            messages = [
+                {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": meta}},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"_meta": meta}},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "_meta": meta, "name": "kr_korean_currency", "arguments": {"won": 10000}}}
+            ]
+            payload = ("\n".join(json.dumps(r) for r in messages) + "\n").encode("utf-8")
+            result = subprocess.run(["node", "scripts/mcp.mjs"], cwd=runtime, input=payload,
+                                    capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            responses = [json.loads(line) for line in result.stdout.splitlines()]
+            self.assertEqual(len(responses), 3)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 34)
+            self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
+
 if __name__ == "__main__":
     unittest.main()

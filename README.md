@@ -6,7 +6,7 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**71개 스킬 · 29개 독립 Node.js 실행 도구 · 별도 HWPX·공식 API 어댑터 2종 · 7개 분야 · v0.4.0 Preview**
+**71개 스킬 · 29개 독립 Node.js 실행 도구 · 별도 HWPX·공식 API 어댑터 2종 · 7개 분야 · v0.5.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
 
@@ -30,6 +30,17 @@ node scripts/ks.mjs example kr-korean-currency
 node scripts/ks.mjs run kr-korean-currency < skills/kr-korean-currency/assets/example.json
 npm test
 ```
+
+## v0.5 — 로컬 MCP
+
+**34개 MCP 도구**: 29개 로컬 계산·검토 도구, 2개 복합 업무, 3개 검색·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+
+```sh
+codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs
+codex mcp list
+```
+
+[로컬 MCP 연결 및 입력 규격](docs/mcp.md). 최신 현대형 요청별 프로토콜과 이전 초기화 방식을 대상으로 한다. 실제 에이전트 클라이언트 호환성은 별도 확인한다. 전체 ZIP에도 CLI/MCP 실행에 필요한 파일을 포함한다.
 
 ## v0.4 — 업무 팩, 오프라인 설치, 복합 업무 실행
 

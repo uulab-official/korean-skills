@@ -19,3 +19,7 @@ python scripts/bundle.py verify --out dist
 CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 검증을 수행한다. 테스트는 압축을 푼 각 Node 실행 도구의 합성 입력/기대 출력과 별도 어댑터의 로컬 명령을 점검한다. 라이브 API, 한컴 렌더링, Claude Code/Codex/Cursor 실제 동작은 별도 검증이 필요하다. CI 아티팩트는 정식 GitHub Release가 아니며 보존 기간 후 만료될 수 있다.
 
 현재 체크아웃에서 스킬을 직접 복사하는 경우 [오프라인 설치 가이드](install.md)의 plan/apply/verify를 사용한다.
+
+## v0.5 전체 ZIP 실행
+
+전체 ZIP에는 고정 목록의 CLI 및 MCP 실행 파일과 복합 업무 예제가 포함된다. 압축 해제 위치에서 `node scripts/ks.mjs list`를 실행하거나, [MCP 연결 안내](mcp.md)에 따라 `node scripts/mcp.mjs`를 stdio 서버로 등록한다. 개별 스킬 ZIP은 여전히 독립 설치용이다. CI는 압축을 푼 전체 ZIP의 CLI와 MCP 요청도 테스트한다. 설치·빌드·전체 테스트 소스가 필요한 경우 Git 저장소를 복제한다.

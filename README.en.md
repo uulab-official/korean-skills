@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.4.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.5.0 preview: 71 workflows, 29 offline Node.js helpers, two separately invoked HWPX and NTS adapters, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -39,3 +39,7 @@ Run `node scripts/ks.mjs audit-project /path/to/authorized/project --markdown` f
 ## v0.4 packs and workflows
 
 Seven task-specific packs; offline, explicit-destination installer with plan/apply/verify, no overwrites; ranked Korean multi-term and initial-consonant search. `node scripts/ks.mjs packs` lists packs. `node scripts/ks.mjs workflow seller-review < examples/workflows/seller-review.json` and `node scripts/ks.mjs workflow launch-review < examples/workflows/launch-review.json` combine existing helpers into review reports without external calls. See [installation](docs/install.md) and [workflows](docs/workflows.md). Client recognition is not established by folder-copy verification.
+
+## Local MCP (v0.5)
+
+34 tools: 29 offline helpers, two review workflows and three discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.

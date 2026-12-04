@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — preview
+- Local, dependency-free stdio MCP with 34 read-only tools, explicit JSON schemas, bounded framing and sanitized errors.
+- Modern 2026-07-28 request metadata and legacy 2025-11-25 / 2025-06-18 / 2025-03-26 initialization paths.
+- All helper fixtures exercised through the actual MCP subprocess; protocol errors, discovery and workflow tests.
+- Aggregate ZIP now includes CLI and MCP runtime, with extracted-process tests. Individual skill ZIPs remain independent.
+- Actual client interoperability, live API credentials, HWPX rendering and domain expert review are not claimed.
+
 ## 0.4.0 — preview
 - Seven curated, deduplicated skill packs; offline explicit-destination installation planning, conflict detection, exclusive writes, and installed-file verification.
 - Ranked Korean initial-consonant and multi-term CLI search, pack discovery.

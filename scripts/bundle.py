@@ -22,6 +22,7 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 10000
 EPOCH = (2026, 1, 1, 0, 0, 0)
+RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md"]
 
 class Invalid(ValueError):
     pass
@@ -131,9 +132,12 @@ def build(root, out):
             "Review SKILL.md and scripts before copying a skill into an approved Agent Skills location. "
             "Node.js 22+ helpers and Python 3.11+ HWPX adapter are provided where documented. "
             "No client compatibility or legal certification is implied. "
-            "See https://github.com/uulab-official/korean-skills for source and limitations.\n"
+            "Run node scripts/ks.mjs list for the local CLI, or register node scripts/mcp.mjs with a compatible stdio MCP client.\n"
+            "See docs/mcp.md and https://github.com/uulab-official/korean-skills for source and limitations.\n"
         ).encode()
     }
+    for path in RUNTIME_FILES:
+        combined[path] = checked_file(root / path)
     for skill in sorted(skills, key=lambda row: row["name"]):
         name = skill["name"]
         content = skill_files(root, name)
@@ -199,7 +203,7 @@ def verify(out):
                 raise Invalid("Archive CRC check failed")
             if skill and not {skill + "/SKILL.md", skill + "/LICENSE", skill + "/NOTICE"}.issubset(files):
                 raise Invalid("Missing standalone skill files")
-            if not skill and not {"catalog.json", "packs.json", "README.md", "LICENSE", "NOTICE"}.issubset(files):
+            if not skill and not ({"catalog.json", "packs.json", "README.md", "LICENSE", "NOTICE"} | set(RUNTIME_FILES)).issubset(files):
                 raise Invalid("Missing aggregate files")
     if expected_all not in names or len(skills) != manifest.get("skillCount") or not skills:
         raise Invalid("Manifest skill coverage mismatch")
