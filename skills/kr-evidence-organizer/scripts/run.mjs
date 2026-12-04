@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(m){throw new Error(m)}
@@ -18,4 +19,4 @@ function evidence(x){
  object(x);const seen=new Set(),digests=new Map();const rows=list(x.records,"records",10000).map(v=>{object(v);const ref=id(v.ref,"ref");unique(seen,ref,"record reference");const eventDate=date(v.eventDate,"eventDate");const sha=v.sha256??null;if(sha!==null&&!(typeof sha==="string"&&/^[0-9a-f]{64}$/i.test(sha)))fail("Invalid SHA-256");if(sha!==null){const key=sha.toLowerCase();if(!digests.has(key))digests.set(key,[]);digests.get(key).push(ref);}return {ref,eventDate,hashSupplied:sha!==null};}).sort((a,b)=>a.eventDate<b.eventDate?-1:a.eventDate>b.eventDate?1:a.ref<b.ref?-1:a.ref>b.ref?1:0);return {timeline:rows,duplicateDigestGroups:[...digests.values()].filter(v=>v.length>1),authenticityVerified:false,hashesRecomputed:false};
 }
 export const run=evidence;
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}

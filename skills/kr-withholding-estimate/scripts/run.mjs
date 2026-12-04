@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(message){throw new Error(message);}
@@ -14,6 +15,6 @@ function str(x,key,max=5000){if(typeof x!=="string"||!x.trim()||x.length>max)fai
 function currency(x){return int(x,"amount");}
 function withholding(x){obj(x);const gross=int(x.gross,"gross"),mode=x.rounding;const national=round(gross*bps(x.nationalRateBps,"nationalRateBps"),10000n,mode);const local=round(gross*bps(x.localRateBpsOfGross,"localRateBpsOfGross"),10000n,mode);if(national+local>gross)fail("Withholding exceeds gross");return {gross:safe(gross),nationalTax:safe(national),localTax:safe(local),net:safe(gross-national-local)};}
 export const run=withholding;
-if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1] && (()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
   try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');const result=run(JSON.parse(raw));process.stdout.write(JSON.stringify(result,null,2)+'\n');}catch(error){console.error(error instanceof SyntaxError?'Invalid JSON':error instanceof Error?error.message:'Invalid input');process.exitCode=1;}
 }

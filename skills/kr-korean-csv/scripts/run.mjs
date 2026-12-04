@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(m){throw new Error(m)}
@@ -22,4 +23,4 @@ function csv(x){
  if(state==="quoted")fail("Unclosed quoted field");if(!ended)record();const headers=rows.shift();if(!headers||headers.some(h=>!h.trim())||new Set(headers.map(h=>h.trim().normalize("NFC"))).size!==headers.length)fail("Empty or duplicate header");const formulaRisk=[];function risky(v){return /^[\s\uFEFF]*[=+\-@]/u.test(v)||/^[\t\r\n]/.test(v);}headers.forEach((v,j)=>{if(risky(v))formulaRisk.push({row:1,column:j+1});});for(let n=0;n<rows.length;n++){if(rows[n].length!==headers.length)fail("Column count mismatch at row "+(n+2));rows[n].forEach((v,j)=>{if(risky(v))formulaRisk.push({row:n+2,column:j+1});});}return {headers,rows,formulaRisk,valuesEvaluated:false};
 }
 export const run=csv;
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}

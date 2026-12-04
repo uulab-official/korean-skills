@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(message){throw new Error(message);}
@@ -14,6 +15,6 @@ function str(x,key,max=5000){if(typeof x!=="string"||!x.trim()||x.length>max)fai
 function currency(x){return int(x,"amount");}
 function carCost(x){obj(x);const km=int(x.annualKm,"annualKm"),eff=int(x.milliKmPerUnit,"milliKmPerUnit",1),price=int(x.pricePerUnit,"pricePerUnit"),fixed=sumAmounts(x.annualFixedCosts,"annualFixedCosts"),depreciation=int(x.annualDepreciation??0,"annualDepreciation");const energy=round(km*1000n*price,eff,"half-up"),cash=energy+fixed;return {energyCost:safe(energy),annualCashCost:safe(cash),annualEconomicCost:safe(cash+depreciation),monthlyCashCost:safe(round(cash,12n,"half-up"))};}
 export const run=carCost;
-if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1] && (()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
   try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');const result=run(JSON.parse(raw));process.stdout.write(JSON.stringify(result,null,2)+'\n');}catch(error){console.error(error instanceof SyntaxError?'Invalid JSON':error instanceof Error?error.message:'Invalid input');process.exitCode=1;}
 }

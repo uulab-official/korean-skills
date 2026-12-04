@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -51,7 +52,7 @@ export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,cloc
  let payload;try{payload=await readLimited(response);}catch{fail('Official API response invalid or exceeds size limit.');}
  return {mode:'live',source:SOURCE,checkedAt:clock().toISOString(),records:normalize(payload,numbers),identityVerified:false};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  try{
   const args=process.argv.slice(2);if(args.length!==1||!['--dry-run','--live'].includes(args[0]))fail('Use --dry-run or explicitly approved --live.');
   const raw=readFileSync(0,'utf8');if(raw.length>20000)fail('Input too large.');

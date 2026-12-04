@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync,writeFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 export const browserConfigs=[
@@ -318,7 +319,7 @@ export const browserConfigs=[
 ];
 export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,configs){
  const byName=new Map(catalog.skills.map(s=>[s.name,s])),byFixture=new Map(fixtures.map(f=>[f.skill,f])),literal=v=>JSON.stringify(v);
- const allowed=new Set(["import {readFileSync} from 'node:fs';","import {resolve} from 'node:path';","import {pathToFileURL} from 'node:url';"]);
+ const allowed=new Set(["import {readFileSync} from 'node:fs';", "import {realpathSync} from 'node:fs';","import {resolve} from 'node:path';","import {pathToFileURL} from 'node:url';"]);
  const compiled=[];
  for(const c of configs){
   const s=byName.get(c.name),f=byFixture.get(c.name);
@@ -342,7 +343,7 @@ export function generateFromRepository(){
  const sources=Object.fromEntries(browserConfigs.map(c=>[c.name,read('skills/'+c.name+'/scripts/run.mjs')]));
  return generateWebEngine(catalog,fixtures,packs,read('scripts/mcp-schemas.mjs'),sources,browserConfigs);
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  const target=new URL('../apps/website/tools-engine.js',import.meta.url),content=generateFromRepository();
  if(process.argv.includes('--check')){
   if(readFileSync(target,'utf8').replace(/\r\n/g,'\n')!==content){console.error('Generated browser engine is out of date');process.exitCode=1;}else console.log('Browser engine is synchronized.');

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.10.0 — preview
+- Fixed CLI entry detection through symlinked parent paths (including macOS temporary directories) across standalone helpers and adapters; added regression coverage.
 - Replaced generic evaluation prompts with 296 task-specific cases and 666 reviewer criteria, 222 critical boundaries, 31 linked helper fixtures.
 - Offline prompt/rubric separation, suite-hash-bound observation templates, explicit evidence references, incomplete/failed/partial assessment checks and full-suite reported-pass gate.
 - Complete-library temporary-folder installation and standalone helper valid/invalid execution, official-adapter dry-run and command-help checks across the existing OS matrix.

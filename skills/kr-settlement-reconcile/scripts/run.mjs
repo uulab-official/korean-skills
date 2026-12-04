@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(m){throw new Error(m)}
@@ -18,4 +19,4 @@ function settlement(x){
  object(x);const expected=new Map(),actual=new Map(),tx=new Set();for(const v of list(x.expected,"expected")){object(v);const order=id(v.orderId,"orderId");if(expected.has(order))fail("Duplicate expected order");expected.set(order,int(v.won,"won"));}for(const v of list(x.transactions,"transactions")){object(v);unique(tx,id(v.transactionId,"transactionId"),"transaction");const order=id(v.orderId,"orderId");actual.set(order,(actual.get(order)??0n)+int(v.won,"won"));}let totalExpected=0n,totalActual=0n;const rows=[];const keys=[...new Set([...expected.keys(),...actual.keys()])].sort();for(const orderId of keys){const e=expected.get(orderId),a=actual.get(orderId);totalExpected+=e??0n;totalActual+=a??0n;const delta=(a??0n)-(e??0n);rows.push({orderId,expectedWon:e===undefined?null:number(e),actualWon:a===undefined?null:number(a),deltaWon:number(delta),state:e===undefined?"unexpected":a===undefined?"missing":delta===0n?"matched":delta>0n?"over":"under"});}return {rows,expectedWon:number(totalExpected),actualWon:number(totalActual),deltaWon:number(totalActual-totalExpected),unmatchedCount:rows.filter(v=>v.state!=="matched").length};
 }
 export const run=settlement;
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}

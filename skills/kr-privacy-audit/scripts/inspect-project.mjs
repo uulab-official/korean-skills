@@ -95,7 +95,7 @@ export function markdownReport(report){
  lines.push('## 제외 및 한계','',...Object.entries(report.coverage.skipped).map(([key,value])=>'- '+key+': '+value),'','정적 문자열 탐색만 수행합니다. 실제 데이터 흐름, 코드 실행, 권한 집행, 공식 원문, 스토어 심사, 외부 SDK 설정 및 법적 적합성은 별도로 검토해야 합니다. 파일 경로에도 기밀이 포함될 수 있으므로 보고서 공유 전에 확인하세요.','');
  return lines.join('\n');
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  const args=process.argv.slice(2);
  if(args.length===1&&args[0]==='--help'){console.log('Usage: node inspect-project.mjs <trusted-project-directory> [--markdown]');}
  else if(args.length<1||args.length>2||(args.length===2&&args[1]!=='--markdown')||args[0].startsWith('-')){console.error('Usage: node inspect-project.mjs <trusted-project-directory> [--markdown]');process.exitCode=1;}

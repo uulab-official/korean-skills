@@ -3,6 +3,7 @@
 // Offline evaluation packets and evidence-aware manual assessment.
 // Never invokes a model, opens evidence references, or declares independent verification.
 import {readFileSync,readSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -138,6 +139,6 @@ function main(){
  }else fail('Usage: evaluate.mjs summary | list [skill] | packet <case-id> | rubric <case-id> | template [skill] | assess [--require-full-pass] < observations.json');
  console.log(JSON.stringify(result,null,2));
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  try{main();}catch(e){console.error(e instanceof Error?e.message:'Evaluation operation failed');process.exitCode=1;}
 }

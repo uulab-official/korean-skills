@@ -145,7 +145,7 @@ export function writeSite(destination,site){
  }catch(e){rmSync(target,{recursive:true,force:true});throw e;}
  return site.manifest;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  try{
   const args=process.argv.slice(2);let out,baseUrl;
   for(let i=0;i<args.length;i+=2){const flag=args[i],value=args[i+1];if(!value||value.startsWith('--'))fail('Missing argument');if(flag==='--out'&&!out)out=value;else if(flag==='--base-url'&&!baseUrl)baseUrl=value;else fail('Unknown or duplicate option');}

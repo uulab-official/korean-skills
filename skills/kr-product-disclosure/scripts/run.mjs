@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(m){throw new Error(m)}
@@ -18,4 +19,4 @@ function disclosure(x){
  object(x);const required=list(x.required,"required",300);if(!required.length)fail("No verified field requirements supplied");const requirements=new Map();for(const row of required){object(row);const key=id(row.key,"key");if(requirements.has(key)||typeof row.allowNotApplicable!=="boolean")fail("Invalid or duplicate field requirement");requirements.set(key,row.allowNotApplicable);}const provided=new Map();for(const row of list(x.fields,"fields",300)){object(row);const key=id(row.key,"key");if(!requirements.has(key)||provided.has(key))fail("Unknown or duplicate field");if(!["provided","unknown","not-applicable"].includes(row.status))fail("Invalid field status");const ref=row.evidenceRef==null?null:id(row.evidenceRef,"evidenceRef");if(row.status==="provided"&&ref===null)fail("Provided field requires evidence reference");if(row.status==="not-applicable"&&(!requirements.get(key)||ref===null))fail("Not-applicable not supported or lacks evidence");provided.set(key,{key,status:row.status,evidenceRef:ref});}const fields=[...requirements.keys()].map(key=>provided.get(key)??{key,status:"unknown",evidenceRef:null});return {fields,missing:fields.filter(x=>x.status==="unknown").map(x=>x.key),requirementsVerifiedByTool:false};
 }
 export const run=disclosure;
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
