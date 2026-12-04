@@ -43,6 +43,6 @@ Python 3.11+ 표준 라이브러리만 사용한다. [템플릿 작성 가이드
 ```sh
 python scripts/hwpx.py inspect template.hwpx
 python scripts/hwpx.py fill template.hwpx --fields assets/fields.example.json --out result.hwpx
-``
+```
 
 ZIP/XML 기본 구조 검사, 전체 단일 텍스트 런 플레이스홀더 교체, 원본 보존과 출력 파일 덮어쓰기 금지. 안전을 위해 캐시 이미지·서명·스크립트 포함 템플릿은 편집하지 않는다. 완전한 OWPML 스키마 검증 또는 한컴 렌더링은 제공하지 않는다. 구조 검사 성공 후 실제 한글에서 열어 양식과 레이아웃을 확인한다.
