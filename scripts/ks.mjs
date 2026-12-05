@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-import {readFileSync,existsSync} from 'node:fs';
+import {readFileSync,readSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -16,6 +16,12 @@ function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
 function textRows(rows){for(const s of rows)console.log(s.name+'\t'+s.title+'\t'+(s.status==='helper-preview'?'helper':'workflow'));}
+function readInput(){
+ const chunks=[],buf=Buffer.alloc(8192);let size=0;
+ for(;;){const n=readSync(0,buf,0,buf.length,null);if(!n)break;size+=n;if(size>1000000)throw new Error('Input exceeds 1000000 bytes');chunks.push(Buffer.from(buf.subarray(0,n)));}
+ let decoded;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));}catch{throw new Error('Input must be valid UTF-8');}
+ return JSON.parse(decoded);
+}
 function run(){
  const [cmd='help',...args]=process.argv.slice(2);
  if(['help','--help','-h'].includes(cmd)){console.log(usage);return;}
@@ -39,8 +45,7 @@ function run(){
   const type=args[0];
   if(!reportTypes.includes(type)||(cmd==='report-example'?args.length!==1:!(args.length===1||args.length===3&&args[1]==='--out'&&!args[2].startsWith('-')))){error('Usage: report <report-type> [--out <new-directory>]');return;}
   if(cmd==='report-example'){process.stdout.write(readFileSync(join(root,'examples','reports',type+'.json'),'utf8'));return;}
-  const raw=readFileSync(0,'utf8');if(Buffer.byteLength(raw,'utf8')>1000000){error('Input too large');return;}
-  const bundle=buildReport(type,JSON.parse(raw),catalog.version);
+  const bundle=buildReport(type,readInput(),catalog.version);
   if(args.length===3)output(writeReport(args[2],reportFiles(bundle)));else output(bundle.report);
   return;
  }
@@ -73,8 +78,7 @@ function run(){
   const name=args[0],found=workflows.find(w=>w.id===name);
   if(!found||args.length<1||args.length>(cmd==='workflow'?2:1)||(args.length===2&&args[1]!=='--markdown')){error('Unknown workflow or invalid arguments');return;}
   if(cmd==='workflow-example'){process.stdout.write(readFileSync(join(root,'examples','workflows',name+'.json'),'utf8'));return;}
-  const raw=readFileSync(0,'utf8');if(raw.length>1000000){error('Input too large');return;}
-  const r=runWorkflow(name,JSON.parse(raw));if(args[1]==='--markdown')process.stdout.write(workflowMarkdown(r));else output(r);return;
+  const r=runWorkflow(name,readInput());if(args[1]==='--markdown')process.stdout.write(workflowMarkdown(r));else output(r);return;
  }
  if(cmd==='audit-project'){
   if(args.length<1||args.length>2||args[0].startsWith('-')||(args.length===2&&args[1]!=='--markdown')){error('Usage: audit-project <directory> [--markdown]');return;}

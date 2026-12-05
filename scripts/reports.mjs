@@ -5,8 +5,9 @@ import {run as businessDays} from '../skills/kr-business-days/scripts/run.mjs';
 import {run as taxCalendar} from '../skills/kr-tax-calendar/scripts/run.mjs';
 import {workflowSchemas,skillSchemas,matches} from './mcp-schemas.mjs';
 import {createHash} from 'node:crypto';
+import {prepareHrTaxReport,finalizeHrTaxReport,hrTaxTables} from './hr-tax-reports.mjs';
 
-export const reportTypes=['seller-review','launch-review','calendar-review'];
+export const reportTypes=['seller-review','launch-review','calendar-review','hr-review','tax-prep-review'];
 const own=(x,k)=>Object.hasOwn(x,k);
 const fail=m=>{throw new Error(m);};
 function object(v,label){if(!v||typeof v!=='object'||Array.isArray(v))fail('Invalid object: '+label);return v;}
@@ -76,7 +77,9 @@ export function buildReport(type,envelope,version){
  const reportDate=date(envelope.reportDate,'reportDate');
  const map=sourcesOf(envelope.sources??[],reportDate);
  let result,scopes=[],bindings,calendarInput;
- if(type==='calendar-review'){
+ if(type==='hr-review'||type==='tax-prep-review'){
+  const prepared=prepareHrTaxReport(type,envelope.input,reportDate);result=prepared.result;scopes=prepared.scopes;
+ }else if(type==='calendar-review'){
   result=calendarReview(envelope.input);
   calendarInput=envelope.input.schedule;
   if(result.schedule.asOf!==reportDate)fail('Calendar asOf must equal reportDate');
@@ -113,8 +116,9 @@ export function buildReport(type,envelope,version){
   result.schedule.excludedUnconfirmed=calendarInput.events.filter(e=>e.verification!=='confirmed').length;
   result.schedule.excludedMissingEvidence=calendarInput.events.length-eligible.length-result.schedule.excludedUnconfirmed;
  }
+ if(type==='hr-review'||type==='tax-prep-review')finalizeHrTaxReport(result,evidence);
  const reviewCount=evidence.filter(s=>s.state!=='user-evidence-recorded').length;
- return {report:{schemaVersion:1,version,type,reportDate,state:'review-required',result,evidence,sourceRegister,summary:{evidenceScopes:evidence.length,recordedScopes:evidence.length-reviewCount,reviewNeededScopes:reviewCount},externalSourcesChecked:false,authenticityVerified:false,approvalGranted:false,limitations:['출처 종류·검토 여부·적용 기간은 사용자 제공 정보이며 자동 검증되지 않습니다.','사용자 근거가 모두 기록되어도 실제 적법성·승인·세무 신고액·계약 효력을 확정하지 않습니다.','보고서에는 가명 식별자와 사용자가 제공한 일부 제목·날짜·출처가 포함됩니다. 공유 전 민감정보를 검토하세요.']},calendarIcs};
+ return {report:{schemaVersion:1,version,type,reportDate,state:'review-required',result,evidence,sourceRegister,summary:{evidenceScopes:evidence.length,recordedScopes:evidence.length-reviewCount,reviewNeededScopes:reviewCount},externalSourcesChecked:false,authenticityVerified:false,approvalGranted:false,limitations:['출처 종류·검토 여부·적용 기간은 사용자 제공 정보이며 자동 검증되지 않습니다.','사용자 근거가 모두 기록되어도 실제 적법성·승인·세무 신고액·계약 효력을 확정하지 않습니다.','보고서에는 가명 식별자와 사용자가 제공한 일부 제목·날짜·출처가 포함됩니다. 공유 전 민감정보를 검토하세요.',...(type==='hr-review'?['연차 기록 잔액은 법정 발생·소멸 판정이 아니며 퇴직금 산술 예상은 지급 의무 또는 승인된 금액이 아닙니다. 직원별 금액은 합산하지 않습니다.']:type==='tax-prep-review'?['월별 빈 기록은 실제 거래 부재를 뜻하지 않습니다. 사용자 분류 차액은 세법상 소득금액·공제 인정액 또는 신고세액이 아닙니다.']:[])]},calendarIcs};
 }
 const md=s=>String(s??'미확인').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[\\|*_\x60<>\[\]#!~]/g,'\\$&');
 const html=s=>String(s??'미확인').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,7 +127,8 @@ const label=v=>({'missing-source':'출처 누락','missing-evidence':'증빙 누
 function table(headers,rows){return [headers,...rows];}
 function reportTables(r){
  const sections=[];
- if(r.type==='seller-review'){
+ if(r.type==='hr-review'||r.type==='tax-prep-review')sections.push(...hrTaxTables(r));
+ else if(r.type==='seller-review'){
   sections.push({title:'상품별 경제성',rows:table(['SKU','공헌이익(원)','마진율(%)','계획 세전손익(원)','발주 검토(개)'],r.result.products.map(p=>[p.sku,p.unitEconomics.contribution,p.unitEconomics.marginBps/100,p.scenario?.profitBeforeTaxWon??null,p.inventory?.suggestedOrderUnits??null]))});
   if(r.result.settlement)sections.push({title:'정산 대사',rows:table(['주문 참조','기대(원)','입력 실정산(원)','차이(원)','상태'],r.result.settlement.rows.map(p=>[p.orderId,p.expectedWon,p.actualWon,p.deltaWon,p.state]))});
   sections.push({title:'검토 신호',rows:table(['범위','검토 신호'],r.result.warnings.map(w=>[w.scope,w.code]))});
@@ -150,14 +155,16 @@ export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',
 export const hash=text=>createHash('sha256').update(text,'utf8').digest('hex');
 export function reportFiles(bundle){
  const r=bundle.report;
- const sections=reportTables(r),title=({'seller-review':'쇼핑몰 운영 종합 검토','launch-review':'한국 서비스 출시 종합 검토','calendar-review':'한국 업무일·일정 검토'})[r.type];
+ const sections=reportTables(r),title=({'seller-review':'쇼핑몰 운영 종합 검토','launch-review':'한국 서비스 출시 종합 검토','calendar-review':'한국 업무일·일정 검토','hr-review':'직원별 인사·퇴직금 검토','tax-prep-review':'귀속연도 소득세 자료 검토'})[r.type];
  const lines=['# '+title,'','기준일: '+r.reportDate+' · Korean Skills v'+r.version,'','**검토 필요 — 자동 승인·공식 검증 결과가 아닙니다.**','','증빙 검토 영역: '+r.summary.evidenceScopes+' · 사용자 기록: '+r.summary.recordedScopes+' · 추가 검토: '+r.summary.reviewNeededScopes,''];
  for(const s of sections){const [head,...rows]=s.rows;lines.push('## '+s.title,'','| '+head.map(md).join(' | ')+' |','| '+head.map(()=> '---').join(' | ')+' |',...rows.map(row=>'| '+row.map(md).join(' | ')+' |'),'');}
  lines.push('## 한계','',...r.limitations.map(v=>'- '+md(v)),'');
  const css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:14px/1.65 system-ui,sans-serif;color:#15243a;max-width:1050px;margin:36px auto;padding:0 20px}h1{font-size:30px;letter-spacing:-.05em;margin:0 0 10px}h2{font-size:19px;margin:28px 0 10px}p{margin:8px 0}.notice{background:#eef3f8;border-left:4px solid #365b83;padding:12px}.summary{display:flex;flex-wrap:wrap;gap:24px;margin:20px 0}.summary strong{display:block;font-size:22px}table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}th,td{border:1px solid #dbe3ed;padding:7px;text-align:left;overflow-wrap:anywhere;vertical-align:top}th{background:#edf2f7}thead{display:table-header-group}tr{break-inside:avoid}section{margin:18px 0}footer{border-top:1px solid #dbe3ed;margin-top:25px;padding-top:12px;color:#526176;font-size:12px}@media print{body{margin:0;padding:0}.summary{gap:12px}}';
  const markup='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><title>'+html(title)+'</title><style>'+css+'</style></head><body><main><h1>'+html(title)+'</h1><p>'+html(r.reportDate)+' · Korean Skills v'+html(r.version)+'</p><p class="notice">검토 필요 — 자동 승인·공식 검증 결과가 아닙니다.</p><div class="summary"><div><strong>'+r.summary.evidenceScopes+'</strong>전체 검토 영역</div><div><strong>'+r.summary.recordedScopes+'</strong>사용자 증빙 기록</div><div><strong>'+r.summary.reviewNeededScopes+'</strong>추가 검토</div></div>'+sections.map(s=>'<section><h2>'+html(s.title)+'</h2><table><thead><tr>'+s.rows[0].map(v=>'<th scope="col">'+html(v)+'</th>').join('')+'</tr></thead><tbody>'+s.rows.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+html(fmt(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table></section>').join('')+'<footer>'+r.limitations.map(v=>'<p>'+html(v)+'</p>').join('')+'</footer></main></body></html>\n';
  const out=new Map([['report.json',JSON.stringify(r,null,2)+'\n'],['report.md',lines.join('\n')],['report.html',markup],['evidence.csv',csv([['scope','start','end','state','source_refs'],...r.evidence.map(e=>[e.scope,e.period.start,e.period.end,e.state,e.sources.map(s=>s.ref+':'+s.state).join('; ')])])],['sources.csv',csv(sections.at(-1).rows)]]);
- if(r.type==='seller-review'){
+ if(r.type==='hr-review'||r.type==='tax-prep-review'){
+  for(const section of sections)if(section.file)out.set(section.file,csv(section.rows));
+ }else if(r.type==='seller-review'){
   out.set('products.csv',csv(sections[0].rows));
   if(r.result.settlement)out.set('settlement.csv',csv(sections[1].rows));
  }else if(r.type==='launch-review'){
