@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Aligned standalone CSV inspection, report CSV and browser review CSV formula-prefix handling across NFKC-compatible punctuation, whitespace and selected invisible prefixes. Preserve raw parsed cells and numeric amounts; reject NUL, lone surrogates and unknown CSV input fields. Added cross-surface regression tests. Previously generated CSV files with newly detected prefixes may differ on rebuild.
 - Refined Korean intent routing: occurrence-level compound suppression, conservative two-character alias matching and repeat-resistant scoring. Added 10 authored retrieval regressions and CLI/MCP/browser parity assertions without changing the response schema.
 - Added local result-table search and filtered CSV downloads across all matching pages, with Korean column labels/units, formula-prefix neutralization, and unchanged full JSON. Expanded browser interaction regression definitions.
 - Expanded browser tool coverage from 10 to 13 with existing pure annual-leave, severance and income-tax-preparation helpers, localized scalar fields and review indicators.

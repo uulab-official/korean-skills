@@ -124,10 +124,14 @@
  // CSV is a local review export, not a tax filing or a substitute for the
  // complete machine-readable JSON. Preserve numeric values and neutralize
  // text that spreadsheet programs may otherwise interpret as formulas.
+ function csvFormulaRisk(value){
+  const normalized=value.normalize('NFKC');
+  return /^[\s\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]*[=+\-@]/u.test(normalized)||/^[\s\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]*[\t\r\n]/u.test(value);
+ }
  function csvCell(value){
   if(value===null||value===undefined)return '""';
   let text=String(value);
-  if(typeof value==='string'&&(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(text)||/^[\s\uFEFF]*[\t\r\n]/u.test(text)))text="'"+text;
+  if(typeof value==='string'&&csvFormulaRisk(text))text="'"+text;
   return '"'+text.replace(/"/g,'""')+'"';
  }
  function csvHeader(label,kind){

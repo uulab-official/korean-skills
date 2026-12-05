@@ -25,7 +25,7 @@ node scripts/ks.mjs verify-report ../seller-report
 | launch-review | checklist.csv, 코드 입력이 있을 때 privacy-hints.csv |
 | calendar-review | schedule.csv, schedule.ics |
 
-모든 결과에는 report.json, report.md, report.html, evidence.csv, sources.csv, manifest.json이 포함된다. HTML은 외부 스크립트·이미지·폰트 없이 열람 및 A4 인쇄를 준비한 정적 문서다. 실제 인쇄 페이지·렌더링은 브라우저에서 확인한다. CSV는 UTF-8 BOM, CRLF, 인용부호 이스케이프와 텍스트 수식 선두 문자 완화 처리를 적용한다. 숫자 음수는 숫자로 유지한다. CSV를 다른 편집 도구로 다시 저장할 때 해당 도구의 안전 설정도 확인한다.
+모든 결과에는 report.json, report.md, report.html, evidence.csv, sources.csv, manifest.json이 포함된다. HTML은 외부 스크립트·이미지·폰트 없이 열람 및 A4 인쇄를 준비한 정적 문서다. 실제 인쇄 페이지·렌더링은 브라우저에서 확인한다. CSV는 UTF-8 BOM, CRLF, 인용부호 이스케이프와 텍스트 수식 선두 문자 완화 처리를 적용한다. 숫자 음수는 숫자로 유지한다. CSV 검증 도구와 동일한 NFKC 호환 기호·공백·일부 비가시 문자 검사로 위험 텍스트 앞에 작은따옴표를 붙인다. 원본 JSON은 변경하지 않으며, 스프레드시트별 안전 동작을 보장하지 않는다. CSV를 다른 편집 도구로 다시 저장할 때 해당 도구의 안전 설정도 확인한다.
 
 ## 입력 규격
 

@@ -145,10 +145,14 @@ function reportTables(r){
  sections.push({title:'사용자 출처 기록',rows:table(['참조','제목','종류','URL','검토 상태','검토일','적용 시작','적용 종료'],r.sourceRegister.map(s=>[s.ref,s.title,s.kind,s.url,s.reviewState,s.reviewedOn,s.validFrom,s.validTo]))});
  return sections;
 }
+function csvFormulaRisk(value){
+ const normalized=value.normalize('NFKC');
+ return /^[\s\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]*[=+\-@]/u.test(normalized)||/^[\s\uFEFF\u200B-\u200F\u202A-\u202E\u2060-\u206F]*[\t\r\n]/u.test(value);
+}
 function csvCell(v){
  if(v===null||v===undefined)return '""';
  // Preserve numeric types; text formula prefixes must not execute in spreadsheets.
- let t=String(v);if(typeof v==='string'&&(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(t)||/^[\t\r\n]/.test(t)))t="'"+t;
+ let t=String(v);if(typeof v==='string'&&csvFormulaRisk(t))t="'"+t;
  return '"'+t.replace(/"/g,'""')+'"';
 }
 export function csv(rows){return '\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';}
