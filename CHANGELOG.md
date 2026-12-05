@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.0 — preview
+- Added a genuine static 404 page and extensionless Pages canonical URLs, excluding the error page from the sitemap; 90 content pages plus one error page.
+- Read-only live verification against trusted rebuild bytes, full expected public asset coverage, MIME and security headers, canonical redirects, 404 and manifest recheck. Bounded requests, concurrency, timeouts and body limits.
+- Added synthetic HTTP regression tests and a manual public-origin verification workflow. Actual hosting and external browser interaction must be verified independently.
+
 ## 0.19.0 — preview
 - Added strict static artifact verification with bounded paths, file set, hashes and trusted-source byte-identical rebuild comparison.
 - CI verifies both the preview output and an explicit synthetic HTTPS production build before packaging. Added tamper, rewritten manifest, missing/extra and invalid path regressions. Live hosting is not implied.

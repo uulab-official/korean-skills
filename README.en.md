@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.19.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.20.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -99,3 +99,7 @@ Generate reviewed local client configuration snippets for Codex, Claude Code, Cu
 ## Static deployment verification (v0.19)
 
 Verify a static output's exact file set, bounded paths, sizes, SHA-256 and byte-identical rebuild from trusted source. CI checks preview and synthetic production base configurations. This does not confirm live hosting. See [deployment guide](docs/deployment.md).
+
+## Live deployment verification (v0.20)
+
+Cloudflare Pages canonical URL mapping and a custom 404 page avoid SPA fallback and stale SEO targets. Verify every expected public asset against a trusted source rebuild, check response MIME/security headers, exact canonical redirects, a real 404, and recheck the manifest after the probe. Local mocked HTTP regression tests are not live verification. The read-only manual workflow targets the configured Pages production origin. [Deployment guide](docs/deployment.md).

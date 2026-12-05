@@ -14,7 +14,7 @@ function setup(t,baseUrl){
 test('preview and explicit production builds match trusted source byte for byte',t=>{
  const a=setup(t),b=setup(t,base);
  const x=verifySite(a),y=verifySite(b,{expectedBase:base});
- assert.equal(x.pages,90);assert.equal(x.indexingEnabled,false);assert.equal(y.indexingEnabled,true);assert.equal(y.rebuildMatched,true);assert.equal(y.liveDeploymentVerified,false);
+ assert.equal(x.pages,91);assert.equal(x.indexingEnabled,false);assert.equal(y.indexingEnabled,true);assert.equal(y.rebuildMatched,true);assert.equal(y.liveDeploymentVerified,false);
  assert.throws(()=>verifySite(a,{expectedBase:base}));
 });
 test('extra, missing and tampered files are rejected',t=>{

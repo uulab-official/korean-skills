@@ -55,4 +55,5 @@ for(const p of ['scripts/json-boundary.mjs','scripts/standalone-entry.mjs','scri
 for(const p of ['scripts/release_candidate.py','tests/release_candidate_test.py','docs/release.md'])if(!existsSync(join(root,p)))errors.push('Missing release candidate asset '+p);
 for(const p of ['scripts/client-setup.mjs','tests/client-setup.test.mjs','docs/client-setup.md'])if(!existsSync(join(root,p)))errors.push('Missing client setup asset '+p);
 for(const p of ['scripts/verify-site.mjs','tests/site-verify.test.mjs'])if(!existsSync(join(root,p)))errors.push('Missing deployment verification asset '+p);
+for(const p of ['scripts/verify-live-site.mjs','tests/live-site.test.mjs','.github/workflows/live-site-check.yml'])if(!existsSync(join(root,p)))errors.push('Missing live verification asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

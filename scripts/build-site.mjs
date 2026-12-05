@@ -63,17 +63,17 @@ function capability(s){
 const skillPath=name=>'skills/'+name+'/index.html';
 const packPath=id=>'packs/'+id+'/index.html';
 const categoryPath=id=>'categories/'+id+'/index.html';
-const pretty=p=>p==='index.html'?'':p.replace(/index\.html$/,'');
+export const publicPath=p=>p==='index.html'?'':p.endsWith('/index.html')?p.slice(0,-10):p.endsWith('.html')?p.slice(0,-5):p;
 const install=s=>'npx skills add uulab-official/korean-skills --skill '+s.name;
 const packCommand=p=>'python scripts/install.py plan --dest /path/to/skills --pack '+p.id;
 const csp="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 function metadata(title,description,base,path){
- const url=base?new URL(pretty(path),base).href:null;
- return '<meta name="description" content="'+esc(description)+'"><meta name="robots" content="'+(base?'index,follow':'noindex,follow')+'"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'">'+(url?'<link rel="canonical" href="'+esc(url)+'"><meta property="og:url" content="'+esc(url)+'">':'');
+ const url=base&&path!=='404.html'?new URL(publicPath(path),base).href:null;
+ return '<meta name="description" content="'+esc(description)+'"><meta name="robots" content="'+(path==='404.html'?'noindex,follow':base?'index,follow':'noindex,follow')+'"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(description)+'">'+(url?'<link rel="canonical" href="'+esc(url)+'"><meta property="og:url" content="'+esc(url)+'">':'');
 }
 function frame({title,description,path,base,version,body,scripts=[]}){
- const up='../'.repeat(path.split('/').length-1);
- return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(title)+'</title>'+metadata(title,description,base,path)+'<link rel="stylesheet" href="'+up+'directory.css">'+scripts.map(s=>'<script defer src="'+up+s+'"></script>').join('')+'</head><body><a class="skip" href="#main">본문으로 이동</a><header class="header"><div class="wrap nav"><a class="brand" href="'+up+'index.html">Korean Skills <span>by UULAB</span></a><nav aria-label="주 메뉴"><a href="'+up+'index.html#catalog">스킬</a><a href="'+up+'index.html#packs">업무 팩</a><a href="'+up+'tools.html">계산기</a><a href="'+repo+'">GitHub ↗</a></nav></div></header><main id="main" class="wrap">'+body+'</main><footer class="footer"><div class="wrap"><span>UULAB OPEN SOURCE · Apache-2.0 · v'+esc(version)+' Preview</span><nav aria-label="하단 메뉴"><a href="'+repo+'/blob/main/SECURITY.md">보안</a><a href="'+repo+'/blob/main/DISCLAIMER.md">이용 한계</a><a href="'+repo+'/blob/main/docs/deployment.md">배포 안내</a></nav></div></footer></body></html>\n';
+ const up=path==='404.html'&&base?esc(base):'../'.repeat(path.split('/').length-1);
+ return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="'+esc(csp)+'"><title>'+esc(title)+'</title>'+metadata(title,description,base,path)+'<link rel="stylesheet" href="'+(path==='404.html'&&base?esc(new URL('directory.css',base).href):up+'directory.css')+'">'+scripts.map(s=>'<script defer src="'+up+s+'"></script>').join('')+'</head><body><a class="skip" href="#main">본문으로 이동</a><header class="header"><div class="wrap nav"><a class="brand" href="'+up+'index.html">Korean Skills <span>by UULAB</span></a><nav aria-label="주 메뉴"><a href="'+up+'index.html#catalog">스킬</a><a href="'+up+'index.html#packs">업무 팩</a><a href="'+up+'tools.html">계산기</a><a href="'+repo+'">GitHub ↗</a></nav></div></header><main id="main" class="wrap">'+body+'</main><footer class="footer"><div class="wrap"><span>UULAB OPEN SOURCE · Apache-2.0 · v'+esc(version)+' Preview</span><nav aria-label="하단 메뉴"><a href="'+repo+'/blob/main/SECURITY.md">보안</a><a href="'+repo+'/blob/main/DISCLAIMER.md">이용 한계</a><a href="'+repo+'/blob/main/docs/deployment.md">배포 안내</a></nav></div></footer></body></html>\n';
 }
 function copyButton(command){return '<button class="copy" type="button" data-copy="'+esc(command)+'">명령 복사</button>';}
 function skillCard(s,prefix=''){
@@ -117,6 +117,8 @@ export function createSite({baseUrl}={}){
  // Existing tool page already has a description; remove the old tag to avoid duplicate metadata.
  files.set('tools.html',tools.replace(/<meta name="description" content="한국 사업자와 개발자를 위한 설치 없는 오프라인 계산기와 업무별 AI 스킬 팩">\n\s*/,''));
  pages.push('tools.html');
+ // A real not-found page disables the Pages SPA fallback for absent static assets.
+ addPage('404.html','페이지를 찾을 수 없어요 | Korean Skills','요청한 페이지가 없거나 주소가 변경되었습니다.','<section class="hero"><p class="kicker">404 / PAGE NOT FOUND</p><h1>페이지를 찾을 수 없어요.</h1><p class="lead">주소를 확인하거나 전체 스킬과 업무별 도구를 다시 찾아보세요.</p><div class="hero-actions"><a class="primary" href="'+(base?esc(base):'index.html')+'">홈으로 이동</a><a class="secondary" href="'+(base?esc(new URL('tools',base).href):'tools.html')+'">계산기 보기</a></div></section>',[]);
  for(const name of ['tools.css','tools-engine.js','tools-ui.js','directory.css','directory-ui.js'])files.set(name,read('apps/website/'+name));
  // In the expanded site, the calculator links back to its generated guide.
  files.set('tools-ui.js',files.get('tools-ui.js').replace("'https://github.com/uulab-official/korean-skills/tree/main/skills/'+tool.name", "'skills/'+tool.name+'/index.html'").replace("'https://github.com/uulab-official/korean-skills/tree/main/skills/'+s.name", "'skills/'+s.name+'/index.html'"));
@@ -124,10 +126,10 @@ export function createSite({baseUrl}={}){
  if(/^\s*(?:import|export)\b/m.test(searchSource))fail('Unexpected search module dependency');
  files.set('directory-data.js',"// Generated. Do not edit.\n(function(){'use strict';\n"+searchSource+"\nconst skills="+JSON.stringify(cat.skills)+";\nglobalThis.KoreanSkillsDirectory=Object.freeze({version:"+JSON.stringify(cat.version)+",search:(query)=>searchSkills(skills,query).map(s=>s.name),route:(query,options)=>routeTask(skills,query,options)});\n})();\n");
  files.set('robots.txt',base?'User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',base).href+'\n':'User-agent: *\nDisallow: /\n');
- if(base)files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.slice().sort().map(p=>'  <url><loc>'+esc(new URL(pretty(p),base).href)+'</loc></url>').join('\n')+'\n</urlset>\n');
+ if(base)files.set('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.filter(p=>p!=='404.html').sort().map(p=>'  <url><loc>'+esc(new URL(publicPath(p),base).href)+'</loc></url>').join('\n')+'\n</urlset>\n');
  // Cloudflare Pages-compatible static hosting headers. No external scripts/analytics.
  files.set('_headers',"/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n"+(base?'':'  X-Robots-Tag: noindex, nofollow\n'));
- const manifest={schemaVersion:1,version:cat.version,baseUrl:base,indexingEnabled:!!base,pages:pages.length,skills:cat.skills.length,packs:packs.length,categories:groups.size,files:[...files].sort(([a],[b])=>a<b?-1:1).map(([path,content])=>({path,bytes:Buffer.byteLength(content,'utf8'),sha256:hash(content)}))};
+ const manifest={schemaVersion:1,version:cat.version,baseUrl:base,indexingEnabled:!!base,pages:pages.length,sitemapPages:base?pages.length-1:0,skills:cat.skills.length,packs:packs.length,categories:groups.size,files:[...files].sort(([a],[b])=>a<b?-1:1).map(([path,content])=>({path,bytes:Buffer.byteLength(content,'utf8'),sha256:hash(content)}))};
  files.set('site-manifest.json',JSON.stringify(manifest,null,2)+'\n');return {files,manifest};
 }
 function inside(base,p){const r=relative(base,p);return r===''||(!isAbsolute(r)&&r!=='..'&&!r.startsWith('..'+sep));}

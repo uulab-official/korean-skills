@@ -6,9 +6,20 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.19.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.20.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.20 — 운영 URL 및 배포 후 검증
+
+Cloudflare Pages의 확장자 없는 URL에 맞춰 canonical과 sitemap을 정리하고, 실제 404 응답용 오류 페이지를 추가했다. 검증된 로컬 소스에서 다시 만든 사이트와 운영 HTTPS 응답의 모든 공개 자산을 바이트 단위로 비교한다. MIME, CSP 등 보안 헤더, canonical 리다이렉트, 존재하지 않는 경로의 404, manifest 재확인을 포함한다.
+
+```sh
+npm run test:live-site
+npm run verify:live -- --base-url https://korean-skills.pages.dev/
+```
+
+두 번째 명령은 실제 운영 사이트에 GET 요청을 보낸다. 현재 소스 버전과 같은 운영 배포가 성공한 후 실행한다. [배포 가이드](docs/deployment.md). CI의 합성 응답 테스트와 실제 공개 호스트 검증을 구분한다.
 
 ## v0.19 — 정적 배포 검증
 

@@ -16,7 +16,7 @@ function decode(s){return s.replaceAll('&amp;','&').replaceAll('&quot;','"').rep
 test('every skill, category and pack has a unique static page',()=>{
  const {files,manifest}=createSite();
  assert.equal(manifest.skills,catalog.skills.length);assert.equal(manifest.packs,packs.length);assert.equal(manifest.categories,categories.size);
- assert.equal(manifest.pages,catalog.skills.length+packs.length+categories.size+2);
+ assert.equal(manifest.pages,catalog.skills.length+packs.length+categories.size+3);
  assert.equal([...files.keys()].filter(p=>p.endsWith('.html')).length,manifest.pages);
  for(const s of catalog.skills){
   const html=files.get('skills/'+s.name+'/index.html');assert.ok(html,s.name);
@@ -49,9 +49,10 @@ test('SEO is enabled only by explicit HTTPS base; preview blocks indexing',()=>{
  assert.equal(preview.manifest.indexingEnabled,false);assert.ok(!preview.files.has('sitemap.xml'));assert.ok(preview.files.get('robots.txt').includes('Disallow: /'));assert.ok(preview.files.get('_headers').includes('X-Robots-Tag: noindex'));
  assert.equal(live.manifest.indexingEnabled,true);assert.ok(!live.files.get('_headers').includes('X-Robots-Tag'));
  const sitemap=live.files.get('sitemap.xml'),urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
- assert.equal(urls.length,live.manifest.pages);assert.equal(new Set(urls).size,urls.length);
+ assert.equal(urls.length,live.manifest.pages-1);assert.equal(live.manifest.sitemapPages,urls.length);assert.equal(new Set(urls).size,urls.length);
  for(const [path,html] of live.files){if(path.endsWith('.html')){
-  const canonical=path==='index.html'?base:new URL(path.replace(/index\.html$/,''),base).href;
+  if(path==='404.html'){assert.ok(html.includes('content="noindex,follow"'));assert.ok(!html.includes('rel="canonical"'));continue;}
+  const canonical=path==='index.html'?base:new URL(path.endsWith('/index.html')?path.slice(0,-10):path.replace(/\.html$/,''),base).href;
   assert.ok(html.includes('rel="canonical" href="'+canonical+'"'),path);
   assert.ok(urls.includes(canonical),path);
  }}

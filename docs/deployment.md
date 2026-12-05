@@ -1,4 +1,4 @@
-# 공개 웹사이트 빌드 및 배포 (v0.9 Preview)
+# 공개 웹사이트 빌드 및 배포 (v0.20 Preview)
 
 Korean Skills의 공개용 정적 웹사이트는 74개 스킬 상세 페이지, 7개 분야, 7개 업무 팩, 메인 카탈로그, 10개 계산기를 제공하는 통합 실행 화면를 제공한다. Node.js 22+만으로 소스를 생성하며 서버 런타임·데이터베이스·로그인·분석 스크립트가 필요하지 않다.
 
@@ -36,7 +36,7 @@ node scripts/build-site.mjs --out site-production --base-url https://example.com
 
 [오픈소스 코드](https://github.com/uulab-official/korean-skills) · [실행 도구](web-tools.md) · [릴리스](release.md)
 
-이 저장소에서 빌드 및 테스트를 구성한 것이며 실제 호스트 설정이나 운영 도메인 배포를 수행한 것은 아니다.
+전용 Cloudflare Pages 프로젝트 korean-skills와 운영 주소 https://korean-skills.pages.dev/를 구성했다. v0.19.0의 main 커밋 d843a288f2ce45fd23f2bf21955b064825461edd 배포를 요청했으나 마지막 확인 시 초기화 단계에 머물러 있었다. 실제 공개 사이트 성공 여부는 배포 상태 및 HTTPS 응답으로 확인해야 한다. 자동 배포는 비활성화하고 검증된 커밋만 명시적으로 배포한다. 기존 DNS나 별도 서비스는 수정하지 않았다.
 
 ## v0.11 Task Finder
 
@@ -45,3 +45,19 @@ node scripts/build-site.mjs --out site-production --base-url https://example.com
 ## v0.19 배포 전 정적 파일 검증
 
 `npm run verify:site`는 site-dist의 파일 목록, 크기, SHA-256을 검사한 후 현재 신뢰된 소스에서 재생성한 모든 파일과 바이트 단위로 비교한다. 단순 manifest 수정으로 변경 파일을 정상 처리하지 않는다. 운영 빌드에는 `node scripts/verify-site.mjs --dir site-production --base-url <승인된 HTTPS 주소>`를 사용한다. CI는 예시 HTTPS 주소로 운영 모드를 검사하며 해당 주소에 배포하지 않는다. 검증 대상은 동시 수정이 없는 신뢰된 로컬 폴더다. 실제 호스팅 응답과 서명된 게시자 출처는 별도 확인해야 한다.
+
+## v0.20 운영 주소·실제 HTTP 검증
+
+Cloudflare Pages는 /tools.html을 /tools로, /skills/kr-korean-currency/index.html을 /skills/kr-korean-currency/로 리다이렉트한다. 운영 빌드의 canonical과 sitemap은 이 URL을 사용한다. 90개 콘텐츠 페이지와 별도의 404.html(총 91개 HTML)을 생성한다. 404 페이지에는 noindex 메타 태그를 적용하고 sitemap에서는 제외한다. 운영 빌드의 오류 페이지 링크는 실제 요청 경로 깊이와 무관하게 동작하도록 절대 주소를 사용한다. 루트 404.html을 통해 존재하지 않는 경로가 홈의 200 응답으로 대체되지 않도록 한다.
+
+```sh
+node scripts/build-site.mjs --out site-production --base-url https://korean-skills.pages.dev/
+node scripts/verify-site.mjs --dir site-production --base-url https://korean-skills.pages.dev/
+npm run verify:live -- --base-url https://korean-skills.pages.dev/
+```
+
+마지막 명령은 실제 HTTPS GET 요청을 사용한다. 운영 배포가 성공하고 현재 소스 버전과 일치할 때 실행한다. 신뢰된 로컬 소스에서 생성한 manifest를 먼저 비교하고, 공개 콘텐츠 페이지와 모든 예상 CSS/JS/JSON/XML/robots.txt를 바이트 단위로 대조한다. 호스트가 설정으로 소비하는 _headers는 URL로 조회하지 않는다. MIME, CSP, nosniff, X-Frame-Options, Referrer-Policy 및 Permissions-Policy를 검사한다. 콘텐츠 HTML의 예상치 못한 noindex를 거부한다. 실제 누락 경로가 404와 오류 페이지를 반환하는지 확인하고 물리 HTML URL의 canonical 리다이렉트 3종을 검증한다. 임의의 리다이렉트 목적지로 따라가지 않는다. 마지막에 manifest를 다시 대조한다.
+
+요청은 최대 4개 병렬, 요청별 10초와 전체 180초 타임아웃, 파일별 2MiB 및 전체 32MiB의 신뢰된 빌드 크기 제한을 적용한다. 비밀 헤더, 쿠키, 개인 입력값을 보내지 않는다. 운영자 승인 HTTPS 주소를 명시해야 하며 자동 외부 호출은 하지 않는다. GitHub Actions의 **Verify live Korean Skills site**를 수동으로 실행해 동일한 검사를 할 수 있다. 결과가 실패하면 배포 버전, URL 라우팅, 캐시 및 헤더 정책을 확인한다. 이 검사는 단일 관측 지점에서 예상 자산의 응답을 확인할 뿐 전 세계 가용성, 임의의 미등록 파일 부재, 실제 브라우저 사용자 상호작용 또는 서명된 호스트 출처를 보증하지 않는다. CI에서 실행하는 합성 HTTP 응답 시험은 실제 사이트 배포 성공과 다르다.
+
+[Cloudflare Pages URL 및 404 동작](https://developers.cloudflare.com/pages/configuration/serving-pages/) · [헤더 규칙](https://developers.cloudflare.com/pages/configuration/headers/)

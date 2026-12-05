@@ -47,6 +47,7 @@ jobs:
           node-version: '22'
       - run: npm run test:browser
       - run: npm run test:site-browser
+      - run: npm run test:live-site
       - run: npm run build:site
       - run: npm run verify:site
       - run: node scripts/build-site.mjs --out site-production-test --base-url https://example.com/korean-skills/

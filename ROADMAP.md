@@ -135,6 +135,12 @@
 - [x] Preview and production-mode CI verification definitions
 - [ ] Live deployment checks against an approved host
 
+## 0.20.0 preview
+- [x] Cloudflare-compatible canonical routing and real static 404 page
+- [x] Trusted rebuild vs live HTTP asset/headers/redirect/404 verification
+- [x] Read-only live verification workflow and synthetic response tests
+- [ ] Successful actual Pages deployment and independent live browser checks
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
