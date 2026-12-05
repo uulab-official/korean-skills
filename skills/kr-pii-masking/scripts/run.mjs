@@ -12,7 +12,27 @@ function arr(x,key,min=0){if(!Array.isArray(x)||x.length<min||x.length>10000)fai
 function sumAmounts(x,key){return arr(x,key).reduce((s,v)=>s+int(v,key),0n);}
 function str(x,key,max=5000){if(typeof x!=="string"||!x.trim()||x.length>max)fail("Invalid string: "+key);return x;}
 function currency(x){return int(x,"amount");}
-function masking(x){obj(x);const value=str(x.value,"value",1000);const chars=Array.from(value);if(!["phone","account","resident-id","name","email","other"].includes(x.type))fail("Unsupported field type");const suffix=int(x.visibleSuffix??0,"visibleSuffix",0,4);if(suffix>0n&&!(["phone","account"].includes(x.type)&&/^[0-9 -]+$/.test(value)))fail("Partial visibility allowed only for validated digit-only phone/account inputs");const cleaned=suffix>0n?value.replace(/[ -]/g,""):value;const out=Array.from(cleaned);if(suffix===0n||out.length<=Number(suffix))return {masked:"*".repeat(chars.length)};return {masked:"*".repeat(out.length-Number(suffix))+out.slice(-Number(suffix)).join("")};}
+function masking(x){
+ obj(x);
+ if(!Object.hasOwn(x,"type")||!Object.hasOwn(x,"value")||Object.keys(x).some(k=>!["type","value","visibleSuffix"].includes(k)))fail("Invalid masking input fields");
+ if(!["phone","account","resident-id","name","email","other"].includes(x.type))fail("Unsupported field type");
+ const value=x.value;
+ // Count Unicode code points just as the public JSON schema does. Reject
+ // controls and isolated surrogates rather than silently retaining ambiguity.
+ if(typeof value!=="string"||value.length>2000||!value.trim()||/[\u0000-\u001f\u007f-\u009f\uD800-\uDFFF]/u.test(value))fail("Invalid masking value");
+ const chars=Array.from(value);
+ if(chars.length>1000)fail("Invalid masking value length");
+ const suffix=Number(int(Object.hasOwn(x,"visibleSuffix")?x.visibleSuffix:0,"visibleSuffix",0,4));
+ const full=()=>({masked:"*".repeat(chars.length)});
+ if(suffix===0)return full();
+ if(!["phone","account"].includes(x.type)||/[^0-9 -]/.test(value)||!/[0-9]/.test(value))fail("Partial visibility allowed only for digit-based phone/account inputs");
+ const digits=value.replace(/[ -]/g,"");
+ // Even when a caller requests four visible digits, never disclose them
+ // unless at least four other digits remain hidden. Short values fall back
+ // to full masking. This is a conservative project policy, not a legal rule.
+ if(digits.length-suffix<4)return full();
+ return {masked:"*".repeat(digits.length-suffix)+digits.slice(-suffix)};
+}
 export const run=masking;
 if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.

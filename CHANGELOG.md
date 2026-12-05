@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Hardened local PII masking and record-scoped policy simulation: short numeric values fall back to full masking unless four digits remain hidden; reject malformed Unicode, explicit null suffixes and unknown policy attributes. Added strict required-field/UTC-year checks and standalone CLI/MCP parity, scope, expiry and deny-precedence regression tests. Conservative preview input/output changes for previously accepted edge cases; not an authorization implementation or a legal masking rule.
 - Aligned standalone CSV inspection, report CSV and browser review CSV formula-prefix handling across NFKC-compatible punctuation, whitespace and selected invisible prefixes. Preserve raw parsed cells and numeric amounts; reject NUL, lone surrogates and unknown CSV input fields. Added cross-surface regression tests. Previously generated CSV files with newly detected prefixes may differ on rebuild.
 - Refined Korean intent routing: occurrence-level compound suppression, conservative two-character alias matching and repeat-resistant scoring. Added 10 authored retrieval regressions and CLI/MCP/browser parity assertions without changing the response schema.
 - Added local result-table search and filtered CSV downloads across all matching pages, with Korean column labels/units, formula-prefix neutralization, and unchanged full JSON. Expanded browser interaction regression definitions.
