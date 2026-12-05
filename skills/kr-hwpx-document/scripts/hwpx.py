@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Bounded HWPX package inspection and single-run template substitution.
+"""Bounded HWPX inspection and inline, single-run template substitution.
 No full OWPML schema validation or Hancom rendering is performed.
 """
 import argparse
@@ -10,6 +10,7 @@ import re
 import stat
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 from xml.dom import minidom, Node
 
@@ -106,30 +107,87 @@ def load_package(raw):
                 doc.unlink()
     return result
 
-def tokens_in(doc):
-    found = {}
+def hp_element(node, name):
+    return (node is not None and node.nodeType == Node.ELEMENT_NODE
+            and node.namespaceURI == HP and node.localName == name)
+
+
+def paragraph_for(node):
+    parent = node.parentNode
+    while parent is not None and not hp_element(parent, "p"):
+        parent = parent.parentNode
+    return parent
+
+
+def text_content(node):
+    # Iterative traversal also sees text under unsupported mixed markup.
+    pieces = []
+    stack = list(reversed(node.childNodes))
+    while stack:
+        child = stack.pop()
+        if child.nodeType in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE):
+            pieces.append(child.data)
+        else:
+            stack.extend(reversed(child.childNodes))
+    return "".join(pieces)
+
+
+def section_plan(doc):
+    """Locate complete tokens within simple hp:p/hp:run/hp:t text.
+    A split or mixed-content token is reported, never silently rewritten.
+    Group only by the nearest paragraph so nested tables don't merge their
+    text into the surrounding paragraph's placeholder inventory.
+    """
+    edits = []
+    supported = Counter()
+    groups = {}
     for node in doc.getElementsByTagNameNS(HP, "t"):
-        if any(c.nodeType not in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE) for c in node.childNodes):
+        # A nested hp:t is part of its outer mixed-content node, not a
+        # second independent text stream.
+        ancestor = node.parentNode
+        nested = False
+        while ancestor is not None:
+            if hp_element(ancestor, "t"):
+                nested = True
+                break
+            ancestor = ancestor.parentNode
+        if nested:
             continue
-        value = "".join(c.data for c in node.childNodes)
-        match = TOKEN.fullmatch(value)
-        if match:
-            found.setdefault(match.group(1), []).append(node)
-    return found
+        value = text_content(node)
+        paragraph = paragraph_for(node)
+        group = groups.setdefault(paragraph if paragraph is not None else node,
+                                  {"parts": [], "supported": Counter()})
+        group["parts"].append(value)
+        if (paragraph is not None and hp_element(node.parentNode, "run")
+                and node.parentNode.parentNode is paragraph
+                and all(c.nodeType in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE)
+                        for c in node.childNodes)):
+            keys = TOKEN.findall(value)
+            if keys:
+                edits.append((node, paragraph, value, keys))
+                supported.update(keys)
+                group["supported"].update(keys)
+    unsupported = Counter()
+    for group in groups.values():
+        unsupported.update(Counter(TOKEN.findall("".join(group["parts"]))) - group["supported"])
+    return edits, supported, unsupported
+
 
 def inspect(raw):
     entries = load_package(raw)
     sections = sorted(n for n in entries if SECTION.fullmatch(n))
-    counts = {}
+    counts, unsupported = Counter(), Counter()
     for name in sections:
         doc = parse_xml(entries[name])
         try:
-            for key, nodes in tokens_in(doc).items():
-                counts[key] = counts.get(key, 0) + len(nodes)
+            _, found, blocked = section_plan(doc)
+            counts.update(found)
+            unsupported.update(blocked)
         finally:
             doc.unlink()
     return {"basicPackageChecksPassed": True, "entryCount": len(entries),
-            "sectionCount": len(sections), "placeholderCounts": counts,
+            "sectionCount": len(sections), "placeholderCounts": dict(counts),
+            "unsupportedPlaceholderCounts": dict(unsupported),
             "schemaValidated": False, "renderingVerified": False}
 
 def validate_fields(fields):
@@ -156,48 +214,38 @@ def fill(raw, fields):
     if any(n.lower().startswith("preview/") and n.lower() != "preview/prvtext.txt" for n in entries):
         raise Invalid("Remove cached preview images from an approved blank template before editing.")
     changed = set()
-    counts = {}
+    counts = Counter()
     for name in sorted(n for n in entries if SECTION.fullmatch(n)):
         doc = parse_xml(entries[name])
         try:
-            found = tokens_in(doc)
-            for key, nodes in found.items():
-                if key not in fields:
-                    raise Invalid("Template contains a field not supplied in input.")
-                counts[key] = counts.get(key, 0) + len(nodes)
-                for node in nodes:
-                    while node.firstChild:
-                        node.removeChild(node.firstChild).unlink()
-                    node.appendChild(doc.createTextNode(fields[key]))
-                    # Stale line-layout caches in edited paragraphs are removed.
-                    parent = node.parentNode
-                    while parent is not None:
-                        if parent.nodeType == Node.ELEMENT_NODE and parent.namespaceURI == HP and parent.localName == "p":
-                            for cache in list(parent.childNodes):
-                                if cache.nodeType == Node.ELEMENT_NODE and cache.namespaceURI == HP and cache.localName == "linesegarray":
-                                    parent.removeChild(cache).unlink()
-                            break
-                        parent = parent.parentNode
-                changed.add(name)
-            if name in changed:
+            edits, found, unsupported = section_plan(doc)
+            if unsupported:
+                raise Invalid("Split or mixed-content placeholder is not supported.")
+            if set(found) - set(fields):
+                raise Invalid("Template contains a field not supplied in input.")
+            counts.update(found)
+            edited_paragraphs = set()
+            for node, paragraph, value, _ in edits:
+                updated = TOKEN.sub(lambda m: fields[m.group(1)], value)
+                while node.firstChild:
+                    node.removeChild(node.firstChild).unlink()
+                node.appendChild(doc.createTextNode(updated))
+                edited_paragraphs.add(paragraph)
+            for paragraph in edited_paragraphs:
+                # Clear only layout caches of paragraphs actually edited.
+                for cache in list(paragraph.childNodes):
+                    if hp_element(cache, "linesegarray"):
+                        paragraph.removeChild(cache).unlink()
+            if edits:
+                _, remaining, unsupported = section_plan(doc)
+                if remaining or unsupported:
+                    raise Invalid("Unfilled or newly formed placeholder.")
                 entries[name] = doc.toxml(encoding="UTF-8")
+                changed.add(name)
         finally:
             doc.unlink()
     if set(counts) != set(fields):
-        raise Invalid("Each supplied field must match a complete hp:t placeholder.")
-    # Fail on remaining tokens in any section, including split or embedded placeholders
-    # detectable after joining all text nodes in a paragraph.
-    for name in sorted(n for n in entries if SECTION.fullmatch(n)):
-        doc = parse_xml(entries[name])
-        try:
-            for p in doc.getElementsByTagNameNS(HP, "p"):
-                joined = "".join("".join(c.data for c in t.childNodes
-                                  if c.nodeType in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE))
-                                 for t in p.getElementsByTagNameNS(HP, "t"))
-                if TOKEN.search(joined):
-                    raise Invalid("Unfilled embedded or split placeholder.")
-        finally:
-            doc.unlink()
+        raise Invalid("Each supplied field must match a supported hp:t placeholder.")
     if "Preview/PrvText.txt" in entries:
         try:
             preview = entries["Preview/PrvText.txt"].decode("utf-8")
@@ -208,15 +256,31 @@ def fill(raw, fields):
             raise Invalid("Unfilled preview placeholder.")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        archive.writestr("mimetype", MIME, compress_type=zipfile.ZIP_STORED)
-        for name, data in entries.items():
-            if name != "mimetype":
-                archive.writestr(name, data)
+        # Fixed metadata makes the same template and fields reproducible
+        # within a matching Python/zlib runtime. Keep mimetype first/stored.
+        for name in ["mimetype", *[n for n in entries if n != "mimetype"]]:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = (stat.S_IFREG | 0o600) << 16
+            archive.writestr(info, entries[name],
+                             compress_type=zipfile.ZIP_STORED if name == "mimetype" else zipfile.ZIP_DEFLATED,
+                             compresslevel=6)
     result = output.getvalue()
     summary = inspect(result)
-    summary["replacements"] = counts
+    if summary["placeholderCounts"] or summary["unsupportedPlaceholderCounts"]:
+        raise Invalid("Output contains an unfilled placeholder.")
+    summary["replacements"] = dict(counts)
     summary["changedSections"] = len(changed)
     return result, summary
+
+
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise Invalid("Duplicate JSON field.")
+        result[key] = value
+    return result
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -235,13 +299,14 @@ def main(argv=None):
         else:
             if Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")
-            fields = json.loads(bounded_read(args.fields, 256 * 1024).decode("utf-8-sig"))
+            fields = json.loads(bounded_read(args.fields, 256 * 1024).decode("utf-8-sig"),
+                                object_pairs_hook=unique_fields)
             output, result = fill(raw, fields)
             with Path(args.out).open("xb") as stream:
                 stream.write(output)
         print(json.dumps(result, ensure_ascii=False))
         return 0
-    except (Invalid, json.JSONDecodeError, UnicodeError):
+    except (Invalid, json.JSONDecodeError, UnicodeError, RecursionError):
         print("HWPX validation failed. Check template format, placeholder and input limits.", file=sys.stderr)
         return 1
     except OSError:

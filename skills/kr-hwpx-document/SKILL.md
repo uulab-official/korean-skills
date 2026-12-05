@@ -45,4 +45,6 @@ python scripts/hwpx.py inspect template.hwpx
 python scripts/hwpx.py fill template.hwpx --fields assets/fields.example.json --out result.hwpx
 ```
 
-ZIP/XML 기본 구조 검사, 전체 단일 텍스트 런 플레이스홀더 교체, 원본 보존과 출력 파일 덮어쓰기 금지. 안전을 위해 캐시 이미지·서명·스크립트 포함 템플릿은 편집하지 않는다. 완전한 OWPML 스키마 검증 또는 한컴 렌더링은 제공하지 않는다. 구조 검사 성공 후 실제 한글에서 열어 양식과 레이아웃을 확인한다.
+ZIP/XML 기본 구조 검사, 단일 텍스트 런 안의 문장 내·복수·반복 플레이스홀더 교체, 원본 보존과 출력 파일 덮어쓰기 금지. 안전을 위해 캐시 이미지·서명·스크립트 포함 템플릿은 편집하지 않는다. 완전한 OWPML 스키마 검증 또는 한컴 렌더링은 제공하지 않는다. 구조 검사 성공 후 실제 한글에서 열어 양식과 레이아웃을 확인한다.
+
+`inspect`는 교체 가능한 토큰 개수(`placeholderCounts`)와 같은 문단에서 분할되거나 지원하지 않는 혼합 콘텐츠의 토큰 개수(`unsupportedPlaceholderCounts`)를 구분한다. `fill`은 미지원 토큰 또는 중복 JSON 필드를 거부하고, 교체한 문단의 레이아웃 캐시만 제거한다. 같은 Python/zlib 환경에서 동일한 입력의 ZIP 출력을 재현할 수 있다. 실제 문서 렌더링 및 스타일 결과는 한글에서 확인한다.

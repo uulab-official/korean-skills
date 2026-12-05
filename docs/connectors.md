@@ -15,7 +15,7 @@ node scripts/status.mjs --live < input.json
 
 ## HWPX
 
-[템플릿 가이드](../skills/kr-hwpx-document/references/template-guide.md). Python 표준 라이브러리로 승인된 템플릿의 ZIP/XML 기본 구조를 확인하고 새 HWPX 복사본의 단일 런을 교체한다. 독립 실행 Node 도구 31개와 별도로 제공되는 Python 도구이다. 한컴 렌더링과 전체 스키마 검증은 별도 수행한다.
+[템플릿 가이드](../skills/kr-hwpx-document/references/template-guide.md). Python 표준 라이브러리로 승인된 템플릿의 ZIP/XML 기본 구조를 확인하고 새 HWPX 복사본에서 단일 런 안의 문장 내·복수·반복 토큰을 교체한다. 미지원 분할 토큰을 검사 결과에 표시하고 중복 JSON 필드를 거부한다. 독립 실행 Node 도구 34개와 별도로 제공되는 Python 도구이다. 한컴 렌더링과 전체 스키마 검증은 별도 수행한다.
 
 ## 법제처 법령 검색과 한국천문연구원 공휴일 조회 (v0.7)
 
