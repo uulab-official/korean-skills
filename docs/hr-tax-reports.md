@@ -1,0 +1,51 @@
+# 직원별 인사 및 소득세 자료 검토 보고서 (v0.13 Preview)
+
+기존 연차·퇴직금·종합소득세 자료 계산기를 실제 전달 가능한 보고서로 결합한다. 가명 ID와 사용자 제공 근거만 사용하며 외부 API, AI 호출, 실제 지급, 신고 또는 승인을 수행하지 않는다. Node.js 22+만 필요하다.
+
+## 실행
+
+```sh
+node scripts/ks.mjs reports
+node scripts/ks.mjs report-example hr-review
+node scripts/ks.mjs report hr-review --out ../hr-review < examples/reports/hr-review.json
+node scripts/ks.mjs report tax-prep-review --out ../tax-review < examples/reports/tax-prep-review.json
+node scripts/ks.mjs verify-report-input ../hr-review < examples/reports/hr-review.json
+```
+
+`--out`을 생략하면 JSON 미리보기만 출력한다. 출력 폴더는 저장소 밖의 신규 경로로 지정하며 부모 폴더가 존재해야 한다. 실제 직원·거래 정보는 넣지 말고 가명 자료만 사용한다.
+
+## 직원별 인사 검토
+
+공통 envelope는 reportDate, input, sources, bindings를 받는다. input.employees는 1~100명으로 제한한다. 각 항목:
+
+- employeeRef: 1~40자 영숫자 및 점/밑줄/하이픈 가명 참조. 중복 금지.
+- leave: 선택 또는 null. 기존 kr-annual-leave 입력을 사용하며 asOf가 reportDate와 같아야 한다. 전체 직원 합계 최대 1,000개 이벤트.
+- severance: 선택 또는 null. 기존 kr-severance-estimate 입력과 동일하며 asOf 일치.
+- wageBasisPeriod: severance를 제공할 때 필수인 start/end 날짜 범위. 끝은 reportDate 이전 또는 같아야 하며 사용자 입력 산정 일수가 범위를 초과하면 거부한다.
+
+연차 이벤트별로 원장 근거를 보존하고, 직원별 발생 단위 잔액·사용·기록된 소멸을 대조한다. leave가 없으면 missing-input, 빈 events 배열은 입력된 기록이 비어 있다는 뜻이다. 연차 원장 전체의 사용자 확인 증빙을 employee:<직원 참조>:leave 범위에 연결하고 각 이벤트의 evidenceRef를 employee:<직원 참조>:leave:event:<이벤트 참조> 범위에 연결한다. 퇴직금 근거는 employee:<직원 참조>:severance 범위에서 사용자 입력 임금 산정 기간을 기준으로 점검한다.
+
+퇴직금 산술 예상액은 user-confirmed 입력일 때만 계산하고 실제 지급 또는 법적 지급 의무와 구분한다. 출처가 누락되거나 유효기간이 맞지 않으면 검토 상태를 표시하며 산술값을 실제 지급액으로 바꾸지 않는다. 직원별 예상액을 회사의 확정 지급채무로 합산하지 않는다. 법정 연차 발생·소멸, 퇴직금 산정 근로기간·임금·대상 여부·세금은 공식 자료와 전문가 검토가 필요하다.
+
+## 귀속연도 소득세 자료 검토
+
+input은 기존 kr-income-tax-prep의 taxYear, records를 사용한다. reportDate까지의 입력 기록만 허용하며 미래 연도나 해당 시점 이후의 거래는 거부한다. 과거 연도는 연말까지, 현재 연도는 reportDate까지 월별 기록과 금액을 정리한다.
+
+사업/비사업/미분류 수입·지출, 음수 조정, 증빙 누락, 반복 사용 증빙, 근거 적용기간 불일치를 거래별로 확인한다. 입력 날짜의 출처는 record:<거래 참조> 범위에 연결한다. 전체 입력 기간의 근거는 tax-year-coverage 범위에 별도로 연결할 수 있다. 빈 달의 0원은 해당 월에 제공된 기록 합계일 뿐 실제 거래가 없었다는 뜻이 아니다. 사업 분류 기록 차액은 과세표준·필요경비 인정액·세법상 소득금액·세액과 다르다.
+
+## 출력과 검증
+
+공통 report.json, report.md, report.html, evidence.csv, sources.csv 및 manifest.json 외 아래 파일을 제공한다.
+
+| 보고서 | 추가 CSV |
+|---|---|
+| hr-review | hr-summary.csv, leave-grants.csv, leave-events.csv, severance-estimates.csv |
+| tax-prep-review | tax-summary.csv, tax-monthly.csv, tax-records.csv, tax-shared-evidence.csv |
+
+CSV는 UTF-8 BOM, CRLF, 인용 및 수식 선두문자 완화 처리를 적용한다. HTML은 A4 인쇄용 정적 문서이며 실제 인쇄 레이아웃은 확인한다. 기존 보고서 세 종류도 유지한다.
+
+`verify-report`는 파일과 unsigned SHA-256 manifest의 일치 여부를 검증한다. 공격자가 파일과 manifest를 함께 다시 작성하면 단순 해시 확인만으로는 원본 여부를 알 수 없다. `verify-report-input`은 현재 런타임과 동일한 보고서 버전에서 사용자가 별도로 제공한 원본 입력을 재실행하고 모든 출력 파일(Manifest 포함)을 바이트 단위로 비교한다. 동일한 버전의 동일 입력·정상 상태의 로컬 폴더를 사용한다. 재생성 성공도 원본 입력의 진정성이나 외부 근거의 인증을 의미하지 않는다.
+
+공통 report/workflow CLI의 표준입력은 최대 1,000,000바이트까지 읽으며 잘못된 UTF-8을 거부한다. 별도 실행 도구의 제한은 각 가이드를 따른다.
+
+[기존 보고서 규격](reports.md) · [개별 인사·세무 도구](hr-tax-tools.md)

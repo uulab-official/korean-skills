@@ -59,3 +59,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.12 인사·세무 실행
 
 `run kr-annual-leave`, `run kr-severance-estimate`, `run kr-income-tax-prep` 명령을 추가 지원한다. 각각 합성 JSON 입력은 해당 스킬 assets/example.json에 있다. [입력 가이드](hr-tax-tools.md).
+
+## v0.13 보고서 확장
+
+`report hr-review`, `report tax-prep-review` 및 `verify-report-input <directory> < input.json`을 지원한다. report/workflow stdin은 최대 1,000,000바이트 및 엄격한 UTF-8을 적용한다. [사용법](hr-tax-reports.md).

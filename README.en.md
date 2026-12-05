@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.12.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.13.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -71,3 +71,7 @@ Build with `npm run build:site` and open `site-dist/index.html`. Every skill, ca
 ## HR and tax-preparation tools (v0.12)
 
 Three existing skills now include local execution: explicit leave-grant ledger replay, a gross severance scenario using user-confirmed wage and service data, and year-scoped income/expense preparation with evidence-review flags. No statutory entitlement, deductibility, tax liability, payment or filing is determined. [Input guide](docs/hr-tax-tools.md).
+
+## HR and tax review packages (v0.13)
+
+Five local report types now include multi-employee leave/severance review and year-scoped tax preparation with monthly records and source coverage. `verify-report-input` rebuilds every artifact from separately supplied input and compares bytes for the matching runtime version. No legal payment, statutory entitlement, tax liability, filing or input authenticity is established. [Report guide](docs/hr-tax-reports.md).

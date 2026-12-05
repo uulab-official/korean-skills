@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 — preview
+- Expanded report packages from three to five: multi-employee HR review and year-scoped tax preparation with monthly and transaction-level CSV, evidence coverage, explicit missing inputs, and conditional severance estimates.
+- Added exact-input rebuild verification for every report type, requiring a matching runtime version and comparing all output bytes (including the manifest). Integrity and input authenticity remain distinct.
+- Bounded UTF-8 input for report/workflow CLI and new report, tamper, cutoff, and extracted-bundle regression tests.
+- No automated filing, wage payment, statutory or tax determination, evidence authentication, or external data retrieval added.
+
 ## 0.12.0 — preview
 - Converted three existing Korean HR/tax skills into executable offline helpers: minute-based leave ledger, user-confirmed gross severance scenario, and year-scoped income/expense evidence preparation.
 - 74 skills, 34 helpers, 40 MCP tools; strict bounded JSON input, exact integer/rational arithmetic, explicit review boundaries and 34 linked evaluation fixtures.

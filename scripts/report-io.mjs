@@ -5,7 +5,7 @@ import {resolve,dirname,basename,join,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {homedir} from 'node:os';
 import {createHash} from 'node:crypto';
-import {reportTypes} from './reports.mjs';
+import {reportTypes,buildReport,reportFiles} from './reports.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const MAX_FILE=4*1024*1024,MAX_TOTAL=16*1024*1024;
 const fail=m=>{throw new Error(m);};
@@ -50,4 +50,18 @@ export function verifyReport(path){
  if(JSON.stringify([...names].sort())!==JSON.stringify(expected(r.type,r)))fail('Unexpected report file set');
  if(JSON.stringify(readdirSync(base).sort())!==JSON.stringify([...names,'manifest.json'].sort()))fail('Unexpected output directory contents');
  return {reportType:r.type,version:r.version,filesVerified:names.size,integrityVerified:true,authenticityVerified:false,externalSourcesChecked:false,approvalGranted:false};
+}
+
+/** Rebuild from an explicitly provided input, not from the report's own claims.
+ * Trusted, quiescent directories only. This does not authenticate the input.
+ */
+export function verifyReportInput(path,envelope,version){
+ const base=directory(resolve(path)),verification=verifyReport(base);
+ if(verification.version!==version)fail('Report version differs from this runtime; use the matching release');
+ const rebuilt=reportFiles(buildReport(verification.reportType,envelope,version));
+ if(rebuilt.size!==verification.filesVerified+1)fail('Rebuilt report file set differs');
+ for(const [name,content] of rebuilt){
+  if(!regular(join(base,name)).equals(Buffer.from(content,'utf8')))fail('Report differs from supplied input rebuild: '+name);
+ }
+ return {...verification,inputRebuildMatched:true,inputAuthenticityVerified:false};
 }

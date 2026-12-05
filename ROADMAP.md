@@ -91,6 +91,13 @@
 - [x] Fixture, CLI, MCP, full-install and package regression coverage
 - [ ] Independently verify real employment/tax scenarios with domain experts
 
+## 0.13.0 preview
+- [x] Five report types including multi-employee HR and year-scoped tax preparation
+- [x] Per-event source coverage, employee-specific review, monthly ledger and shared-evidence flags
+- [x] Explicit-input byte-for-byte report rebuild verification and bounded report/workflow CLI input
+- [x] CLI, report tamper, cross-version, package and regression test definitions
+- [ ] Real-world print/layout and independent domain verification
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

@@ -6,9 +6,21 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.12.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.13.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.13 — 직원별 인사·세무 통합 보고서
+
+기존 3종에 직원별 연차·퇴직금 검토 및 귀속연도별 소득세 자료 보고서를 추가했다. 총 5종의 보고서를 JSON·Markdown·인쇄용 HTML·CSV로 내보내고 증빙 검토 상태와 자료 누락을 분리한다. 원본 입력 재생성 및 전체 출력 파일 비교도 지원한다.
+
+```sh
+node scripts/ks.mjs report hr-review --out ../hr-review < examples/reports/hr-review.json
+node scripts/ks.mjs report tax-prep-review --out ../tax-review < examples/reports/tax-prep-review.json
+node scripts/ks.mjs verify-report-input ../hr-review < examples/reports/hr-review.json
+```
+
+[인사·세무 보고서 가이드](docs/hr-tax-reports.md). 실제 법정 권리·세액·지급·신고 및 증거의 진정성은 검증하지 않는다.
 
 ## v0.12 — 인사·세무 실무 도구
 
