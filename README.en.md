@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.11.0 preview: 74 workflows, 31 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.12.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -42,7 +42,7 @@ Seven task-specific packs; offline, explicit-destination installer with plan/app
 
 ## Local MCP (v0.5)
 
-37 tools: 31 offline helpers, two review workflows and four discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
+40 tools: 34 offline helpers, two review workflows and four discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
 
 ## Browser tool lab (v0.6)
 
@@ -67,3 +67,7 @@ Build with `npm run build:site` and open `site-dist/index.html`. Every skill, ca
 ## Korean task finder (v0.11)
 
 414 curated aliases for 74 skills; explainable candidate suggestions with ambiguous/no-match states, shared across the CLI, `kr_route_task` MCP discovery tool and generated directory. No model calls, execution or applicability claims. See [routing guide](docs/routing.md).
+
+## HR and tax-preparation tools (v0.12)
+
+Three existing skills now include local execution: explicit leave-grant ledger replay, a gross severance scenario using user-confirmed wage and service data, and year-scoped income/expense preparation with evidence-review flags. No statutory entitlement, deductibility, tax liability, payment or filing is determined. [Input guide](docs/hr-tax-tools.md).

@@ -84,6 +84,13 @@
 - [x] CLI, MCP and public web task finder parity and authored regression cases
 - [ ] Collect independent user task samples and review routing accuracy
 
+## 0.12.0 preview
+- [x] 34 local helpers and 40 read-only MCP tools
+- [x] Leave grant/usage/recorded expiry ledger, user-confirmed severance arithmetic, income-tax preparation ledger
+- [x] Strict bounded inputs, integer arithmetic, explicit evidence references and review flags
+- [x] Fixture, CLI, MCP, full-install and package regression coverage
+- [ ] Independently verify real employment/tax scenarios with domain experts
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

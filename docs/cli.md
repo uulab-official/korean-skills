@@ -55,3 +55,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.11 업무 스킬 추천
 
 `node scripts/ks.mjs route "복비 계산을 도와줘"` 또는 `route "판매 마진" --helpers`로 후보와 공개 일치 단서를 JSON으로 확인한다. 기존 `search`의 한국어 초성·키워드 검색에도 별칭이 반영된다. 자동 실행이나 외부 조회를 하지 않는다. [추천 가이드](routing.md).
+
+## v0.12 인사·세무 실행
+
+`run kr-annual-leave`, `run kr-severance-estimate`, `run kr-income-tax-prep` 명령을 추가 지원한다. 각각 합성 JSON 입력은 해당 스킬 assets/example.json에 있다. [입력 가이드](hr-tax-tools.md).

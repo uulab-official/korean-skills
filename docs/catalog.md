@@ -1,6 +1,6 @@
 # 스킬 카탈로그
 
-총 74종 · v0.11.0 preview · 실행 도구 31종.
+총 74종 · v0.12.0 preview · 실행 도구 34종.
 
 helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문가·클라이언트 검토가 필요한 프리뷰이다.
 
@@ -58,11 +58,11 @@ helper-preview는 로컬 실행 도구를 포함한다. 모든 스킬은 전문�
 
 | 스킬 | 업무 | 유형 |
 |---|---|---|
-| [kr-annual-leave](../skills/kr-annual-leave/SKILL.md) | 연차 계산 보조 | 워크플로 |
+| [kr-annual-leave](../skills/kr-annual-leave/SKILL.md) | 연차 계산 보조 | 로컬 도구 |
 | [kr-employment-contract](../skills/kr-employment-contract/SKILL.md) | 근로계약서 초안 | 워크플로 |
-| [kr-income-tax-prep](../skills/kr-income-tax-prep/SKILL.md) | 종합소득세 자료 정리 | 워크플로 |
+| [kr-income-tax-prep](../skills/kr-income-tax-prep/SKILL.md) | 종합소득세 자료 정리 | 로컬 도구 |
 | [kr-payroll-statement](../skills/kr-payroll-statement/SKILL.md) | 급여명세서 | 로컬 도구 |
-| [kr-severance-estimate](../skills/kr-severance-estimate/SKILL.md) | 퇴직금 예상 계산 | 워크플로 |
+| [kr-severance-estimate](../skills/kr-severance-estimate/SKILL.md) | 퇴직금 예상 계산 | 로컬 도구 |
 | [kr-tax-calendar](../skills/kr-tax-calendar/SKILL.md) | 세무 일정 관리 | 로컬 도구 |
 | [kr-vat-estimate](../skills/kr-vat-estimate/SKILL.md) | 부가세 예상 계산 | 로컬 도구 |
 | [kr-withholding-estimate](../skills/kr-withholding-estimate/SKILL.md) | 원천징수 예상 계산 | 로컬 도구 |

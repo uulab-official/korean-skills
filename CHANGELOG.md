@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 — preview
+- Converted three existing Korean HR/tax skills into executable offline helpers: minute-based leave ledger, user-confirmed gross severance scenario, and year-scoped income/expense evidence preparation.
+- 74 skills, 34 helpers, 40 MCP tools; strict bounded JSON input, exact integer/rational arithmetic, explicit review boundaries and 34 linked evaluation fixtures.
+- New golden, malformed-input, overflow, ledger consistency, CLI/MCP and full-install/package regression cases. No actual tax, statutory entitlement, filing or payment determination claimed.
+
 ## 0.11.0 — preview
 - Curated 414 Korean task aliases across 74 skills; extended ranked keyword/initial search and conservative task-phrase routing with explicit ambiguous/no-match states and public matched phrases.
 - Added CLI route, read-only kr_route_task MCP discovery (37 tools total), and a static directory task finder sharing the same routing logic.

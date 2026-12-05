@@ -6,9 +6,22 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.11.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.12.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.12 — 인사·세무 실무 도구
+
+연차 발생·사용·소멸 기록 대조, 확인된 임금·근속일수 기준 퇴직금 예상 계산, 귀속연도별 소득세 자료 정리 도구를 추가했다. 3종 모두 기존 CLI와 read-only MCP에서 실행한다. 실제 법적 권리·세액·신고 및 지급 여부는 독립 검토가 필요하다.
+
+```sh
+node scripts/ks.mjs run kr-annual-leave < skills/kr-annual-leave/assets/example.json
+node scripts/ks.mjs run kr-severance-estimate < skills/kr-severance-estimate/assets/example.json
+node scripts/ks.mjs run kr-income-tax-prep < skills/kr-income-tax-prep/assets/example.json
+npm run test:hr-tax
+```
+
+[인사·세무 도구 입력 가이드](docs/hr-tax-tools.md)
 
 ## v0.11 — 한국어 업무 스킬 추천
 
@@ -104,7 +117,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**37개 MCP 도구**: 31개 로컬 계산·검토 도구, 2개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**40개 MCP 도구**: 34개 로컬 계산·검토 도구, 2개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs

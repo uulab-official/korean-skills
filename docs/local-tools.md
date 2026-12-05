@@ -282,3 +282,7 @@ node scripts/run.mjs < assets/example.json
 cd skills/kr-tax-calendar
 node scripts/run.mjs < assets/example.json
 ```
+
+## v0.12 인사·세무 실행 도구
+
+연차 원장, 퇴직금 예상 산술, 종합소득세 자료 정리: [입력 규격 및 예제](hr-tax-tools.md). 현재 로컬 Node.js 실행 도구는 34개다.
