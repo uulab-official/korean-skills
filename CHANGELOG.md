@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 — preview
+- Portable aggregate ZIP includes offline installation and migration tools; supports explicit full-library selection and matching per-skill license copies.
+- Non-destructive migration plan compares previous source, installed skills and current source; reports additions, removals, modifications, conflicts and omitted entries. Plan-hash-bound staging copies only selected skills into a new directory and verifies them.
+- Added conflict, stale-plan, version, selection, destination, license and extracted-installer tests. No in-place update, automatic merging or activation, source authentication or real client compatibility claims.
+
 ## 0.13.0 — preview
 - Expanded report packages from three to five: multi-employee HR review and year-scoped tax preparation with monthly and transaction-level CSV, evidence coverage, explicit missing inputs, and conditional severance estimates.
 - Added exact-input rebuild verification for every report type, requiring a matching runtime version and comparing all output bytes (including the manifest). Integrity and input authenticity remain distinct.

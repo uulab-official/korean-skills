@@ -98,6 +98,12 @@
 - [x] CLI, report tamper, cross-version, package and regression test definitions
 - [ ] Real-world print/layout and independent domain verification
 
+## 0.14.0 preview
+- [x] Portable offline install and full-library selection in aggregate ZIP
+- [x] Non-destructive previous-source comparison, plan-hash-bound staging and conflict checks
+- [x] Regression coverage for original preservation, scope, stale plans and extracted installer
+- [ ] Verify real client migration and activation paths independently
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

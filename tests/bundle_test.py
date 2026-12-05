@@ -182,5 +182,31 @@ class BundleTests(unittest.TestCase):
             self.assertIn("20000", json.loads(packet.stdout)["prompt"])
             self.assertNotIn("fixture", json.loads(packet.stdout))
 
+    def test_extracted_aggregate_installer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dest = temp / "bundles"
+            manifest = bundle.build(ROOT, dest)
+            bundle.verify(dest)
+            runtime = temp / "runtime"
+            with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
+                z.extractall(runtime)
+            target = temp / "installed"
+            cmd = [sys.executable, str(runtime / "scripts/install.py")]
+            args = ["--dest", str(target), "--pack", "app-launch"]
+            for action in ("plan", "apply", "verify"):
+                result = subprocess.run(cmd + [action] + args, cwd=runtime, capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                output = json.loads(result.stdout)
+                self.assertEqual(output["conflicts"], 0)
+                if action == "plan":
+                    self.assertFalse(target.exists())
+                if action == "verify":
+                    self.assertTrue(output["allIdentical"])
+            result = subprocess.run([sys.executable, str(runtime / "scripts/migrate.py"), "--help"],
+                                    cwd=runtime, capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((target / "kr-privacy-audit/SKILL.md").is_file())
+
 if __name__ == "__main__":
     unittest.main()

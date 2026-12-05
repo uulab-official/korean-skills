@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -27,7 +27,8 @@
     "eval:summary": "node scripts/evaluate.mjs summary",
     "test:routing": "node --test tests/routing.test.mjs",
     "test:hr-tax": "node --test tests/v12-tools.test.mjs",
-    "test:hr-tax-reports": "node --test tests/hr-tax-reports.test.mjs"
+    "test:hr-tax-reports": "node --test tests/hr-tax-reports.test.mjs",
+    "test:migration": "python -m unittest discover -s tests -p \"install_migrate_test.py\""
   },
   "license": "Apache-2.0"
 }

@@ -140,7 +140,8 @@ def build(root, out):
             "Node.js 22+ helpers and Python 3.11+ HWPX adapter are provided where documented. "
             "No client compatibility or legal certification is implied. "
             "Run node scripts/ks.mjs list for the local CLI, or register node scripts/mcp.mjs with a compatible stdio MCP client.\n"
-            "See docs/mcp.md and https://github.com/uulab-official/korean-skills for source and limitations.\n"
+            "For offline installation run python scripts/install.py plan --dest /path/to/skills --pack app-launch.\n"
+            "See docs/install.md, docs/migration.md, docs/mcp.md and https://github.com/uulab-official/korean-skills for source and limitations.\n"
         ).encode()
     }
     for path in RUNTIME_FILES:

@@ -43,3 +43,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.13 통합 보고서
 
 전체 ZIP에 인사·세무 보고서 실행 코드, 두 가지 합성 예제 및 문서가 포함된다. 압축 해제 후 다섯 보고서 생성·파일 검증을 시험한다. 원본 입력 대조는 같은 런타임 버전에서 `verify-report-input` 명령을 사용한다.
+
+## v0.14 압축 해제 후 오프라인 설치
+
+전체 ZIP에 설치 및 버전 이전 도구가 포함된다. 압축을 해제하고 `python scripts/install.py plan --dest /path/to/skills --pack app-launch`로 준비한 뒤 명시적 apply/verify를 사용한다. [설치](install.md) · [버전 이전](migration.md). 전체 ZIP 추출 후 실제 installer 프로세스를 검증하는 회귀 테스트를 포함한다.
