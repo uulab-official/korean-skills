@@ -73,3 +73,42 @@ export function invoke(name,args){
  // Runtime validators in each helper also check business-specific constraints.
  return entry.handler(args);
 }
+
+/** An immutable startup-selected capability subset, not an OS sandbox.
+ * Full server behavior remains the default. A scoped profile never invokes
+ * a hidden helper or composite workflow, even if its tool name is guessed.
+ */
+export function profileFor(packId=null){
+ if(packId===null)return {id:'all',name:'korean-skills',skills:catalog.skills.map(s=>s.name),toolDefinitions,hasTool,invoke};
+ const pack=packs.find(p=>p.id===packId);
+ if(!pack)throw new Error('Unknown MCP pack');
+ const selected=new Set(pack.skills),scopedSkills=catalog.skills.filter(s=>selected.has(s.name));
+ const discovery=new Set(Object.keys(discoverySchemas));
+ const allowed=new Set([...discovery,...scopedSkills.filter(s=>s.status==='helper-preview').map(s=>s.name.replaceAll('-','_'))]);
+ const definitions=toolDefinitions.filter(t=>allowed.has(t.name));
+ return {
+  id:pack.id,name:'korean-skills-'+pack.id,skills:scopedSkills.map(s=>s.name),
+  toolDefinitions:definitions,hasTool:name=>allowed.has(name),
+  invoke(name,args){
+   if(!allowed.has(name))throw new Error('Tool unavailable in this profile');
+   const entry=registry.get(name);
+   if(!entry||!matches(entry.definition.inputSchema,args))throw new Error('Invalid input');
+   if(name==='kr_get_skill'){
+    if(!selected.has(args.name))throw new Error('Skill unavailable in this profile');
+    return invoke(name,args);
+   }
+   if(name==='kr_search_skills')return {skills:searchSkills(scopedSkills,args.query,{helpersOnly:args.helpersOnly??false}).slice(0,args.limit??10)};
+   if(name==='kr_route_task')return routeTask(scopedSkills,args.query,{helpersOnly:args.helpersOnly??false,limit:args.limit??5});
+   if(name==='kr_list_packs')return {packs:[pack]};
+   return invoke(name,args);
+  }
+ };
+}
+export function profileArguments(args){
+ if(args.length===0)return null;
+ if(args.length===2&&args[0]==='--pack'&&packs.some(p=>p.id===args[1]))return args[1];
+ throw new Error('Usage: node scripts/mcp.mjs [--pack <pack-id>]');
+}
+export function profileList(){
+ return [profileFor(),...packs.map(p=>profileFor(p.id))].map(p=>({id:p.id,name:p.name,skillCount:p.skills.length,toolCount:p.toolDefinitions.length,tools:p.toolDefinitions.map(t=>t.name)}));
+}

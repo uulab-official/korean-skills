@@ -30,3 +30,7 @@ python scripts/install.py plan --dest /path/to/skills --skill kr-korean-csv --pa
 ## v0.15 검증 후 설치
 
 개별/전체 ZIP 하나를 받을 때는 신뢰된 SHA-256을 확인하고 [ZIP 검사·추출 가이드](unpacking.md)의 명시적 검사 및 새 폴더 추출 명령을 사용한다. 전체 ZIP에서 설치 도구를 실행하기 전에 코드 내용을 검토한다.
+
+## v0.18 MCP 연결 준비
+
+전체 ZIP 또는 소스 폴더에서 `node scripts/ks.mjs setup profiles`와 `setup plan --client codex --pack app-launch`를 실행할 수 있다. [클라이언트 설정 가이드](client-setup.md). 기존 설정은 사용자 검토 후 직접 병합한다.

@@ -124,6 +124,12 @@
 - [x] Release evidence and standalone verification artifact, pinned CI action references
 - [ ] Confirm actual signed draft workflow success, then independently review and publish
 
+## 0.18.0 preview
+- [x] Full plus seven pack-specific MCP capability profiles and scoped discovery
+- [x] Four client configuration targets and local protocol diagnostic
+- [x] Actual subprocess, relocated runtime and extracted package regression definitions
+- [ ] Independently validate named installed AI applications and real model tool selection
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

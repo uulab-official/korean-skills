@@ -67,3 +67,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.16 실행 입력 경계
 
 [실행 보안 규격](runtime-safety.md)의 공통 바이트·UTF-8·JSON 트리 제한과 오류 코드를 적용한다. 정상 JSON 결과는 stdout, 실패는 stderr/종료 코드 1로 전달한다. 일부 기존 문자 제한은 바이트 기준으로 강화되었다.
+
+## v0.18 클라이언트 연결
+
+`setup profiles`, `setup plan [--client codex|claude-code|cursor|generic] [--pack ID]`, `setup check [--pack ID]`를 지원한다. 설정 자동 변경 없이 현재 로컬 경로의 구성 예시와 실제 MCP 프로세스 검사를 제공한다. [사용법](client-setup.md).

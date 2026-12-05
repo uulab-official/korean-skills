@@ -6,9 +6,21 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.17.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.18.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.18 — 업무별 MCP 연결 및 설치 진단
+
+Codex·Claude Code·Cursor·호환 stdio 클라이언트의 설정 예시를 현재 로컬 경로에 맞춰 생성한다. 7개 업무 팩별 MCP 범위를 제공하고 범위 밖 실행·가이드 조회를 거부한다. 전체 서버와 팩별 서버는 4개 지원 프로토콜에서 실제 로컬 stdio 연결 검사를 수행할 수 있다.
+
+```sh
+node scripts/ks.mjs setup profiles
+node scripts/ks.mjs setup check --pack seller-operations
+node scripts/ks.mjs setup plan --client codex --pack seller-operations
+```
+
+[클라이언트 연결 가이드](docs/client-setup.md). 설정을 자동 수정하지 않으며 실제 AI 앱 호환성과 모델 평가를 인증하지 않는다.
 
 ## v0.17 — 서명된 출처와 릴리스 검증
 

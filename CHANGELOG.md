@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 — preview
+- Added seven startup-selected MCP pack profiles, filtering direct helper execution and all discovery responses. Full 40-tool behavior remains the default; composite workflow calls are disabled in scoped profiles.
+- Added local absolute-path configuration generation for Codex, Claude Code, Cursor and generic stdio clients, plus bounded four-version local MCP subprocess checks.
+- Added profile isolation, real subprocess, configuration, relocated path and extracted-runtime regressions. No client settings writes or real AI client/model certification.
+
 ## 0.17.0 — preview
 - Added explicit version-specific prerelease draft requests and exact-run/attempt/commit required-job validation, reproducible CI artifact comparison, release-evidence manifest, and standalone verifier asset.
 - CI release gate produces GitHub signed build provenance, verifies expected repository/workflow/ref/source commit, creates a draft only, and compares downloaded draft assets. No automatic public or stable publication.

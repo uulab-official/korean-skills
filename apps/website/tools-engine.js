@@ -274,5 +274,5 @@ const known=new Map(tools.map(t=>[t.name,t]));
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function listTools(){return clone(tools.map(t=>({...t,schema:schemaModule.skillSchemas[t.name]})));}
 function execute(name,input){if(!known.has(name))throw new Error('등록되지 않은 웹 도구입니다.');if(!schemaModule.matches(schemaModule.skillSchemas[name],input))throw new Error('입력 형식 또는 범위를 확인해 주세요.');return runners[name](input);}
-globalThis.KoreanSkillsWeb=Object.freeze({version:"0.17.0",listTools,listPacks:()=>clone(packs),execute});
+globalThis.KoreanSkillsWeb=Object.freeze({version:"0.18.0",listTools,listPacks:()=>clone(packs),execute});
 })();

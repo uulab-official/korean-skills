@@ -1,4 +1,4 @@
-# Korean Skills MCP (v0.7 preview)
+# Korean Skills MCP (v0.18 preview)
 
 Korean Skills의 34개 입력 기반 Node.js 도구, 2개 복합 검토 업무, 4개 스킬 탐색 도구를 AI 클라이언트에서 직접 호출하는 로컬 stdio MCP 서버다. Node.js 22 이상과 신뢰할 수 있는 이 저장소(또는 전체 ZIP)가 필요하다. npm 의존성, 별도 호스팅 서버, API 키는 필요하지 않다.
 
@@ -67,3 +67,7 @@ npm test
 `kr_route_task`는 query(최대 500자), 선택 helpersOnly, limit(1~10)를 받아 후보 스킬, 점수와 일치한 공개 별칭을 반환한다. 다중 업무와 초성은 선택 필요 상태로, 단서가 없으면 no-match로 표시한다. 자동 스킬 실행이나 법적 판단은 하지 않는다. [추천 가이드](routing.md).
 
 `kr_annual_leave`, `kr_severance_estimate`, `kr_income_tax_prep`는 제공된 기록과 검토된 값만 처리한다. [인사·세무 도구](hr-tax-tools.md) 참조. 실제 법정 권리·세액·지급·신고 판정이나 실행을 하지 않는다.
+
+## v0.18 팩별 범위 및 연결 준비
+
+`node scripts/mcp.mjs --pack <pack-id>`는 선택 팩의 helper 및 범위 제한된 4개 탐색 도구만 제공한다. 외부 팩의 helper/가이드 및 복합 MCP 업무는 거부한다. 기존 인수 없는 서버는 그대로 유지한다. `node scripts/ks.mjs setup check --pack <pack-id>`로 로컬 실제 stdio 검사를 실행하고 `setup plan --client codex --pack <pack-id>`로 설정 예시를 만든다. [클라이언트 연결 가이드](client-setup.md). 실제 앱 연결 검증이나 OS 보안 격리는 별도다.

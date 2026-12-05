@@ -4,14 +4,17 @@
 // subscriptions, task queue or arbitrary filesystem access.
 import {once} from 'node:events';
 import {safeJsonTree} from './json-boundary.mjs';
-import {toolDefinitions,hasTool,invoke,version} from './mcp-tools.mjs';
+import {profileFor,profileArguments,version} from './mcp-tools.mjs';
+let profile;
+try{profile=profileFor(profileArguments(process.argv.slice(2)));}catch{process.stderr.write('Korean Skills MCP: invalid startup profile. Use --pack <pack-id>.\n');process.exit(1);}
+const {toolDefinitions,hasTool,invoke}=profile;
 
 const MODERN='2026-07-28';
 const LEGACY=['2025-11-25','2025-06-18','2025-03-26'];
 const VERSIONS=[MODERN,...LEGACY];
-const INFO={name:'korean-skills',version};
+const INFO={name:profile.name,version};
 const CAP={tools:{listChanged:false}};
-const INSTRUCTIONS='Korean Skills supplies local, deterministic preview tools and skill guides. Use sanitized inputs and verified rates or source material. No live API, system changes, legal approval or external writes are exposed. Verify applicable policies separately.';
+const INSTRUCTIONS='Korean Skills supplies local, deterministic preview tools and skill guides. Use sanitized inputs and verified rates or source material. No live API, system changes, legal approval or external writes are exposed. Verify applicable policies separately.'+(profile.id==='all'?'':' Active pack: '+profile.id+'. Only its helpers and scoped discovery are available; composite workflows are disabled.');
 const PREFIX='io.modelcontextprotocol/';
 const MAX_FRAME=2*1024*1024,MAX_RESULT=1024*1024;
 let legacyVersion=null,legacyReady=false;

@@ -208,5 +208,27 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((target / "kr-privacy-audit/SKILL.md").is_file())
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for extracted MCP checks")
+    def test_extracted_client_setup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp)
+            dist = temp / "dist"
+            manifest = bundle.build(ROOT, dist)
+            runtime = temp / "runtime"
+            aggregate = next(row for row in manifest["archives"] if row["skill"] is None)
+            bundle.extract_archive(dist / aggregate["file"], aggregate["sha256"], runtime)
+            for args in (["profiles"], ["plan", "--client", "claude-code", "--pack", "seller-operations"], ["check", "--pack", "seller-operations"]):
+                proc = subprocess.run(["node", "scripts/ks.mjs", "setup", *args],
+                                      cwd=runtime, capture_output=True, timeout=60)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                result = json.loads(proc.stdout)
+                if args[0] == "profiles":
+                    self.assertEqual(len(result), 8)
+                if args[0] == "plan":
+                    self.assertFalse(result["clientConfigWritten"])
+                if args[0] == "check":
+                    self.assertTrue(result["localMcpVerified"])
+                    self.assertFalse(result["clientCompatibilityVerified"])
+
 if __name__ == "__main__":
     unittest.main()
