@@ -1,9 +1,9 @@
-import {safeJsonTree} from './json-boundary.mjs';
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // Bounded local stdio MCP subset: no HTTP, network, shell, file-write tools,
 // subscriptions, task queue or arbitrary filesystem access.
 import {once} from 'node:events';
+import {safeJsonTree} from './json-boundary.mjs';
 import {toolDefinitions,hasTool,invoke,version} from './mcp-tools.mjs';
 
 const MODERN='2026-07-28';

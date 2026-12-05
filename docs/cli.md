@@ -63,3 +63,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.13 보고서 확장
 
 `report hr-review`, `report tax-prep-review` 및 `verify-report-input <directory> < input.json`을 지원한다. report/workflow stdin은 최대 1,000,000바이트 및 엄격한 UTF-8을 적용한다. [사용법](hr-tax-reports.md).
+
+## v0.16 실행 입력 경계
+
+[실행 보안 규격](runtime-safety.md)의 공통 바이트·UTF-8·JSON 트리 제한과 오류 코드를 적용한다. 정상 JSON 결과는 stdout, 실패는 stderr/종료 코드 1로 전달한다. 일부 기존 문자 제한은 바이트 기준으로 강화되었다.

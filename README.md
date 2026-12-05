@@ -6,9 +6,20 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.15.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.16.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.16 — 실행 경계 표준화 및 프로덕션 품질 게이트
+
+34개 독립 실행 도구와 3개 공식 API 어댑터에 공통 생성형 CLI 경계를 적용했다. 제한을 초과한 스트림을 EOF 전에 차단하고 엄격한 UTF-8·JSON 트리 검증 및 오류 원문 비노출을 적용한다. 독립 ZIP 실행과 기존 합성 계산 결과를 유지한다.
+
+```sh
+npm run test:runtime
+npm test
+```
+
+[실행 보안 규격](docs/runtime-safety.md). 일부 기존 문자 수 제한을 바이트 제한으로 강화했다. 운영 환경의 샌드박스나 전문가 인증은 별도다.
 
 ## v0.15 — 검증된 ZIP 검사 및 안전한 추출
 

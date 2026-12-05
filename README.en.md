@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.15.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.16.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -83,3 +83,7 @@ The aggregate ZIP includes the offline installer and migration planner. Compare 
 ## Verified archive inspection and extraction (v0.15)
 
 Inspect a single skill or aggregate archive with an explicitly provided trusted SHA-256, validate its bounded regular UTF-8 entries, catalog and expected layout, and extract only to a new directory. No network, automatic execution, overwrites, or publisher authentication. See [archive guide](docs/unpacking.md).
+
+## Runtime boundaries (v0.16)
+
+All 34 standalone helpers and three official adapters use a synchronized bounded JSON CLI entry, strict UTF-8 decoding, bounded trees, reserved-key rejection, fixed non-echoing diagnostics and bounded emitted JSON. Root report/workflow/evaluation input and MCP tree checks share a boundary module. Run `npm run test:runtime` and `npm test`. [Runtime safety](docs/runtime-safety.md). The tighter byte limits are intentional preview compatibility changes; this is not a runtime sandbox.

@@ -51,3 +51,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.15 ZIP 하나만 검사하고 추출하기
 
 `python scripts/bundle.py inspect --archive <zip> --sha256 <expected-sha256>` 및 `extract --archive <zip> --sha256 <expected-sha256> --dest <new-folder>`를 지원한다. 신뢰된 해당 릴리스 검증기와 외부에서 확인한 해시를 사용한다. 검증 전 파일을 쓰지 않고 허용 구조만 새 폴더에 추출한다. [검사 및 추출 가이드](unpacking.md).
+
+## v0.16 실행 경계
+
+독립 ZIP의 실행 진입점은 공통 생성 규격을 포함해 별도의 루트 모듈 없이 동작한다. 전체 ZIP에는 상위 CLI/MCP의 공통 JSON 경계 모듈과 [실행 보안 규격](runtime-safety.md)을 포함한다. 신뢰된 코드를 검토한 뒤 실행한다.

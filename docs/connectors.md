@@ -31,3 +31,7 @@ node scripts/ks.mjs lookup kr-public-holidays --dry-run < skills/kr-public-holid
 ```
 
 외부 조회는 명시적인 live 모드에서만 실행된다. 공식 HTTPS 호스트 고정, 10초 타임아웃, 리다이렉트 거부, 응답 크기 제한, 응답 구조/페이지 검사, 인증키 비노출을 적용했다. 두 API는 공식 자료 및 mock 응답 기반이며 발급 키를 이용한 실제 호출은 미검증이다. 기본 로컬 MCP는 외부 API 호출을 노출하지 않는다.
+
+## v0.16 어댑터 입력 안정성
+
+세 공식 조회 어댑터의 CLI 입력을 최대 20,000 UTF-8 바이트 및 공통 JSON 트리 검증으로 제한한다. 원문 오류를 stderr로 전달하지 않는다. NTS 응답도 엄격한 UTF-8을 요구한다. 실제 발급 키의 실호출 검증은 별도다. [실행 경계](runtime-safety.md).

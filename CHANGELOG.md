@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 — preview
+- Standardized generated CLI boundaries across all 34 standalone helpers and three official adapters. Bounded pre-parse byte reads, strict UTF-8, bounded JSON structure, reserved-key/nonfinite-number rejection, fixed non-echoing errors and output size checks.
+- Shared bounded report/workflow/evaluation input and MCP tree validation; strict UTF-8 decoding of NTS JSON responses. Existing standalone package layout and calculation fixtures are retained.
+- Added synchronization gate and actual process regressions for each standalone entry, malformed inputs, byte boundaries, Korean multibyte input, and oversized input before EOF.
+- Intentional preview compatibility change: some former character-based limits are now stricter UTF-8 byte limits. No runtime sandbox or live-client/domain certification is claimed.
+
 ## 0.15.0 — preview
 - Added single-archive SHA-256 inspection and exclusive extraction from a validated bounded snapshot; works with only the trusted bundle verifier script.
 - Shared strict ZIP validation for release verification and extraction: regular UTF-8 files, path/size/count limits, Windows reserved names, case-insensitive directory and file conflicts, required catalog/pack/skill layout and license equality.

@@ -1,13 +1,13 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check && node scripts/generate-web-tools.mjs --check && node scripts/evaluate.mjs summary",
+    "validate": "node scripts/sync-standalone.mjs --check && node scripts/validate.mjs && node scripts/validate-release.mjs && node scripts/generate-catalog.mjs --check && node scripts/generate-web-tools.mjs --check && node scripts/evaluate.mjs summary",
     "test": "npm run validate && node --test",
     "generate": "node scripts/generate-catalog.mjs && node scripts/generate-web-tools.mjs",
     "skills": "node scripts/ks.mjs",
@@ -29,7 +29,9 @@
     "test:hr-tax": "node --test tests/v12-tools.test.mjs",
     "test:hr-tax-reports": "node --test tests/hr-tax-reports.test.mjs",
     "test:migration": "python -m unittest discover -s tests -p \"install_migrate_test.py\"",
-    "test:archive": "python -m unittest discover -s tests -p \"install_archive_test.py\""
+    "test:archive": "python -m unittest discover -s tests -p \"install_archive_test.py\"",
+    "generate:standalone": "node scripts/sync-standalone.mjs --write",
+    "test:runtime": "node --test tests/runtime-boundary.test.mjs"
   },
   "license": "Apache-2.0"
 }

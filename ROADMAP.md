@@ -111,6 +111,13 @@
 - [x] Cross-platform regression definitions for invalid and real release archives
 - [ ] Signed publisher identity and independent client validation
 
+## 0.16.0 preview
+- [x] Common generated boundary on 34 standalone helpers and three official adapters
+- [x] Bounded reads, strict decoding, tree and reserved-key checks, stable diagnostics
+- [x] Shared root JSON boundary and MCP tree checks
+- [x] Cross-platform synchronization and process-level regression definitions
+- [ ] Independent security, real client, domain and live deployment validation
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
