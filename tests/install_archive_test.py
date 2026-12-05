@@ -31,6 +31,10 @@ def crafted(rows, compression=zipfile.ZIP_STORED):
                 name, data = row[:2]
                 mode = row[2] if len(row) == 3 else stat.S_IFREG | 0o644
                 info = zipfile.ZipInfo(name)
+                # ZipInfo normalizes backslashes on Windows when constructed.
+                # Preserve the malicious wire filename so every OS tests the same bytes.
+                info.filename = name
+                info.orig_filename = name
                 info.create_system = 3
                 info.external_attr = mode << 16
                 info.compress_type = compression
@@ -51,9 +55,12 @@ class ArchiveTests(unittest.TestCase):
 
     def rejected(self, data):
         digest = self.save(data)
-        with self.assertRaises((bundle.Invalid, zipfile.BadZipFile)):
-            bundle.extract_archive(self.archive, digest, self.dest)
-        self.assertFalse(self.dest.exists())
+        # Isolate failures so a wrongly accepted entry cannot affect later cases.
+        with tempfile.TemporaryDirectory(dir=self.base) as work:
+            target = Path(work) / 'unpacked'
+            with self.assertRaises((bundle.Invalid, zipfile.BadZipFile)):
+                bundle.extract_archive(self.archive, digest, target)
+            self.assertFalse(target.exists())
 
     def test_valid_archive_inspect_extract_and_exclusive_output(self):
         data = bundle.zip_bytes(VALID)
