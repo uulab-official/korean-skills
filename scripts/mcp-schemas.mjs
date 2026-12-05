@@ -29,6 +29,9 @@ const consentEvent=obj({eventId:identifier,sequence:integer(1),purpose:identifie
 const processRow=obj({ref:identifier,purpose:str(),items:arr(str(100),30),retention:nullable(str()),basis:nullable(str()),evidenceRef:nullable(identifier)},['ref','purpose','items']);
 const clause=arr(obj({id:identifier,text:str(5000)}),300);
 export const skillSchemas={
+ 'kr-annual-leave':obj({asOf:day,events:arr(obj({ref:identifier,date:day,kind:enumeration('grant','use','expire'),grantRef:identifier,minutes:integer(1,100000000),evidenceRef:identifier}),1000)}),
+ 'kr-severance-estimate':obj({asOf:day,eligibility:enumeration('user-confirmed','unconfirmed','not-applicable'),serviceDays:integer(1,50000),wageBasisDays:integer(1,3660),wageTotalWon:amount,ordinaryDailyWon:amount,rounding,basisRef:identifier}),
+ 'kr-income-tax-prep':obj({taxYear:integer(1900,9999),records:arr(obj({ref:identifier,date:day,kind:enumeration('income','expense'),scope:enumeration('business','non-business','unclassified'),amountWon:signed,evidenceRef:nullable(identifier)},['ref','date','kind','scope','amountWon']),1000)}),
  'kr-quotation':quote,
  'kr-transaction-statement':quote,
  'kr-business-profit':obj({price:amount,variableCost:amount,fixedCost:amount,units:integer()}),

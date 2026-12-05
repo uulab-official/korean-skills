@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "language": "ko-KR",
   "skills": [
     {
@@ -754,7 +754,7 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "연차 계산 보조 업무를 한국 환경에 맞춰 수행한다. 연차, 유급휴가, 입사일 연차 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
@@ -768,7 +768,8 @@
         "출근율 연차",
         "남은 연차",
         "연차"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-employment-contract",
@@ -797,7 +798,7 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "종합소득세 자료 정리 업무를 한국 환경에 맞춰 수행한다. 종합소득세, 소득 신고 준비, 필요경비 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
@@ -810,7 +811,8 @@
         "종합소득세 증빙",
         "소득세 신고 준비",
         "경비 자료 정리"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-payroll-statement",
@@ -841,12 +843,13 @@
       "category": "finance",
       "categoryTitle": "세무·회계·노무",
       "description": "퇴직금 예상 계산 업무를 한국 환경에 맞춰 수행한다. 퇴직금, 계속근로기간, 평균임금 요청 또는 관련 실무 준비에 사용한다.",
-      "status": "workflow-preview",
+      "status": "helper-preview",
       "sources": [
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
-        "https://www.law.go.kr/"
+        "https://www.law.go.kr/",
+        "https://www.moel.go.kr/retirementpayCal.do"
       ],
       "aliases": [
         "퇴직금",
@@ -854,7 +857,8 @@
         "평균임금 퇴직금",
         "퇴사 정산 준비",
         "퇴직금 예상"
-      ]
+      ],
+      "helper": "scripts/run.mjs"
     },
     {
       "name": "kr-tax-calendar",

@@ -1,0 +1,19 @@
+{
+  "asOf": "2026-12-04",
+  "eligibility": "user-confirmed",
+  "basisRef": "DEMO-WAGE-01",
+  "serviceDays": 730,
+  "averageDailyWage": {
+    "numeratorWon": 9000000,
+    "denominatorDays": 90
+  },
+  "ordinaryDailyWon": 110000,
+  "selectedBasis": "ordinary",
+  "estimateBeforeTaxWon": 6600000,
+  "rounding": "half-up",
+  "formula": "max(verified average daily wage, verified ordinary daily wage) × 30 × verified service days / 365",
+  "formulaSource": "https://www.moel.go.kr/retirementpayCal.do",
+  "legalEligibilityVerified": false,
+  "wageBasisVerified": false,
+  "actualPaymentDetermined": false
+}

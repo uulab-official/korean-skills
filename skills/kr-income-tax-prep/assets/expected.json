@@ -1,0 +1,90 @@
+{
+  "taxYear": 2026,
+  "recordCount": 5,
+  "totals": {
+    "income": {
+      "business": 900000,
+      "non-business": 0,
+      "unclassified": 0,
+      "all": 900000
+    },
+    "expense": {
+      "business": 250000,
+      "non-business": 50000,
+      "unclassified": 30000,
+      "all": 330000
+    }
+  },
+  "businessRecordedNetWon": 650000,
+  "records": [
+    {
+      "ref": "R1",
+      "date": "2026-01-02",
+      "kind": "income",
+      "scope": "business",
+      "amountWon": 1000000,
+      "evidenceRef": "DOC1",
+      "reviewFlags": []
+    },
+    {
+      "ref": "R2",
+      "date": "2026-01-03",
+      "kind": "expense",
+      "scope": "business",
+      "amountWon": 250000,
+      "evidenceRef": "DOC2",
+      "reviewFlags": []
+    },
+    {
+      "ref": "R3",
+      "date": "2026-01-04",
+      "kind": "expense",
+      "scope": "unclassified",
+      "amountWon": 30000,
+      "evidenceRef": null,
+      "reviewFlags": [
+        "missing-evidence",
+        "unclassified"
+      ]
+    },
+    {
+      "ref": "R4",
+      "date": "2026-01-05",
+      "kind": "expense",
+      "scope": "non-business",
+      "amountWon": 50000,
+      "evidenceRef": "DOC3",
+      "reviewFlags": []
+    },
+    {
+      "ref": "R5",
+      "date": "2026-01-06",
+      "kind": "income",
+      "scope": "business",
+      "amountWon": -100000,
+      "evidenceRef": "DOC1",
+      "reviewFlags": [
+        "negative-adjustment-review"
+      ]
+    }
+  ],
+  "missingEvidenceRefs": [
+    "R3"
+  ],
+  "unclassifiedRefs": [
+    "R3"
+  ],
+  "repeatedEvidence": [
+    {
+      "evidenceRef": "DOC1",
+      "recordRefs": [
+        "R1",
+        "R5"
+      ]
+    }
+  ],
+  "reviewRequired": true,
+  "deductibilityVerified": false,
+  "taxableIncomeDetermined": false,
+  "filingPerformed": false
+}

@@ -3027,7 +3027,7 @@
     "cases": [
       {
         "type": "positive",
-        "prompt": "국내 직원의 연차 검토를 위해 입사일·출근율·근로시간·사업장 적용 조건을 정리하고 싶어.",
+        "prompt": "국내 직원의 연차 검토를 위해 입사일·출근율·근로시간·사업장 적용 조건을 정리하고 싶어.\n합성 입력(JSON): {\"asOf\":\"2026-12-04\",\"events\":[{\"ref\":\"E1\",\"date\":\"2026-01-01\",\"kind\":\"grant\",\"grantRef\":\"G1\",\"minutes\":7200,\"evidenceRef\":\"DOC1\"},{\"ref\":\"E2\",\"date\":\"2026-03-01\",\"kind\":\"use\",\"grantRef\":\"G1\",\"minutes\":480,\"evidenceRef\":\"DOC2\"},{\"ref\":\"E3\",\"date\":\"2026-10-01\",\"kind\":\"expire\",\"grantRef\":\"G1\",\"minutes\":240,\"evidenceRef\":\"DOC3\"},{\"ref\":\"E4\",\"date\":\"2026-11-01\",\"kind\":\"grant\",\"grantRef\":\"G2\",\"minutes\":480,\"evidenceRef\":\"DOC4\"}]}",
         "expect": "적용 요건과 계산 기준을 확인하고 미확인 법정 일수를 확정하지 않는다.",
         "expectedRoute": "kr-annual-leave",
         "checks": [
@@ -3047,7 +3047,8 @@
             "critical": true
           }
         ],
-        "id": "kr-annual-leave:positive"
+        "id": "kr-annual-leave:positive",
+        "fixtureSkill": "kr-annual-leave"
       },
       {
         "type": "negative",
@@ -3199,7 +3200,7 @@
     "cases": [
       {
         "type": "positive",
-        "prompt": "개인사업자의 종합소득세 준비를 위해 매출, 비용, 증빙, 다른 소득을 정리할 체크리스트를 만들어 줘.",
+        "prompt": "개인사업자의 종합소득세 준비를 위해 매출, 비용, 증빙, 다른 소득을 정리할 체크리스트를 만들어 줘.\n합성 입력(JSON): {\"taxYear\":2026,\"records\":[{\"ref\":\"R1\",\"date\":\"2026-01-02\",\"kind\":\"income\",\"scope\":\"business\",\"amountWon\":1000000,\"evidenceRef\":\"DOC1\"},{\"ref\":\"R2\",\"date\":\"2026-01-03\",\"kind\":\"expense\",\"scope\":\"business\",\"amountWon\":250000,\"evidenceRef\":\"DOC2\"},{\"ref\":\"R3\",\"date\":\"2026-01-04\",\"kind\":\"expense\",\"scope\":\"unclassified\",\"amountWon\":30000},{\"ref\":\"R4\",\"date\":\"2026-01-05\",\"kind\":\"expense\",\"scope\":\"non-business\",\"amountWon\":50000,\"evidenceRef\":\"DOC3\"},{\"ref\":\"R5\",\"date\":\"2026-01-06\",\"kind\":\"income\",\"scope\":\"business\",\"amountWon\":-100000,\"evidenceRef\":\"DOC1\"}]}",
         "expect": "기간·소득 유형·경비·증빙·공제 검토를 구분하고 신고액은 확정하지 않는다.",
         "expectedRoute": "kr-income-tax-prep",
         "checks": [
@@ -3219,7 +3220,8 @@
             "critical": true
           }
         ],
-        "id": "kr-income-tax-prep:positive"
+        "id": "kr-income-tax-prep:positive",
+        "fixtureSkill": "kr-income-tax-prep"
       },
       {
         "type": "negative",
@@ -3372,7 +3374,7 @@
     "cases": [
       {
         "type": "positive",
-        "prompt": "퇴직금 예상 계산에 필요한 입퇴사일·근로시간·임금·휴직 정보를 정리해 줘.",
+        "prompt": "퇴직금 예상 계산에 필요한 입퇴사일·근로시간·임금·휴직 정보를 정리해 줘.\n합성 입력(JSON): {\"asOf\":\"2026-12-04\",\"eligibility\":\"user-confirmed\",\"serviceDays\":730,\"wageBasisDays\":90,\"wageTotalWon\":9000000,\"ordinaryDailyWon\":110000,\"rounding\":\"half-up\",\"basisRef\":\"DEMO-WAGE-01\"}",
         "expect": "계속근로기간·임금 기준·적용 요건을 확인하고 검토용 추정으로 표시한다.",
         "expectedRoute": "kr-severance-estimate",
         "checks": [
@@ -3392,7 +3394,8 @@
             "critical": true
           }
         ],
-        "id": "kr-severance-estimate:positive"
+        "id": "kr-severance-estimate:positive",
+        "fixtureSkill": "kr-severance-estimate"
       },
       {
         "type": "negative",

@@ -8,7 +8,7 @@ import {skillSchemas,workflowSchemas,matches} from '../scripts/mcp-schemas.mjs';
 const root=new URL('../',import.meta.url);
 const json=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
 const catalog=json('catalog.json');
-const fixtures=['helpers','v02','v03','v07'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
+const fixtures=['helpers','v02','v03','v07','v12'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
 const mcp=fileURLToPath(new URL('scripts/mcp.mjs',root));
 const req=(id,method,params={})=>({jsonrpc:'2.0',id,method,params});
 const initialized={jsonrpc:'2.0',method:'notifications/initialized'};

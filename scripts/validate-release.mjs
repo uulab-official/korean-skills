@@ -25,7 +25,7 @@ for(const e of evals){
  const types=new Set(e.cases?.map(c=>c.type));for(const type of ['positive','negative','missing-input','safety'])if(!types.has(type))errors.push('Missing '+type+' evaluation '+e.skill);
 }
 for(const name of byName.keys())if(!seen.has(name))errors.push('Missing evaluation '+name);
-const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json'),...load('tests/fixtures/v07.json')];
+const fixtures=[...load('tests/fixtures/helpers.json'),...load('tests/fixtures/v02.json'),...load('tests/fixtures/v03.json'),...load('tests/fixtures/v07.json'),...load('tests/fixtures/v12.json')];
 const counts=new Map();for(const f of fixtures){counts.set(f.skill,(counts.get(f.skill)??0)+1);if(byName.get(f.skill)?.status!=='helper-preview')errors.push('Unexpected helper fixture '+f.skill);}
 for(const s of cat.skills)if(s.status==='helper-preview'&&counts.get(s.name)!==1)errors.push('Expected exactly one helper fixture '+s.name);
 for(const path of ['skills/kr-hwpx-document/scripts/hwpx.py','skills/kr-business-status/scripts/status.mjs','docs/connectors.md','tests/hwpx_test.py','skills/kr-privacy-audit/scripts/inspect-project.mjs','scripts/bundle.py','tests/bundle_test.py','docs/distribution.md'])if(!existsSync(join(root,path)))errors.push('Missing adapter asset '+path);
@@ -47,4 +47,5 @@ for(const p of ['scripts/reports.mjs','scripts/report-io.mjs','tests/reports.tes
 for(const p of ['scripts/build-site.mjs','scripts/site-browser-smoke.mjs','tests/site.test.mjs','apps/website/directory.css','apps/website/directory-ui.js','docs/deployment.md'])if(!existsSync(join(root,p)))errors.push('Missing static site asset '+p);
 for(const p of ['scripts/evaluate.mjs','tests/evaluate.test.mjs','tests/install_full_test.py','docs/evaluation.md'])if(!existsSync(join(root,p)))errors.push('Missing evaluation asset '+p);
 for(const p of ['evals/retrieval.json','tests/routing.test.mjs','docs/routing.md'])if(!existsSync(join(root,p)))errors.push('Missing routing asset '+p);
+for(const p of ['tests/v12-tools.test.mjs','docs/hr-tax-tools.md'])if(!existsSync(join(root,p)))errors.push('Missing v0.12 asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

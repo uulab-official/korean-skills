@@ -4,7 +4,7 @@ description: "퇴직금 예상 계산 업무를 한국 환경에 맞춰 수행�
 license: Apache-2.0
 metadata:
   author: uulab
-  version: "0.1.0"
+  version: "0.12.0"
   category: finance
 ---
 
@@ -37,3 +37,15 @@ metadata:
 - 입력값, 계산 단위, 적용 기간, 결과물 간 모순을 점검한다.
 - 사용자 승인 없이 실제 신고, 게시, 발급, 계약, 결제, 배포 또는 외부 상태 변경을 수행하지 않는다.
 - 법률·세무·노무 관련 결과는 참고용이며 자격을 갖춘 전문가 검토를 대체하지 않는다.
+
+## 로컬 실행 도구
+
+Node.js 22 이상, 표준 입력 JSON / 표준 출력 JSON. 파일 및 네트워크 접근 없이 제공된 값만 처리한다.
+
+```sh
+node scripts/run.mjs < assets/example.json
+```
+
+고용노동부 공식 계산기(https://www.moel.go.kr/retirementpayCal.do)의 산술식에 따라, 사용자가 확인한 평균임금 산정 대상 총액·일수와 1일 통상임금 중 큰 값을 선택해 30 × 계속근로일수 / 365를 적용한다. 중간 일급은 반올림하지 않으며 마지막 원화 금액에서 사용자가 지정한 반올림을 적용한다. eligibility가 user-confirmed일 때만 예상 세전 금액을 반환하며 미확인 또는 비대상 입력에는 null을 반환한다. 적용대상·임금 구성·상여금 및 수당 배분·제외일·퇴직연금 유형·세액·법적 지급액은 별도 확인한다. 공식 계산기와 비교해 검토한다.
+
+합성 예제 및 기대 출력은 assets/example.json, assets/expected.json에 있다. 민감한 실제 직원·거래 원문 대신 가명 참조를 사용한다.

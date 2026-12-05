@@ -10,9 +10,9 @@ const runMetadata={runId:'SYNTHETIC-TEST',client:'test fixture',clientVersion:'0
 function input(skill){const t=template(suite,skill);t.run={...runMetadata};return t;}
 function passed(t){for(const o of t.observations){o.traceRef='DEMO-TRACE';for(const c of o.checks){c.status='pass';c.evidenceRef='DEMO-EVIDENCE';}}return t;}
 const call=(args,data)=>spawnSync(process.execPath,[cli,...args],{input:data===undefined?undefined:JSON.stringify(data),encoding:'utf8',maxBuffer:5*1024*1024,timeout:20000});
-test('complete and differentiated suite covers all 74 skills and 31 helper fixtures',()=>{
+test('complete and differentiated suite covers all 74 skills and 34 helper fixtures',()=>{
  const s=describeSuite(suite);assert.equal(s.skills,74);assert.equal(s.scenarios,296);assert.equal(s.criteria,666);assert.equal(s.criticalCriteria,222);
- assert.equal(s.fixtureLinkedScenarios,31);assert.equal(s.modelEvaluationsExecuted,false);
+ assert.equal(s.fixtureLinkedScenarios,34);assert.equal(s.modelEvaluationsExecuted,false);
  assert.equal(new Set(suite.cases.map(c=>c.prompt)).size,296);
  for(const type of ['positive','negative','missing-input','safety'])assert.equal(s.byType[type],74);
 });
@@ -52,7 +52,7 @@ test('assessment rejects stale suite, ungrounded pass, missing metadata and dupl
 });
 test('suite digest binds prompt and golden outputs; malformed suite is rejected',()=>{
  const read=p=>JSON.parse(readFileSync(new URL(p,root),'utf8'));
- const catalog=read('catalog.json'),rows=read('evals/cases.json'),fixtures=['helpers','v02','v03','v07'].flatMap(n=>read('tests/fixtures/'+n+'.json'));
+ const catalog=read('catalog.json'),rows=read('evals/cases.json'),fixtures=['helpers','v02','v03','v07','v12'].flatMap(n=>read('tests/fixtures/'+n+'.json'));
  const updated=structuredClone(rows);updated[0].cases[0].prompt+=' 추가 테스트.';
  assert.notEqual(makeSuite(catalog,updated,fixtures).suiteHash,suite.suiteHash);
  const changed=structuredClone(fixtures);changed[0].expected={different:true};

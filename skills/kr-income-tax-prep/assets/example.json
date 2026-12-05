@@ -1,0 +1,44 @@
+{
+  "taxYear": 2026,
+  "records": [
+    {
+      "ref": "R1",
+      "date": "2026-01-02",
+      "kind": "income",
+      "scope": "business",
+      "amountWon": 1000000,
+      "evidenceRef": "DOC1"
+    },
+    {
+      "ref": "R2",
+      "date": "2026-01-03",
+      "kind": "expense",
+      "scope": "business",
+      "amountWon": 250000,
+      "evidenceRef": "DOC2"
+    },
+    {
+      "ref": "R3",
+      "date": "2026-01-04",
+      "kind": "expense",
+      "scope": "unclassified",
+      "amountWon": 30000
+    },
+    {
+      "ref": "R4",
+      "date": "2026-01-05",
+      "kind": "expense",
+      "scope": "non-business",
+      "amountWon": 50000,
+      "evidenceRef": "DOC3"
+    },
+    {
+      "ref": "R5",
+      "date": "2026-01-06",
+      "kind": "income",
+      "scope": "business",
+      "amountWon": -100000,
+      "evidenceRef": "DOC1"
+    }
+  ]
+}

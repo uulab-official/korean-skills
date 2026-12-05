@@ -58,7 +58,7 @@ export function makeSuite(catalog,rows,fixtures){
  return {schemaVersion:1,version:catalog.version,suiteHash,skills:catalog.skills.length,cases:ordered,fixtures:byFixture};
 }
 export function loadSuite(){
- return makeSuite(read('catalog.json'),read('evals/cases.json'),['helpers','v02','v03','v07'].flatMap(n=>read('tests/fixtures/'+n+'.json')));
+ return makeSuite(read('catalog.json'),read('evals/cases.json'),['helpers','v02','v03','v07','v12'].flatMap(n=>read('tests/fixtures/'+n+'.json')));
 }
 export function describeSuite(suite){
  const byType=Object.fromEntries(TYPES.map(t=>[t,suite.cases.filter(c=>c.type===t).length]));

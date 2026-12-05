@@ -22,7 +22,7 @@ class FullInstallTests(unittest.TestCase):
         node = shutil.which("node")
         self.assertIsNotNone(node, "Node.js 22+ is required for complete install validation")
         fixtures = {}
-        for file in ("helpers", "v02", "v03", "v07"):
+        for file in ("helpers", "v02", "v03", "v07", "v12"):
             rows = json.loads((ROOT / "tests/fixtures" / (file + ".json")).read_text(encoding="utf-8"))
             for row in rows:
                 self.assertNotIn(row["skill"], fixtures)

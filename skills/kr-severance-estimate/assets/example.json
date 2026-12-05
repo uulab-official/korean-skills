@@ -1,0 +1,10 @@
+{
+  "asOf": "2026-12-04",
+  "eligibility": "user-confirmed",
+  "serviceDays": 730,
+  "wageBasisDays": 90,
+  "wageTotalWon": 9000000,
+  "ordinaryDailyWon": 110000,
+  "rounding": "half-up",
+  "basisRef": "DEMO-WAGE-01"
+}

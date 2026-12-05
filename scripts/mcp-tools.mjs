@@ -13,6 +13,9 @@ export const version=catalog.version;
 const annotations={readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false};
 const suffix=' Local input-only preview. Do not provide personal data or secrets. Results do not verify current law, external records, legal compliance or approvals.';
 const descriptions={
+ 'kr-annual-leave':'Replay supplied grant, usage and recorded expiry minutes with evidence references. Never computes statutory entitlement or lawful expiry.',
+ 'kr-severance-estimate':'Estimate gross severance only for a user-confirmed eligible scenario using supplied wage basis and service days; does not verify eligibility, legal wage composition or tax.',
+ 'kr-income-tax-prep':'Classify supplied signed ledger rows by year and user scope, flag missing or reused evidence, and calculate recorded amounts; no deduction or tax determination.',
  'kr-pii-security':'Simulate a supplied record-scoped permission policy; does not enforce authorization or access records.',
  'kr-pii-masking':'Mask supplied synthetic field text; no access control or anonymization guarantee.',
  'kr-privacy-audit':'Find lexical hints in supplied sanitized source text; does not read files or certify security.',

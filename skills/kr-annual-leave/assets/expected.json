@@ -1,0 +1,30 @@
+{
+  "asOf": "2026-12-04",
+  "eventsProcessed": 4,
+  "grantedMinutes": 7680,
+  "usedMinutes": 480,
+  "recordedExpiredMinutes": 240,
+  "balanceMinutes": 6960,
+  "grants": [
+    {
+      "grantRef": "G1",
+      "grantedOn": "2026-01-01",
+      "grantedMinutes": 7200,
+      "usedMinutes": 480,
+      "recordedExpiredMinutes": 240,
+      "balanceMinutes": 6480,
+      "grantEvidenceRef": "DOC1"
+    },
+    {
+      "grantRef": "G2",
+      "grantedOn": "2026-11-01",
+      "grantedMinutes": 480,
+      "usedMinutes": 0,
+      "recordedExpiredMinutes": 0,
+      "balanceMinutes": 480,
+      "grantEvidenceRef": "DOC4"
+    }
+  ],
+  "statutoryEntitlementDetermined": false,
+  "expirationLegalityVerified": false
+}
