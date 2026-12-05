@@ -121,6 +121,26 @@
     {
       "query": "계약 해제 조항",
       "expected": "kr-contract-review"
+    },
+    {
+      "query": "연차별 사업계획서",
+      "expected": "kr-business-plan"
+    },
+    {
+      "query": "생활비와 연차별 계획",
+      "expected": "kr-household-budget"
+    },
+    {
+      "query": "공문을 작성해 줘",
+      "expected": "kr-official-letter"
+    },
+    {
+      "query": "복비계산해줘",
+      "expected": "kr-brokerage-fee"
+    },
+    {
+      "query": "연차를 확인해줘",
+      "expected": "kr-annual-leave"
     }
   ],
   "ambiguous": [
@@ -144,12 +164,35 @@
         "kr-quotation",
         "kr-settlement-reconcile"
       ]
+    },
+    {
+      "query": "사업자등록번호 표기와 사업자등록",
+      "expected": [
+        "kr-business-number-format",
+        "kr-business-registration"
+      ]
+    },
+    {
+      "query": "사업자등록번호 표기 후 사업자등록",
+      "expected": [
+        "kr-business-number-format",
+        "kr-business-registration"
+      ]
+    },
+    {
+      "query": "복비와 부가세 계산",
+      "expected": [
+        "kr-brokerage-fee",
+        "kr-vat-estimate"
+      ]
     }
   ],
   "noMatch": [
     "파이썬으로 소수 찾기",
     "고양이에게 이름 지어줘",
     "오늘 저녁 파스타 레시피",
-    "zzzz-not-a-skill"
+    "zzzz-not-a-skill",
+    "연차별 연구 계획",
+    "공문자열 처리"
   ]
 }

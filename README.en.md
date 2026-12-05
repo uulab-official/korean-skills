@@ -115,3 +115,5 @@ All ten calculators enforce the shared JSON tree limits and 1,000,000 UTF-8 byte
 ## Browser HR and tax review (v0.23)
 
 Thirteen offline browser tools now include supplied annual-leave ledger replay, eligible-scenario severance estimates, and tax-record classification using the exact shipped CLI/MCP calculation code. Paginated review tables expose grant balances, recorded income/expenses and evidence review indicators; full JSON remains available. CI additionally runs Chrome against the verified production-site directory before artifact upload. No legal, payment, tax filing or live hosting certification is implied.
+
+Korean task routing preserves independent occurrences of overlapping intents, rejects incidental prefixes of short Korean aliases, and does not reward repeated identical phrases. These are deterministic lexical rules, not model intent recognition. See [routing guide](docs/routing.md).

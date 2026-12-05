@@ -40,3 +40,32 @@ test('CLI, MCP and public directory use identical routing results',()=>{
  const context=vm.createContext({});vm.runInContext(createSite().files.get('directory-data.js'),context,{timeout:3000});assert.deepEqual(JSON.parse(JSON.stringify(context.KoreanSkillsDirectory.route(q))),expected);
  assert.deepEqual(JSON.parse(JSON.stringify(context.KoreanSkillsDirectory.search('복비'))),searchSkills(skills,'복비').map(s=>s.name));
 });
+
+test('overlapping compounds retain a separate later occurrence of the shorter intent',()=>{
+ const one=routeTask(skills,'사업자등록번호 표기');
+ assert.deepEqual(one.suggestions.map(x=>x.skill),['kr-business-number-format']);
+ const q='사업자등록번호 표기와 사업자등록';
+ const both=routeTask(skills,q);
+ assert.equal(both.state,'ambiguous');
+ assert.deepEqual(new Set(both.suggestions.map(x=>x.skill)),new Set(['kr-business-number-format','kr-business-registration']));
+ assert.equal(routeTask(skills,q,{limit:1}).state,'ambiguous');
+ assert.deepEqual(invoke('kr_route_task',{query:q}),both);
+ const context=vm.createContext({});vm.runInContext(createSite().files.get('directory-data.js'),context,{timeout:3000});
+ assert.deepEqual(JSON.parse(JSON.stringify(context.KoreanSkillsDirectory.route(q))),both);
+});
+test('short Korean aliases require a word or explicit particle/task suffix',()=>{
+ for(const q of ['연차별 연구 계획','공문자열 처리'])assert.equal(routeTask(skills,q).state,'no-match',q);
+ for(const [q,skill] of [['연차를 확인','kr-annual-leave'],['공문을 작성','kr-official-letter'],['복비계산해줘','kr-brokerage-fee']]){
+  const r=routeTask(skills,q);assert.equal(r.state,'suggested');assert.equal(r.suggestions[0].skill,skill);
+ }
+ assert.deepEqual(routeTask(skills,'연차별 사업계획서').suggestions.map(x=>x.skill),['kr-business-plan']);
+});
+test('repeated anchors do not inflate scores; normalized matching is deterministic',()=>{
+ const a=routeTask(skills,'복비를 확인해줘'),b=routeTask(skills,'복비 복비 복비를 확인해줘');
+ assert.deepEqual(a.suggestions,b.suggestions);
+ assert.deepEqual(routeTask(skills,'복비를 확인해줘'.normalize('NFD')),a);
+ const repeated='복비 '.repeat(124).trim();
+ assert.equal(routeTask(skills,repeated).suggestions[0].matched.length,1);
+ assert.equal(routeTask(skills,'ㄱㅇㅈㅂ').state,'ambiguous');
+ assert.equal(routeTask(skills,'사업자등록번호 표기와 사업자등록',{helpersOnly:true}).suggestions.every(x=>x.capability==='local-helper'),true);
+});

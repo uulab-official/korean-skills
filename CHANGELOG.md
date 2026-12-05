@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Refined Korean intent routing: occurrence-level compound suppression, conservative two-character alias matching and repeat-resistant scoring. Added 10 authored retrieval regressions and CLI/MCP/browser parity assertions without changing the response schema.
 - Added local result-table search and filtered CSV downloads across all matching pages, with Korean column labels/units, formula-prefix neutralization, and unchanged full JSON. Expanded browser interaction regression definitions.
 - Expanded browser tool coverage from 10 to 13 with existing pure annual-leave, severance and income-tax-preparation helpers, localized scalar fields and review indicators.
 - Added paginated grant, transaction, classified totals and shared-evidence result tables; full JSON remains available. Missing eligibility continues to suppress severance estimates.
