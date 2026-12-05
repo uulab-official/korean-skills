@@ -121,6 +121,41 @@
   if(kind==='won')return fmt(v)+'원';if(kind==='bps')return fmt(v/100)+'%';if(kind==='count')return fmt(v)+'개';if(kind==='days')return fmt(v)+'일';if(kind==='minutes')return fmt(v)+'분';if(kind==='status')return labelOf(v);if(kind==='listCount')return fmt(v.length)+'개';if(kind==='flags')return v.length?v.map(labelOf).join(' · '):'별도 표시 없음';if(kind==='refs')return v.join(', ');return String(v);
  }
 
+ // CSV is a local review export, not a tax filing or a substitute for the
+ // complete machine-readable JSON. Preserve numeric values and neutralize
+ // text that spreadsheet programs may otherwise interpret as formulas.
+ function csvCell(value){
+  if(value===null||value===undefined)return '""';
+  let text=String(value);
+  if(typeof value==='string'&&(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(text)||/^[\s\uFEFF]*[\t\r\n]/u.test(text)))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+ }
+ function csvHeader(label,kind){
+  const units={won:'원',bps:'%',minutes:'분',days:'일',count:'개',listCount:'개'};
+  return Object.hasOwn(units,kind)?label+' ('+units[kind]+')':label;
+ }
+ function csvValue(value,kind){
+  if(value===null||value===undefined)return null;
+  if(kind==='bps')return value/100;
+  if(kind==='listCount')return value.length;
+  if(typeof value==='number')return value;
+  return displayValue(value,kind);
+ }
+ function reviewCsv(spec,rows){
+  const header=spec.columns.map(([,label,kind])=>csvHeader(label,kind));
+  const lines=[header,...rows.map(row=>spec.columns.map(([key,,kind])=>csvValue(row[key],kind)))];
+  return '\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+ }
+ function downloadCsv(spec,rows,status){
+  if(!rows.length)return;
+  let url=null,link=null;
+  try{
+   const blob=new Blob([reviewCsv(spec,rows)],{type:'text/csv;charset=utf-8'});
+   url=URL.createObjectURL(blob);link=el('a');link.href=url;link.download=active.name+'-'+spec.source+'.csv';link.hidden=true;
+   document.body.append(link);link.click();status.textContent='CSV 다운로드를 요청했습니다. 저장 파일을 확인해 주세요.';
+  }catch{status.textContent='CSV를 다운로드하지 못했습니다. 전체 JSON 결과를 사용할 수 있습니다.';}
+  finally{link?.remove();if(url!==null){const release=url;setTimeout(()=>URL.revokeObjectURL(release),1000);}}
+ }
  function renderReviewTables(result){
   review.replaceChildren();
   for(const spec of active.tables??[]){
@@ -130,25 +165,46 @@
    const section=el('section',undefined,'review-section'),heading=el('h3',spec.title);
    section.append(heading);
    if(!rows.length){section.append(el('p','제공된 결과 항목이 없습니다.','hint'));review.append(section);continue;}
+   const toolbar=el('div',undefined,'review-toolbar'),searchField=el('div',undefined,'review-search-field');
+   const search=el('input'),searchLabel=el('label','결과 검색'),download=el('button','CSV 다운로드','secondary review-export');
+   search.type='search';search.className='review-search';search.id='review-search-'+spec.source;searchLabel.htmlFor=search.id;search.placeholder='참조, 분류, 검토 사항…';search.autocomplete='off';search.maxLength=200;search.spellcheck=false;
+   search.setAttribute('aria-describedby','review-count-'+spec.source);download.type='button';
+   searchField.append(searchLabel,search);toolbar.append(searchField,download);section.append(toolbar);
+   const exportStatus=el('p',undefined,'hint review-export-status');exportStatus.setAttribute('role','status');
+   section.append(el('p','CSV는 검색에 일치하는 전체 행을 저장합니다. 공유 전에 내용과 참조값을 확인하세요.','hint'),exportStatus);
    const scroll=el('div',undefined,'review-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',spec.title);
    const table=el('table',undefined,'review-table'),caption=el('caption',spec.title,'sr'),head=el('thead'),tr=el('tr');
    for(const [,label] of spec.columns){const th=el('th',label);th.scope='col';tr.append(th);}
    head.append(tr);const body=el('tbody');table.append(caption,head,body);scroll.append(table);section.append(scroll);
+   const empty=el('p','검색 결과가 없습니다. 검색어를 변경해 주세요.','hint review-empty');empty.hidden=true;section.append(empty);
    const pager=el('div',undefined,'review-pager'),prev=el('button','이전','secondary'),next=el('button','다음','secondary'),status=el('span',undefined,'hint');
-   prev.type=next.type='button';status.setAttribute('role','status');let page=0;const size=50,last=Math.ceil(rows.length/size)-1;
+   prev.type=next.type='button';status.id='review-count-'+spec.source;status.setAttribute('role','status');
+   let page=0,filtered=rows;const size=50;
+   // Build the search index once from the visible, localized columns and raw
+   // values; neither search nor export mutates the original result.
+   const index=rows.map(row=>({row,text:spec.columns.map(([key,,kind])=>normalize(displayValue(row[key],kind))+' '+normalize(row[key]??'')).join(' ')}));
    function paint(){
     body.replaceChildren();
-    for(const row of rows.slice(page*size,(page+1)*size)){
+    for(const row of filtered.slice(page*size,(page+1)*size)){
      const r=el('tr');
      for(const [key,,kind] of spec.columns)r.append(el('td',displayValue(row[key],kind)));
      body.append(r);
     }
-    prev.disabled=page===0;next.disabled=page===last;
-    status.textContent=(page*size+1)+'–'+Math.min(rows.length,(page+1)*size)+' / '+rows.length+'개';
+    const last=Math.max(0,Math.ceil(filtered.length/size)-1);
+    prev.disabled=page===0;next.disabled=page===last;prev.hidden=next.hidden=last===0;
+    download.disabled=!filtered.length;scroll.hidden=!filtered.length;empty.hidden=!!filtered.length;
+    status.textContent=filtered.length?(page*size+1)+'–'+Math.min(filtered.length,(page+1)*size)+' / '+filtered.length+'개':'0 / 0개';
+    if(filtered.length!==rows.length)status.textContent+=' (전체 '+rows.length+'개)';
    }
+   search.addEventListener('input',()=>{
+    const terms=search.value.slice(0,200).trim().split(/\s+/u).map(normalize).filter(Boolean);
+    filtered=terms.length?index.filter(x=>terms.every(term=>x.text.includes(term))).map(x=>x.row):rows;
+    page=0;exportStatus.textContent='';paint();
+   });
    prev.addEventListener('click',()=>{if(page>0){page--;paint();}});
-   next.addEventListener('click',()=>{if(page<last){page++;paint();}});
-   pager.append(prev,status,next);if(last>0)section.append(pager);else section.append(status);
+   next.addEventListener('click',()=>{if((page+1)*size<filtered.length){page++;paint();}});
+   download.addEventListener('click',()=>downloadCsv(spec,filtered,exportStatus));
+   pager.append(prev,status,next);section.append(pager);
    paint();review.append(section);
   }
   review.hidden=!review.childElementCount;

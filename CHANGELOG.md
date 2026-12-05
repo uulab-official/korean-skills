@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added local result-table search and filtered CSV downloads across all matching pages, with Korean column labels/units, formula-prefix neutralization, and unchanged full JSON. Expanded browser interaction regression definitions.
 - Expanded browser tool coverage from 10 to 13 with existing pure annual-leave, severance and income-tax-preparation helpers, localized scalar fields and review indicators.
 - Added paginated grant, transaction, classified totals and shared-evidence result tables; full JSON remains available. Missing eligibility continues to suppress severance estimates.
 - Added fixture parity and real Chrome regression definitions for the verified production directory, all 13 tool round trips, HR/tax review tables and pagination.
