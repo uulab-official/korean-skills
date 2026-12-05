@@ -1,13 +1,17 @@
 name: Prepare reviewed preview release
 on:
+  workflow_call:
+    inputs:
+      ci_run_id:
+        type: string
+        required: true
+      from_ci:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       ci_run_id:
         description: Successful Skill validation push run ID for this exact main commit
-        required: true
-        type: string
-      version:
-        description: Exact catalog version (for example 0.7.0)
         required: true
         type: string
 permissions:
@@ -18,85 +22,109 @@ concurrency:
   cancel-in-progress: false
 jobs:
   draft:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'uulab-official/korean-skills' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: write
       actions: read
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       CI_RUN_ID: ${{ inputs.ci_run_id }}
-      REQUESTED_VERSION: ${{ inputs.version }}
+      FROM_CI: ${{ inputs.from_ci || false }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - name: Validate version, exact commit and successful CI
+      - name: Check explicit request, existing release and main revision
+        id: gate
         shell: bash
         run: |
           set -euo pipefail
           [[ "$CI_RUN_ID" =~ ^[0-9]{1,20}$ ]]
-          [[ "$REQUESTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          version = os.environ["REQUESTED_VERSION"]
-          assert json.loads(Path("catalog.json").read_text(encoding="utf-8"))["version"] == version
-          assert json.loads(Path("package.json").read_text(encoding="utf-8"))["version"] == version
-          PY
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" > "$RUNNER_TEMP/ci-run.json"
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          run = json.loads((Path(os.environ["RUNNER_TEMP"]) / "ci-run.json").read_text())
-          assert run["head_sha"] == os.environ["GITHUB_SHA"]
-          assert run["head_branch"] == "main" and run["event"] == "push"
-          assert run["status"] == "completed" and run["conclusion"] == "success"
-          assert run["path"].split("@")[0] == ".github/workflows/ci.yml"
-          assert run["repository"]["full_name"] == os.environ["GITHUB_REPOSITORY"]
-          PY
-      - name: Download verified CI bundle artifact
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh run download "$CI_RUN_ID" --repo "$GITHUB_REPOSITORY" --name korean-skills-bundles --dir dist
-          python scripts/bundle.py verify --out dist
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          manifest = json.loads(Path("dist/manifest.json").read_text(encoding="utf-8"))
-          assert manifest["version"] == os.environ["REQUESTED_VERSION"]
-          assert manifest["skillCount"] == len(json.loads(Path("catalog.json").read_text(encoding="utf-8"))["skills"])
-          PY
-      - name: Rebuild and compare exact release artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          python scripts/bundle.py build --out rebuilt
-          python scripts/bundle.py verify --out rebuilt
-          python - <<'PY'
-          from pathlib import Path
-          a, b = Path("dist"), Path("rebuilt")
-          assert {p.name for p in a.iterdir()} == {p.name for p in b.iterdir()}
-          for p in a.iterdir():
-              assert p.read_bytes() == (b / p.name).read_bytes(), p.name
-          PY
-      - name: Create draft prerelease for human publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="v$REQUESTED_VERSION"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "A release already exists for this version." >&2
-            exit 1
+          version="$(python -c 'import sys; sys.path.insert(0,"scripts"); import release_candidate as r; print(r.request()["version"])')"
+          tag="v$version"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp > "$RUNNER_TEMP/releases.json"
+          if python -c 'import json,sys; sys.exit(0 if any(r["tag_name"]==sys.argv[2] for page in json.load(open(sys.argv[1],encoding="utf-8")) for r in page) else 1)' "$RUNNER_TEMP/releases.json" "$tag"; then
+            echo "An existing release has this version; no changes or publication." >> "$GITHUB_STEP_SUMMARY"
+            echo "requested=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
-          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
-          [[ -z "$existing" ]] || { echo "Existing tag; review it manually." >&2; exit 1; }
-          printf 'Korean Skills preview %s\n\nSource commit: %s\nVerified CI run: %s\n\nPreview only: actual agent interoperability, live credentials, Hancom rendering and domain expert review are not certified.\n' "$REQUESTED_VERSION" "$GITHUB_SHA" "$CI_RUN_ID" > "$RUNNER_TEMP/release-notes.md"
-          gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Korean Skills $tag Preview" --notes-file "$RUNNER_TEMP/release-notes.md" --draft --prerelease
-          echo "Draft prepared. Review the target, assets and notes before publishing."
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "Superseded commit; no release changes." >> "$GITHUB_STEP_SUMMARY"
+            echo "requested=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [[ -z "$(git ls-remote --tags origin "refs/tags/$tag")" ]] || { echo "Existing tag; review manually." >&2; exit 1; }
+          echo "requested=true" >> "$GITHUB_OUTPUT"
+      - name: Fetch exact CI run and required job evidence
+        if: steps.gate.outputs.requested == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" > "$RUNNER_TEMP/ci-run.json"
+          attempt="$(python -c 'import json,sys; print(json.load(open(sys.argv[1],encoding="utf-8"))["run_attempt"])' "$RUNNER_TEMP/ci-run.json")"
+          [[ "$attempt" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID/attempts/$attempt/jobs?per_page=100" > "$RUNNER_TEMP/ci-jobs.json"
+          flags=()
+          if [[ "$FROM_CI" == "true" ]]; then
+            [[ "$CI_RUN_ID" == "$GITHUB_RUN_ID" && "$attempt" == "$GITHUB_RUN_ATTEMPT" ]]
+            flags+=(--in-progress)
+          fi
+          gh run download "$CI_RUN_ID" --repo "$GITHUB_REPOSITORY" --name korean-skills-bundles --dir ci-bundles
+          python scripts/release_candidate.py prepare --ci-bundles ci-bundles --out release-assets --run-json "$RUNNER_TEMP/ci-run.json" --jobs-json "$RUNNER_TEMP/ci-jobs.json" --commit "$GITHUB_SHA" --run-id "$CI_RUN_ID" --attempt "$attempt" "${flags[@]}"
+          python scripts/release_candidate.py verify --dir release-assets
+      - name: Attest verified release assets
+        if: steps.gate.outputs.requested == 'true'
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: 'release-assets/*'
+      - name: Verify signed provenance before drafting
+        if: steps.gate.outputs.requested == 'true'
+        shell: bash
+        env:
+          PROVENANCE_BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          RELEASE_TAG: ${{ steps.gate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cp -- "$PROVENANCE_BUNDLE" release-assets/provenance.sigstore.jsonl
+          version="${RELEASE_TAG#v}"
+          for asset in release-evidence.json verify-bundle.py "korean-skills-v$version.zip"; do
+            gh attestation verify "release-assets/$asset" --bundle release-assets/provenance.sigstore.jsonl --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-preview.yml" --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+          python scripts/release_candidate.py verify --dir release-assets
+      - name: Create draft only, then compare downloaded assets
+        if: steps.gate.outputs.requested == 'true'
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.gate.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)" == "$GITHUB_SHA" ]] || { echo "Main advanced; do not draft this commit." >&2; exit 1; }
+          [[ -z "$(git ls-remote --tags origin "refs/tags/$RELEASE_TAG")" ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp > "$RUNNER_TEMP/releases-final.json"
+          python -c 'import json,sys; assert not any(r["tag_name"]==sys.argv[2] for page in json.load(open(sys.argv[1],encoding="utf-8")) for r in page)' "$RUNNER_TEMP/releases-final.json" "$RELEASE_TAG"
+          printf 'Korean Skills %s Preview\n\nSource: %s\nBuild CI run: %s\n\nVerified rebuild, signed build provenance, and release evidence are included. This is a preview: model/client interoperability, authenticated official APIs, domain expert review and production hosting are not certified. Review the draft before publication.\n' "$RELEASE_TAG" "$GITHUB_SHA" "$CI_RUN_ID" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$RELEASE_TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Korean Skills $RELEASE_TAG Preview" --notes-file "$RUNNER_TEMP/release-notes.md" --draft --prerelease --latest=false
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,targetCommitish,tagName,url > "$RUNNER_TEMP/draft.json"
+          python -c 'import json,sys; r=json.load(open(sys.argv[1],encoding="utf-8")); assert r["isDraft"] and r["isPrerelease"] and r["targetCommitish"]==sys.argv[2] and r["tagName"]==sys.argv[3]; print(r["url"])' "$RUNNER_TEMP/draft.json" "$GITHUB_SHA" "$RELEASE_TAG"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir downloaded-release
+          python scripts/release_candidate.py compare --expected release-assets --actual downloaded-release
+          echo "Draft $RELEASE_TAG prepared; downloaded assets match. Human publication required." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.gate.outputs.requested == 'true'
+        with:
+          name: korean-skills-release-candidate
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 30
