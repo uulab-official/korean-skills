@@ -6,9 +6,21 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.10.0 Preview**
+**74개 스킬 · 31개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.11.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.11 — 한국어 업무 스킬 추천
+
+74개 스킬의 414개 별칭·업무 단서를 관리하고, 업무 문장을 기반으로 관련 스킬 후보와 근거를 제안한다. 다중 업무·초성 검색에는 선택 필요 상태를 표시하고 일치하는 업무 단서가 없으면 추천하지 않는다. 자동 실행이나 공식 판단을 하지 않는다.
+
+```sh
+node scripts/ks.mjs route "스마트스토어 마진과 정산 차이를 확인하고 싶어"
+node scripts/ks.mjs search "복비"
+npm run test:routing
+```
+
+동일한 엔진을 CLI, MCP `kr_route_task`, 공개 사이트의 Task Finder에 적용했다. [한국어 검색·추천 가이드](docs/routing.md).
 
 ## v0.10 — 1.0 출시 준비: 스킬별 평가 및 전체 설치 검증
 
@@ -92,7 +104,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**36개 MCP 도구**: 31개 로컬 계산·검토 도구, 2개 복합 업무, 3개 검색·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**37개 MCP 도구**: 31개 로컬 계산·검토 도구, 2개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs

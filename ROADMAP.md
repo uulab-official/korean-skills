@@ -78,6 +78,12 @@
 - [x] Evaluation kit CI artifact definition and aggregate bundle support
 - [ ] Run named real AI clients and independently review actual model outputs
 
+## 0.11.0 preview
+- [x] 414 curated Korean aliases across the existing 74 skills
+- [x] Conservative local task suggestions with ambiguity/abstention and matched public phrases
+- [x] CLI, MCP and public web task finder parity and authored regression cases
+- [ ] Collect independent user task samples and review routing accuracy
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

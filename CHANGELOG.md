@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — preview
+- Curated 414 Korean task aliases across 74 skills; extended ranked keyword/initial search and conservative task-phrase routing with explicit ambiguous/no-match states and public matched phrases.
+- Added CLI route, read-only kr_route_task MCP discovery (37 tools total), and a static directory task finder sharing the same routing logic.
+- Authored 37 retrieval regression examples plus exact identifiers/titles, schema, cross-surface and actual Chrome interaction tests. These are lexical tests, not independent model benchmarks.
+- No automatic skill execution, credential use, official applicability inference or raw query echo in routing results.
+
 ## 0.10.0 — preview
 - Fixed CLI entry detection through symlinked parent paths (including macOS temporary directories) across standalone helpers and adapters; added regression coverage.
 - Replaced generic evaluation prompts with 296 task-specific cases and 666 reviewer criteria, 222 critical boundaries, 31 linked helper fixtures.

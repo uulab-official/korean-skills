@@ -133,7 +133,7 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             responses = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(responses), 3)
-            self.assertEqual(len(responses[1]["result"]["tools"]), 36)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 37)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted report execution")

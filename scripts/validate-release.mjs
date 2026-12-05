@@ -4,12 +4,14 @@ import {join} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const load=p=>JSON.parse(readFileSync(join(root,p),'utf8'));
 const cat=load('catalog.json'),pkg=load('package.json'),evals=load('evals/cases.json');
-const errors=[],byName=new Map(),seen=new Set();
+const errors=[],byName=new Map(),seen=new Set(),aliases=new Map();
 if(cat.version!==pkg.version)errors.push('Version mismatch');
 for(const s of cat.skills){
  if(!/^kr-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.name)) {errors.push('Invalid skill name');continue;}
  if(!['helper-preview','workflow-preview'].includes(s.status))errors.push('Invalid status '+s.name);
  if(!s.category||!s.categoryTitle||!s.title)errors.push('Missing metadata '+s.name);
+ if(!Array.isArray(s.aliases)||s.aliases.length<3||s.aliases.length>20)errors.push('Invalid task aliases '+s.name);
+ else for(const a of s.aliases){const n=typeof a==='string'?a.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,''):'';if(n.length<2||n.length>80||aliases.has(n))errors.push('Invalid or duplicate task alias '+s.name);aliases.set(n,s.name);}
  byName.set(s.name,s);const base=join(root,'skills',s.name);
  for(const file of ['SKILL.md',...(s.status==='helper-preview'?['scripts/run.mjs','assets/example.json']:[])]){
   const p=join(base,file);if(!existsSync(p)||!lstatSync(p).isFile())errors.push('Missing/non-regular '+s.name+'/'+file);
@@ -44,4 +46,5 @@ for(const p of ['tests/official-connectors.test.mjs','tests/connectors-cli.test.
 for(const p of ['scripts/reports.mjs','scripts/report-io.mjs','tests/reports.test.mjs','examples/reports/seller-review.json','examples/reports/launch-review.json','examples/reports/calendar-review.json','docs/reports.md'])if(!existsSync(join(root,p)))errors.push('Missing report asset '+p);
 for(const p of ['scripts/build-site.mjs','scripts/site-browser-smoke.mjs','tests/site.test.mjs','apps/website/directory.css','apps/website/directory-ui.js','docs/deployment.md'])if(!existsSync(join(root,p)))errors.push('Missing static site asset '+p);
 for(const p of ['scripts/evaluate.mjs','tests/evaluate.test.mjs','tests/install_full_test.py','docs/evaluation.md'])if(!existsSync(join(root,p)))errors.push('Missing evaluation asset '+p);
+for(const p of ['evals/retrieval.json','tests/routing.test.mjs','docs/routing.md'])if(!existsSync(join(root,p)))errors.push('Missing routing asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

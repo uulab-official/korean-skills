@@ -51,3 +51,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.10 평가 CLI
 
 `node scripts/evaluate.mjs summary`, `list [skill]`, `packet <case-id>`, `rubric <case-id>`, `template [skill]`, `assess [--require-full-pass] < observations.json`. 명세 준비 및 사용자 관찰 집계 도구이며 실제 AI 모델을 실행하지 않는다. [평가 가이드](evaluation.md).
+
+## v0.11 업무 스킬 추천
+
+`node scripts/ks.mjs route "복비 계산을 도와줘"` 또는 `route "판매 마진" --helpers`로 후보와 공개 일치 단서를 JSON으로 확인한다. 기존 `search`의 한국어 초성·키워드 검색에도 별칭이 반영된다. 자동 실행이나 외부 조회를 하지 않는다. [추천 가이드](routing.md).

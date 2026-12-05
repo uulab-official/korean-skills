@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,7 +24,8 @@
     "test:site": "node --test tests/site.test.mjs",
     "test:site-browser": "node scripts/site-browser-smoke.mjs",
     "test:eval": "node --test tests/evaluate.test.mjs",
-    "eval:summary": "node scripts/evaluate.mjs summary"
+    "eval:summary": "node scripts/evaluate.mjs summary",
+    "test:routing": "node --test tests/routing.test.mjs"
   },
   "license": "Apache-2.0"
 }

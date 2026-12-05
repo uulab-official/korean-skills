@@ -40,7 +40,7 @@ export function routeTask(skills,query,{helpersOnly=false,limit=5}={}){
    // Do not guess a long-form intent from a lone generic word in a description.
    // Match explicit, curated intent anchors only. Initials are lookup-only.
    if(initialQuery(full)){if(full.length>=3&&initials(t.phrase).includes(full))matches.push({...t,at:0,end:full.length,points:45+Math.min(full.length,10),exact:false});continue;}
-   if(t.n.length<3)continue;
+   if(t.n.length<3&&!query.normalize('NFKC').split(/[^\p{L}\p{N}]+/u).some(word=>normalize(word).startsWith(t.n)))continue;
    let at=full.indexOf(t.n);
    if(at>=0)matches.push({...t,at,end:at+t.n.length,points:45+Math.min(t.n.length,30)*6+(t.kind==='title'?8:0),exact:false});
   }

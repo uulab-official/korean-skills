@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {readFileSync} from 'node:fs';
 import {skillSchemas,workflowSchemas,discoverySchemas,matches} from './mcp-schemas.mjs';
-import {searchSkills} from './search.mjs';
+import {searchSkills,routeTask} from './search.mjs';
 import {workflows,runWorkflow} from './workflows.mjs';
 
 const root=new URL('../',import.meta.url);
@@ -59,6 +59,7 @@ register('kr_get_skill','스킬 가이드와 예제','Read a known shipped skill
  const example=s.status==='helper-preview'?json('skills/'+s.name+'/assets/example.json'):null;
  return {skill:s,guide,example,toolName:s.status==='helper-preview'?s.name.replaceAll('-','_'):null};
 });
+register('kr_route_task','한국어 업무 스킬 추천','Suggest candidate skills from curated Korean phrases. Ambiguous and unknown queries are explicit; never execute, install, retrieve records, or determine legal applicability. Do not supply secrets or personal data.',discoverySchemas.kr_route_task,args=>routeTask(catalog.skills,args.query,{helpersOnly:args.helpersOnly??false,limit:args.limit??5}));
 register('kr_list_packs','업무별 설치 팩','List curated skill packs; never installs or changes files.',discoverySchemas.kr_list_packs,()=>({packs}));
 export const toolDefinitions=[...registry.values()].map(x=>x.definition).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0);
 export function hasTool(name){return registry.has(name);}

@@ -37,3 +37,7 @@ node scripts/build-site.mjs --out site-production --base-url https://example.com
 [오픈소스 코드](https://github.com/uulab-official/korean-skills) · [실행 도구](web-tools.md) · [릴리스](release.md)
 
 이 저장소에서 빌드 및 테스트를 구성한 것이며 실제 호스트 설정이나 운영 도메인 배포를 수행한 것은 아니다.
+
+## v0.11 Task Finder
+
+생성된 홈의 업무 요청 폼은 같은 CLI 추천 엔진을 사용한다. 입력값은 브라우저에서만 처리하고 입력 변경 시 이전 추천을 제거한다. 결과는 공개 스킬 제목 및 별칭과 내부 상세 링크만 표시한다. 정적 CSP를 그대로 유지한다. 실제 모델을 호출하거나 사용자의 업무를 자동으로 실행하지 않는다.
