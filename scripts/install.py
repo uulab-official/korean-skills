@@ -24,11 +24,13 @@ def load_packs(root, known):
         result[key] = names
     return result
 
-def select(root, selectors, pack_ids):
+def select(root, selectors, pack_ids, all_skills=False):
     version, entries = load_catalog(root)
     known = {row["name"] for row in entries}
     packs = load_packs(root, known)
-    chosen = set()
+    if all_skills and (selectors or pack_ids):
+        raise Invalid("--all cannot be combined with --skill or --pack")
+    chosen = set(known) if all_skills else set()
     for name in selectors:
         if name not in known:
             raise Invalid("Unknown skill: " + name)
@@ -38,7 +40,7 @@ def select(root, selectors, pack_ids):
             raise Invalid("Unknown pack: " + key)
         chosen.update(packs[key])
     if not chosen:
-        raise Invalid("Select at least one --skill or --pack")
+        raise Invalid("Select at least one --skill, --pack or --all")
     return version, sorted(chosen)
 
 def is_link(path):
@@ -195,12 +197,14 @@ def main():
         p.add_argument("--dest", required=True, type=Path)
         p.add_argument("--skill", action="append", default=[])
         p.add_argument("--pack", action="append", default=[])
+        p.add_argument("--all", action="store_true", dest="all_skills")
     args = parser.parse_args()
     try:
+        _, names = select(ROOT, args.skill, args.pack, args.all_skills)
         if args.action == "verify":
-            report = verify(ROOT, args.dest, args.skill, args.pack)
+            report = verify(ROOT, args.dest, names, [])
         else:
-            report = install(ROOT, args.dest, args.skill, args.pack, args.action == "apply")
+            report = install(ROOT, args.dest, names, [], args.action == "apply")
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1 if (args.action == "verify" and not report["allIdentical"]) or report["conflicts"] else 0
     except (Invalid, OSError, ValueError, KeyError, TypeError) as error:

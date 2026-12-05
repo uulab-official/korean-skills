@@ -22,7 +22,7 @@ MAX_FILE = 2 * 1024 * 1024
 MAX_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 10000
 EPOCH = (2026, 1, 1, 0, 0, 0)
-RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md","apps/website/index.html","apps/website/tools.html","apps/website/tools.css","apps/website/tools-engine.js","apps/website/tools-ui.js","apps/website/README.md","docs/web-tools.md","scripts/reports.mjs","scripts/report-io.mjs","examples/reports/seller-review.json","examples/reports/launch-review.json","examples/reports/calendar-review.json","docs/reports.md","scripts/evaluate.mjs","evals/cases.json","evals/README.md","tests/fixtures/helpers.json","tests/fixtures/v02.json","tests/fixtures/v03.json","tests/fixtures/v07.json","docs/evaluation.md","docs/routing.md","evals/retrieval.json","tests/fixtures/v12.json","docs/hr-tax-tools.md","scripts/hr-tax-reports.mjs","examples/reports/hr-review.json","examples/reports/tax-prep-review.json","docs/hr-tax-reports.md"]
+RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md","apps/website/index.html","apps/website/tools.html","apps/website/tools.css","apps/website/tools-engine.js","apps/website/tools-ui.js","apps/website/README.md","docs/web-tools.md","scripts/reports.mjs","scripts/report-io.mjs","examples/reports/seller-review.json","examples/reports/launch-review.json","examples/reports/calendar-review.json","docs/reports.md","scripts/evaluate.mjs","evals/cases.json","evals/README.md","tests/fixtures/helpers.json","tests/fixtures/v02.json","tests/fixtures/v03.json","tests/fixtures/v07.json","docs/evaluation.md","docs/routing.md","evals/retrieval.json","tests/fixtures/v12.json","docs/hr-tax-tools.md","scripts/hr-tax-reports.mjs","examples/reports/hr-review.json","examples/reports/tax-prep-review.json","docs/hr-tax-reports.md","scripts/bundle.py","scripts/install.py","scripts/migrate.py","docs/install.md","docs/migration.md"]
 
 class Invalid(ValueError):
     pass
@@ -70,8 +70,15 @@ def skill_files(root, name):
     if base.is_symlink() or not base.is_dir():
         raise Invalid("Invalid skill directory")
     result = {"SKILL.md": checked_file(base / "SKILL.md")}
+    # An extracted aggregate already contains the per-skill license files.
+    # Only accept a complete pair matching the trusted root license and notice.
+    legal_files = ("LICENSE", "NOTICE")
+    if any((base / p).exists() or (base / p).is_symlink() for p in legal_files):
+        for p in legal_files:
+            if checked_file(base / p) != checked_file(root / p):
+                raise Invalid("Skill license mismatch: " + name)
     for item in sorted(base.iterdir(), key=lambda p: p.name):
-        if item.name == "SKILL.md":
+        if item.name in ("SKILL.md", "LICENSE", "NOTICE"):
             continue
         if item.name not in DIRECTORIES:
             raise Invalid("Unexpected skill root entry: " + name)
