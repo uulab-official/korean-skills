@@ -48,6 +48,9 @@ jobs:
       - run: npm run test:browser
       - run: npm run test:site-browser
       - run: npm run build:site
+      - run: npm run verify:site
+      - run: node scripts/build-site.mjs --out site-production-test --base-url https://example.com/korean-skills/
+      - run: node scripts/verify-site.mjs --dir site-production-test --base-url https://example.com/korean-skills/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

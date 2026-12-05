@@ -130,6 +130,11 @@
 - [x] Actual subprocess, relocated runtime and extracted package regression definitions
 - [ ] Independently validate named installed AI applications and real model tool selection
 
+## 0.19.0 preview
+- [x] Static artifact exact-file and trusted-source rebuild verification
+- [x] Preview and production-mode CI verification definitions
+- [ ] Live deployment checks against an approved host
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.18.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.19.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -95,3 +95,7 @@ An explicit version-specific draft request gates exact-CI evidence, byte-identic
 ## Scoped MCP setup (v0.18)
 
 Generate reviewed local client configuration snippets for Codex, Claude Code, Cursor or generic stdio clients. Seven optional startup-selected pack profiles restrict direct tools and discovery; composite MCP workflows remain full-profile only. `setup check` runs actual local subprocess protocol probes. No client configuration is modified and external client/model compatibility is not certified. [Setup guide](docs/client-setup.md).
+
+## Static deployment verification (v0.19)
+
+Verify a static output's exact file set, bounded paths, sizes, SHA-256 and byte-identical rebuild from trusted source. CI checks preview and synthetic production base configurations. This does not confirm live hosting. See [deployment guide](docs/deployment.md).

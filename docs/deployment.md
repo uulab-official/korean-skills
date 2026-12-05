@@ -41,3 +41,7 @@ node scripts/build-site.mjs --out site-production --base-url https://example.com
 ## v0.11 Task Finder
 
 생성된 홈의 업무 요청 폼은 같은 CLI 추천 엔진을 사용한다. 입력값은 브라우저에서만 처리하고 입력 변경 시 이전 추천을 제거한다. 결과는 공개 스킬 제목 및 별칭과 내부 상세 링크만 표시한다. 정적 CSP를 그대로 유지한다. 실제 모델을 호출하거나 사용자의 업무를 자동으로 실행하지 않는다.
+
+## v0.19 배포 전 정적 파일 검증
+
+`npm run verify:site`는 site-dist의 파일 목록, 크기, SHA-256을 검사한 후 현재 신뢰된 소스에서 재생성한 모든 파일과 바이트 단위로 비교한다. 단순 manifest 수정으로 변경 파일을 정상 처리하지 않는다. 운영 빌드에는 `node scripts/verify-site.mjs --dir site-production --base-url <승인된 HTTPS 주소>`를 사용한다. CI는 예시 HTTPS 주소로 운영 모드를 검사하며 해당 주소에 배포하지 않는다. 검증 대상은 동시 수정이 없는 신뢰된 로컬 폴더다. 실제 호스팅 응답과 서명된 게시자 출처는 별도 확인해야 한다.

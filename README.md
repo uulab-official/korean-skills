@@ -6,9 +6,20 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.18.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.19.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.19 — 정적 배포 검증
+
+정적 사이트의 파일 목록, 경로, 크기, SHA-256과 신뢰된 소스의 재빌드 결과를 배포 전에 비교한다. 미리보기와 명시적 HTTPS 운영 빌드를 모두 CI에서 검사한다.
+
+```sh
+npm run build:site
+npm run verify:site
+```
+
+[배포 검증](docs/deployment.md). 실제 운영 호스트 배포 및 외부 서비스 상태 확인과는 별도다.
 
 ## v0.18 — 업무별 MCP 연결 및 설치 진단
 

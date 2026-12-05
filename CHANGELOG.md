@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 — preview
+- Added strict static artifact verification with bounded paths, file set, hashes and trusted-source byte-identical rebuild comparison.
+- CI verifies both the preview output and an explicit synthetic HTTPS production build before packaging. Added tamper, rewritten manifest, missing/extra and invalid path regressions. Live hosting is not implied.
+
 ## 0.18.0 — preview
 - Added seven startup-selected MCP pack profiles, filtering direct helper execution and all discovery responses. Full 40-tool behavior remains the default; composite workflow calls are disabled in scoped profiles.
 - Added local absolute-path configuration generation for Codex, Claude Code, Cursor and generic stdio clients, plus bounded four-version local MCP subprocess checks.
