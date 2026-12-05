@@ -68,6 +68,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p "bundle_test.py"
+      - run: python -m unittest discover -s tests -p "release_candidate_test.py"
       - run: python scripts/bundle.py build --out dist
       - run: python scripts/bundle.py verify --out dist
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -99,7 +100,7 @@ jobs:
     if: github.repository == 'uulab-official/korean-skills' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/release-preview.yml
     with:
-      ci_run_id: ${{ github.run_id }}
+      ci_run_id: ${{ format('{0}', github.run_id) }}
       from_ci: true
     permissions:
       contents: write

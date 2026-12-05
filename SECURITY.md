@@ -10,3 +10,7 @@
 ## Runtime input boundaries (v0.16)
 
 See [runtime safety](docs/runtime-safety.md) for strict bounded JSON input, generated standalone entry consistency, reserved-property checks and fixed diagnostics. These controls do not sandbox imported modules, prevent all resource exhaustion, authenticate input, or certify external APIs. Keep sensitive input outside this public repository and use trusted, least-privilege runtime environments.
+
+## Release provenance (v0.17)
+
+The release candidate workflow pins action commits and verifies exact main CI evidence, deterministic package bytes and signed GitHub build provenance before preparing a draft. Review and publish manually. See [release verification](docs/release.md). A digest or unsigned evidence file alone is not a publisher signature, and provenance does not certify code behavior or legal applicability.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.0 — preview
+- Added explicit version-specific prerelease draft requests and exact-run/attempt/commit required-job validation, reproducible CI artifact comparison, release-evidence manifest, and standalone verifier asset.
+- CI release gate produces GitHub signed build provenance, verifies expected repository/workflow/ref/source commit, creates a draft only, and compares downloaded draft assets. No automatic public or stable publication.
+- Pinned official CI actions to inspected full commit SHAs and added release candidate regression tests. External signing/upload results require confirmation from actual workflow execution.
+
 ## 0.16.0 — preview
 - Standardized generated CLI boundaries across all 34 standalone helpers and three official adapters. Bounded pre-parse byte reads, strict UTF-8, bounded JSON structure, reserved-key/nonfinite-number rejection, fixed non-echoing errors and output size checks.
 - Shared bounded report/workflow/evaluation input and MCP tree validation; strict UTF-8 decoding of NTS JSON responses. Existing standalone package layout and calculation fixtures are retained.

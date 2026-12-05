@@ -52,4 +52,5 @@ for(const p of ['scripts/hr-tax-reports.mjs','examples/reports/hr-review.json','
 for(const p of ['scripts/migrate.py','tests/install_migrate_test.py','docs/migration.md'])if(!existsSync(join(root,p)))errors.push('Missing migration asset '+p);
 for(const p of ['tests/install_archive_test.py','docs/unpacking.md'])if(!existsSync(join(root,p)))errors.push('Missing archive verification asset '+p);
 for(const p of ['scripts/json-boundary.mjs','scripts/standalone-entry.mjs','scripts/sync-standalone.mjs','tests/runtime-boundary.test.mjs','docs/runtime-safety.md'])if(!existsSync(join(root,p)))errors.push('Missing runtime safety asset '+p);
+for(const p of ['scripts/release_candidate.py','tests/release_candidate_test.py','docs/release.md'])if(!existsSync(join(root,p)))errors.push('Missing release candidate asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

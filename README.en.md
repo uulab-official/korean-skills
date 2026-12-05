@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.16.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.17.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -87,3 +87,7 @@ Inspect a single skill or aggregate archive with an explicitly provided trusted 
 ## Runtime boundaries (v0.16)
 
 All 34 standalone helpers and three official adapters use a synchronized bounded JSON CLI entry, strict UTF-8 decoding, bounded trees, reserved-key rejection, fixed non-echoing diagnostics and bounded emitted JSON. Root report/workflow/evaluation input and MCP tree checks share a boundary module. Run `npm run test:runtime` and `npm test`. [Runtime safety](docs/runtime-safety.md). The tighter byte limits are intentional preview compatibility changes; this is not a runtime sandbox.
+
+## Attested release candidates (v0.17)
+
+An explicit version-specific draft request gates exact-CI evidence, byte-identical rebuilds, signed GitHub build provenance, and a downloaded-draft asset comparison. The workflow prepares a prerelease draft only; a maintainer reviews and publishes it. CI Actions use pinned full commit SHAs. [Release verification](docs/release.md).

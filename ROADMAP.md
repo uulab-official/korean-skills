@@ -118,6 +118,12 @@
 - [x] Cross-platform synchronization and process-level regression definitions
 - [ ] Independent security, real client, domain and live deployment validation
 
+## 0.17.0 preview
+- [x] Exact CI evidence and deterministic release rebuild gate
+- [x] Version-scoped prerelease draft workflow, signed build provenance and asset comparison definitions
+- [x] Release evidence and standalone verification artifact, pinned CI action references
+- [ ] Confirm actual signed draft workflow success, then independently review and publish
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

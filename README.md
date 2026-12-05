@@ -6,9 +6,15 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.16.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.17.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.17 — 서명된 출처와 릴리스 검증
+
+명시적 버전별 요청에 대해 성공한 CI 빌드와 정확한 소스 재빌드를 대조하고 GitHub 서명 출처를 검증한 뒤 프리릴리스 초안을 준비한다. 실제 공개 전에 전체 첨부 파일을 다시 다운로드해 바이트를 비교한다. 모든 CI Actions는 확인한 커밋 SHA로 고정한다. 자동 안정판 승격은 없다.
+
+[릴리스 검증 및 배포 안내](docs/release.md) · [GitHub Releases](https://github.com/uulab-official/korean-skills/releases)
 
 ## v0.16 — 실행 경계 표준화 및 프로덕션 품질 게이트
 

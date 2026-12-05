@@ -31,10 +31,17 @@ Invalid = bundle.Invalid
 def read_json(path):
     return json.loads(bundle.checked_file(path))
 
-def request(root=ROOT):
-    row = read_json(root / "release-request.json")
+def request(root=ROOT, require_match=True):
+    path = root / 'release-request.json'
+    if not require_match and not path.exists():
+        return None
+    row = read_json(path)
     version, _ = bundle.load_catalog(root)
-    if row != {"schemaVersion": 1, "version": version, "channel": "preview", "action": "draft", "repository": REPO}:
+    if not isinstance(row, dict) or not isinstance(row.get("version"), str) or not bundle.VERSION.fullmatch(row["version"]) or row != {"schemaVersion": 1, "version": row["version"], "channel": "preview", "action": "draft", "repository": REPO}:
+        raise Invalid("Malformed preview draft request")
+    if row["version"] != version and not require_match:
+        return None
+    if row["version"] != version:
         raise Invalid("No matching explicit preview draft request")
     if read_json(root / "package.json").get("version") != version:
         raise Invalid("Package and catalog version mismatch")
@@ -156,6 +163,12 @@ def verify_assets(path):
                 "publisherAuthenticationPerformedByThisTool", "liveApiTestsVerified",
                 "modelEvaluationsVerified", "domainExpertReviewVerified", "productionHostingVerified"))):
         raise Invalid("Invalid release evidence metadata")
+    run_id, attempt, jobs = receipt.get("ciRunId"), receipt.get("ciRunAttempt"), receipt.get("requiredJobs")
+    if type(run_id) is not int or run_id < 1 or type(attempt) is not int or attempt < 1 or not isinstance(jobs, list) or len(jobs) != len(REQUIRED_JOBS):
+        raise Invalid("Invalid recorded CI coverage")
+    if ({j.get("name") for j in jobs} != REQUIRED_JOBS or len({j.get("id") for j in jobs}) != len(jobs)
+            or any(type(j.get("id")) is not int or j["id"] < 1 or j.get("conclusion") != "success" or set(j) != {"name", "id", "conclusion"} for j in jobs)):
+        raise Invalid("Invalid recorded CI jobs")
     version, rows = receipt.get("version"), receipt.get("assets")
     if not isinstance(version, str) or not bundle.VERSION.fullmatch(version) or not isinstance(rows, list) or len(rows) > bundle.MAX_SKILLS + 5:
         raise Invalid("Invalid release evidence asset list")
