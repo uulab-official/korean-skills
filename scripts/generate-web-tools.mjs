@@ -319,7 +319,7 @@ export const browserConfigs=[
 ];
 export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,configs){
  const byName=new Map(catalog.skills.map(s=>[s.name,s])),byFixture=new Map(fixtures.map(f=>[f.skill,f])),literal=v=>JSON.stringify(v);
- const allowed=new Set(["import {readFileSync} from 'node:fs';", "import {realpathSync} from 'node:fs';","import {resolve} from 'node:path';","import {pathToFileURL} from 'node:url';"]);
+ const allowed=new Set(["import {readSync,realpathSync} from 'node:fs';","import {readFileSync} from 'node:fs';", "import {realpathSync} from 'node:fs';","import {resolve} from 'node:path';","import {pathToFileURL} from 'node:url';"]);
  const compiled=[];
  for(const c of configs){
   const s=byName.get(c.name),f=byFixture.get(c.name);

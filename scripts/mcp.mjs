@@ -1,3 +1,4 @@
+import {safeJsonTree} from './json-boundary.mjs';
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 // Bounded local stdio MCP subset: no HTTP, network, shell, file-write tools,
@@ -19,20 +20,7 @@ const object=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 const validId=id=>typeof id==='string'&&id.length<=128||Number.isSafeInteger(id);
 function error(id,code,message,data){return {jsonrpc:'2.0',...(validId(id)?{id}:{}),error:{code,message,...(data===undefined?{}:{data})}};}
 function result(id,value,modern=false){return {jsonrpc:'2.0',id,result:modern?{resultType:'complete',...value,_meta:{[PREFIX+'serverInfo']:INFO}}:value};}
-function checkTree(value){
- const stack=[[value,0]];let count=0;
- while(stack.length){
-  const [v,depth]=stack.pop();if(++count>100000||depth>28)return false;
-  if(v&&typeof v==='object'){
-   for(const [k,x] of Object.entries(v)){
-    if(k==='__proto__'||k==='prototype'||k==='constructor')return false;
-    stack.push([x,depth+1]);
-    if(stack.length>100000)return false;
-   }
-  }
- }
- return true;
-}
+function checkTree(value){return safeJsonTree(value);}
 function execute(request){
  if(!object(request)||request.jsonrpc!=='2.0'||typeof request.method!=='string'||!checkTree(request)){
   return error(object(request)?request.id:undefined,-32600,'Invalid request');

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Offline evaluation packets and evidence-aware manual assessment.
 // Never invokes a model, opens evidence references, or declares independent verification.
-import {readFileSync,readSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
+import {readBoundedObject} from './json-boundary.mjs';
 import {realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
@@ -121,12 +122,7 @@ export function assess(suite,input){
  const byType=Object.fromEntries(TYPES.map(t=>[t,summarize(results.filter(r=>r.type===t))]));
  return {schemaVersion:1,version:suite.version,suiteHash:suite.suiteHash,run:metadata,scope:{fullSuite,totalScenarios:suite.cases.length,unselectedScenarios:suite.cases.length-selected.length},summary,bySkill,byType,results,allSelectedCriteriaPassed:summary.passed===summary.selected,fullSuiteReportedPass:fullSuite&&summary.passed===summary.selected,assessmentBasis:'reviewer-supplied-observations',modelEvaluationsExecutedByThisTool:false,evidenceReferencesVerified:false,sourceCommitVerified:false,independentCertification:false};
 }
-function stdinJson(){
- const chunks=[];let bytes=0;
- const buf=Buffer.alloc(8192);
- for(;;){const n=readSync(0,buf,0,buf.length,null);if(!n)break;bytes+=n;if(bytes>MAX_INPUT)fail('Assessment exceeds 2 MiB');chunks.push(Buffer.from(buf.subarray(0,n)));}
- try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{fail('Invalid assessment JSON');}
-}
+function stdinJson(){return readBoundedObject(MAX_INPUT);}
 function main(){
  const suite=loadSuite(),[cmd='summary',...args]=process.argv.slice(2);let result;
  if(cmd==='summary'&&!args.length)result=describeSuite(suite);

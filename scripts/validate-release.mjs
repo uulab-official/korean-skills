@@ -51,4 +51,5 @@ for(const p of ['tests/v12-tools.test.mjs','docs/hr-tax-tools.md'])if(!existsSyn
 for(const p of ['scripts/hr-tax-reports.mjs','examples/reports/hr-review.json','examples/reports/tax-prep-review.json','tests/hr-tax-reports.test.mjs','docs/hr-tax-reports.md'])if(!existsSync(join(root,p)))errors.push('Missing HR/tax report asset '+p);
 for(const p of ['scripts/migrate.py','tests/install_migrate_test.py','docs/migration.md'])if(!existsSync(join(root,p)))errors.push('Missing migration asset '+p);
 for(const p of ['tests/install_archive_test.py','docs/unpacking.md'])if(!existsSync(join(root,p)))errors.push('Missing archive verification asset '+p);
+for(const p of ['scripts/json-boundary.mjs','scripts/standalone-entry.mjs','scripts/sync-standalone.mjs','tests/runtime-boundary.test.mjs','docs/runtime-safety.md'])if(!existsSync(join(root,p)))errors.push('Missing runtime safety asset '+p);
 if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Release consistency: '+cat.skills.length+' skills, '+fixtures.length+' helper fixtures, '+evals.reduce((n,e)=>n+e.cases.length,0)+' evaluation specifications.');

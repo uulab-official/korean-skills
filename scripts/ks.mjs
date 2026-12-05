@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-import {readFileSync,readSync,existsSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import {readBoundedObject} from './json-boundary.mjs';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -16,12 +17,7 @@ function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
 function textRows(rows){for(const s of rows)console.log(s.name+'\t'+s.title+'\t'+(s.status==='helper-preview'?'helper':'workflow'));}
-function readInput(){
- const chunks=[],buf=Buffer.alloc(8192);let size=0;
- for(;;){const n=readSync(0,buf,0,buf.length,null);if(!n)break;size+=n;if(size>1000000)throw new Error('Input exceeds 1000000 bytes');chunks.push(Buffer.from(buf.subarray(0,n)));}
- let decoded;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));}catch{throw new Error('Input must be valid UTF-8');}
- return JSON.parse(decoded);
-}
+function readInput(){return readBoundedObject();}
 function run(){
  const [cmd='help',...args]=process.argv.slice(2);
  if(['help','--help','-h'].includes(cmd)){console.log(usage);return;}

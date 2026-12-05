@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {readFileSync} from 'node:fs';
-import {realpathSync} from 'node:fs';
+import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(m){throw new Error(m)}
@@ -19,4 +18,25 @@ function settlement(x){
  object(x);const expected=new Map(),actual=new Map(),tx=new Set();for(const v of list(x.expected,"expected")){object(v);const order=id(v.orderId,"orderId");if(expected.has(order))fail("Duplicate expected order");expected.set(order,int(v.won,"won"));}for(const v of list(x.transactions,"transactions")){object(v);unique(tx,id(v.transactionId,"transactionId"),"transaction");const order=id(v.orderId,"orderId");actual.set(order,(actual.get(order)??0n)+int(v.won,"won"));}let totalExpected=0n,totalActual=0n;const rows=[];const keys=[...new Set([...expected.keys(),...actual.keys()])].sort();for(const orderId of keys){const e=expected.get(orderId),a=actual.get(orderId);totalExpected+=e??0n;totalActual+=a??0n;const delta=(a??0n)-(e??0n);rows.push({orderId,expectedWon:e===undefined?null:number(e),actualWon:a===undefined?null:number(a),deltaWon:number(delta),state:e===undefined?"unexpected":a===undefined?"missing":delta===0n?"matched":delta>0n?"over":"under"});}return {rows,expectedWon:number(totalExpected),actualWon:number(totalActual),deltaWon:number(totalActual-totalExpected),unmatchedCount:rows.filter(v=>v.state!=="matched").length};
 }
 export const run=settlement;
-if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');process.stdout.write(JSON.stringify(run(JSON.parse(raw)),null,2)+'\n');}catch(e){console.error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Invalid input');process.exitCode=1;}}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
+ // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.
+ const errors=new WeakSet();
+ function stop(code,message){const e=new Error(code+': '+message);errors.add(e);throw e;}
+ function readInput(){
+  const chunks=[],buf=Buffer.alloc(8192);let size=0;
+  for(;;){let n;try{n=readSync(0,buf,0,Math.min(buf.length,1000001-size),null);}catch{stop('KS_INPUT_IO','Could not read stdin.');}if(!n)break;size+=n;if(size>1000000)stop('KS_INPUT_LIMIT','JSON exceeds 1000000 UTF-8 bytes.');chunks.push(Buffer.from(buf.subarray(0,n)));}
+  let raw;try{raw=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));}catch{stop('KS_INVALID_UTF8','Input must be valid UTF-8.');}
+  let value;try{value=JSON.parse(raw);}catch{stop('KS_INVALID_JSON','Input must be valid JSON.');}
+  if(!value||typeof value!=='object'||Array.isArray(value))stop('KS_INPUT_STRUCTURE','Expected a JSON object.');
+  const stack=[[value,0]];let count=0;
+  while(stack.length){const [v,depth]=stack.pop();if(++count>100000||depth>28)stop('KS_INPUT_STRUCTURE','JSON tree exceeds limits.');if(typeof v==='number'&&!Number.isFinite(v))stop('KS_INPUT_STRUCTURE','Non-finite number.');if(v&&typeof v==='object'){for(const k of Object.keys(v)){if(k==='__proto__'||k==='prototype'||k==='constructor')stop('KS_INPUT_STRUCTURE','Reserved property name.');stack.push([v[k],depth+1]);if(stack.length>100000)stop('KS_INPUT_STRUCTURE','JSON tree exceeds limits.');}}}
+  return value;
+ }
+ try{
+  if(process.argv.length!==2)stop('KS_USAGE','Provide a JSON object on stdin; see the skill guide.');
+  const result=run(readInput());
+  const output=JSON.stringify(result,null,2)+'\n';
+  if(Buffer.byteLength(output,'utf8')>8388608)stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');
+  process.stdout.write(output);
+ }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
+}

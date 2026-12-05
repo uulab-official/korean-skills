@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import {readFileSync} from 'node:fs';
-import {realpathSync} from 'node:fs';
+import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 function fail(message){throw new Error(message);}
@@ -15,6 +14,25 @@ function str(x,key,max=5000){if(typeof x!=="string"||!x.trim()||x.length>max)fai
 function currency(x){return int(x,"amount");}
 function koreanSearch(x){obj(x);const query=str(x.query,"query",200).normalize("NFC").toLowerCase().replace(/\s+/gu,"");const cho="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";const initial=s=>Array.from(s).map(c=>{const n=c.codePointAt(0)-0xac00;return n>=0&&n<11172?cho[Math.floor(n/588)]:c;}).join("");if(!query)fail("Empty normalized query");const mode=x.mode??"contains";if(!["contains","initial"].includes(mode))fail("Invalid search mode");const matches=[];for(const [index,v] of arr(x.items,"items").entries()){const text=str(v,"item").normalize("NFC").toLowerCase().replace(/\s+/gu,"");if((mode==="initial"?initial(text):text).includes(query))matches.push(index);}return {indices:matches};}
 export const run=koreanSearch;
-if(process.argv[1] && (()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
-  try{const raw=readFileSync(0,'utf8');if(raw.length>1000000)fail('Input too large');const result=run(JSON.parse(raw));process.stdout.write(JSON.stringify(result,null,2)+'\n');}catch(error){console.error(error instanceof SyntaxError?'Invalid JSON':error instanceof Error?error.message:'Invalid input');process.exitCode=1;}
+if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
+ // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.
+ const errors=new WeakSet();
+ function stop(code,message){const e=new Error(code+': '+message);errors.add(e);throw e;}
+ function readInput(){
+  const chunks=[],buf=Buffer.alloc(8192);let size=0;
+  for(;;){let n;try{n=readSync(0,buf,0,Math.min(buf.length,1000001-size),null);}catch{stop('KS_INPUT_IO','Could not read stdin.');}if(!n)break;size+=n;if(size>1000000)stop('KS_INPUT_LIMIT','JSON exceeds 1000000 UTF-8 bytes.');chunks.push(Buffer.from(buf.subarray(0,n)));}
+  let raw;try{raw=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));}catch{stop('KS_INVALID_UTF8','Input must be valid UTF-8.');}
+  let value;try{value=JSON.parse(raw);}catch{stop('KS_INVALID_JSON','Input must be valid JSON.');}
+  if(!value||typeof value!=='object'||Array.isArray(value))stop('KS_INPUT_STRUCTURE','Expected a JSON object.');
+  const stack=[[value,0]];let count=0;
+  while(stack.length){const [v,depth]=stack.pop();if(++count>100000||depth>28)stop('KS_INPUT_STRUCTURE','JSON tree exceeds limits.');if(typeof v==='number'&&!Number.isFinite(v))stop('KS_INPUT_STRUCTURE','Non-finite number.');if(v&&typeof v==='object'){for(const k of Object.keys(v)){if(k==='__proto__'||k==='prototype'||k==='constructor')stop('KS_INPUT_STRUCTURE','Reserved property name.');stack.push([v[k],depth+1]);if(stack.length>100000)stop('KS_INPUT_STRUCTURE','JSON tree exceeds limits.');}}}
+  return value;
+ }
+ try{
+  if(process.argv.length!==2)stop('KS_USAGE','Provide a JSON object on stdin; see the skill guide.');
+  const result=run(readInput());
+  const output=JSON.stringify(result,null,2)+'\n';
+  if(Buffer.byteLength(output,'utf8')>8388608)stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');
+  process.stdout.write(output);
+ }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
 }
