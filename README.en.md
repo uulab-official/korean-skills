@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.14.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.15.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -79,3 +79,7 @@ Five local report types now include multi-employee leave/severance review and ye
 ## Portable install and version staging (v0.14)
 
 The aggregate ZIP includes the offline installer and migration planner. Compare a trusted previous release with the installed files and stage the reviewed selection in a new directory using the plan hash. No in-place changes, merging, activation, or credential use. See [migration guide](docs/migration.md).
+
+## Verified archive inspection and extraction (v0.15)
+
+Inspect a single skill or aggregate archive with an explicitly provided trusted SHA-256, validate its bounded regular UTF-8 entries, catalog and expected layout, and extract only to a new directory. No network, automatic execution, overwrites, or publisher authentication. See [archive guide](docs/unpacking.md).

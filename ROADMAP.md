@@ -104,6 +104,13 @@
 - [x] Regression coverage for original preservation, scope, stale plans and extracted installer
 - [ ] Verify real client migration and activation paths independently
 
+## 0.15.0 preview
+- [x] Single ZIP inspection and verified exclusive extraction, no checkout needed
+- [x] Shared bounded archive validation, path collision and Windows device-name checks
+- [x] Aggregate catalog/pack/skill/license checks and standalone/aggregate digest parity
+- [x] Cross-platform regression definitions for invalid and real release archives
+- [ ] Signed publisher identity and independent client validation
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

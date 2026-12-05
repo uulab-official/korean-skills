@@ -47,3 +47,7 @@ CI의 bundle 작업은 Node 및 HWPX 테스트 성공을 전제로 생성 및 �
 ## v0.14 압축 해제 후 오프라인 설치
 
 전체 ZIP에 설치 및 버전 이전 도구가 포함된다. 압축을 해제하고 `python scripts/install.py plan --dest /path/to/skills --pack app-launch`로 준비한 뒤 명시적 apply/verify를 사용한다. [설치](install.md) · [버전 이전](migration.md). 전체 ZIP 추출 후 실제 installer 프로세스를 검증하는 회귀 테스트를 포함한다.
+
+## v0.15 ZIP 하나만 검사하고 추출하기
+
+`python scripts/bundle.py inspect --archive <zip> --sha256 <expected-sha256>` 및 `extract --archive <zip> --sha256 <expected-sha256> --dest <new-folder>`를 지원한다. 신뢰된 해당 릴리스 검증기와 외부에서 확인한 해시를 사용한다. 검증 전 파일을 쓰지 않고 허용 구조만 새 폴더에 추출한다. [검사 및 추출 가이드](unpacking.md).

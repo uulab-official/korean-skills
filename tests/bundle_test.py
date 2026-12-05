@@ -113,8 +113,8 @@ class BundleTests(unittest.TestCase):
             manifest = bundle.build(ROOT, dest)
             bundle.verify(dest)
             runtime = temp / "aggregate"
-            with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
-                z.extractall(runtime)
+            aggregate = next(row for row in manifest["archives"] if row["skill"] is None)
+            bundle.extract_archive(dest / aggregate["file"], aggregate["sha256"], runtime)
             cli = subprocess.run(["node", "scripts/ks.mjs", "search", "kr-korean-currency", "--json"],
                                  cwd=runtime, capture_output=True, timeout=20)
             self.assertEqual(cli.returncode, 0, cli.stderr)

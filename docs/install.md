@@ -26,3 +26,7 @@ python scripts/install.py plan --dest /path/to/skills --skill kr-korean-csv --pa
 ## v0.14 전체 선택 및 버전 이전
 
 전체 ZIP을 압축 해제한 폴더에서도 동일한 설치 도구를 실행할 수 있다. `python scripts/install.py plan --dest /path/to/skills --all`은 전체 스킬을 선택한다. `apply` 및 `verify`도 같은 옵션을 지원한다. 기존 설치를 교체할 때는 [비파괴 버전 이전 가이드](migration.md)의 plan/stage를 사용한다. 기존 폴더와 사용자 수정 파일을 그대로 남기고 선택한 신규 스킬만 별도 폴더에 복사한다.
+
+## v0.15 검증 후 설치
+
+개별/전체 ZIP 하나를 받을 때는 신뢰된 SHA-256을 확인하고 [ZIP 검사·추출 가이드](unpacking.md)의 명시적 검사 및 새 폴더 추출 명령을 사용한다. 전체 ZIP에서 설치 도구를 실행하기 전에 코드 내용을 검토한다.

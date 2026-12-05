@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.0 — preview
+- Added single-archive SHA-256 inspection and exclusive extraction from a validated bounded snapshot; works with only the trusted bundle verifier script.
+- Shared strict ZIP validation for release verification and extraction: regular UTF-8 files, path/size/count limits, Windows reserved names, case-insensitive directory and file conflicts, required catalog/pack/skill layout and license equality.
+- Bounded release verification and per-file SHA-256 parity across standalone and aggregate archives; malformed archives and wrong hashes rejected before extraction.
+- Cross-platform malicious-archive, actual bundle, isolated verifier and existing directory tests. No signature, runtime sandbox or source-authentication claims.
+
 ## 0.14.0 — preview
 - Portable aggregate ZIP includes offline installation and migration tools; supports explicit full-library selection and matching per-skill license copies.
 - Non-destructive migration plan compares previous source, installed skills and current source; reports additions, removals, modifications, conflicts and omitted entries. Plan-hash-bound staging copies only selected skills into a new directory and verifies them.

@@ -6,9 +6,20 @@
 
 한국의 개발·사업·법률·행정·세무·노무·셀러·생활·문서 업무를 위한 오픈소스 스킬 모음.
 
-**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.14.0 Preview**
+**74개 스킬 · 34개 독립 Node.js 실행 도구 · 공식 API 어댑터 3종 · HWPX 도구 · 7개 분야 · v0.15.0 Preview**
 
 [English](README.en.md) · [전체 카탈로그](docs/catalog.md) · [로컬 도구](docs/local-tools.md) · [CLI 사용법](docs/cli.md)
+
+## v0.15 — 검증된 ZIP 검사 및 안전한 추출
+
+개별 스킬 또는 전체 ZIP을 하나만 내려받아도 명시적으로 제공한 SHA-256과 내부 구조를 검증할 수 있다. 악성 경로, 특수 파일, Windows 예약 이름, 대소문자 및 파일/디렉터리 충돌, 잘못된 카탈로그·라이선스·업무 팩을 거부한다. 검증한 파일만 신규 폴더에 추출하고 실행하지 않는다.
+
+```sh
+python scripts/bundle.py inspect --archive kr-korean-currency.zip --sha256 <expected-sha256>
+python scripts/bundle.py extract --archive kr-korean-currency.zip --sha256 <expected-sha256> --dest verified-skill
+```
+
+[ZIP 검사·추출 가이드](docs/unpacking.md). 해시는 별도 신뢰 경로로 확인해야 하며 디지털 서명이나 코드 안전성 인증이 아니다.
 
 ## v0.14 — 오프라인 배포 및 안전한 버전 이전
 
