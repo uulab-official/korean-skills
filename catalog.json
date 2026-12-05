@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "language": "ko-KR",
   "skills": [
     {
@@ -14,6 +14,14 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "폐업 신고",
+        "사업 정리",
+        "사업자 폐업",
+        "잔여 재고 정리",
+        "가게 문 닫기",
+        "폐업"
       ]
     },
     {
@@ -27,7 +35,15 @@
         "https://www.nts.go.kr/",
         "https://www.hometax.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "사업자번호 형식",
+        "사업자등록번호 표기",
+        "사업자번호 마스킹",
+        "사업자번호 자리수",
+        "사업자번호 하이픈",
+        "사업자번호 형식 검사"
+      ]
     },
     {
       "name": "kr-business-plan",
@@ -41,6 +57,13 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "사업계획서",
+        "창업 계획서",
+        "투자 제안서",
+        "수익 모델 설계",
+        "사업 모델 검증"
       ]
     },
     {
@@ -56,7 +79,16 @@
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "손익분기점",
+        "손익분기 수량",
+        "사업 손익",
+        "공헌이익 계산",
+        "고정비 회수",
+        "계획 손익",
+        "BEP"
+      ]
     },
     {
       "name": "kr-business-registration",
@@ -70,6 +102,13 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "사업자등록",
+        "개인사업자 등록",
+        "사업 시작 신고",
+        "사업자등록 준비서류",
+        "홈택스 사업자 신청"
       ]
     },
     {
@@ -88,7 +127,16 @@
         "runtime": "node",
         "mode": "official-read-only",
         "keyEnv": "NTS_SERVICE_KEY"
-      }
+      },
+      "aliases": [
+        "사업자 상태 조회",
+        "휴폐업 조회",
+        "휴업 여부",
+        "폐업 여부",
+        "사업자등록 상태",
+        "거래처 상태 확인",
+        "국세청 상태조회"
+      ]
     },
     {
       "name": "kr-corporation-setup",
@@ -102,6 +150,14 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "법인 설립",
+        "공동창업 지분",
+        "법인 등기",
+        "주식회사 설립",
+        "법인 자본금",
+        "정관 작성 준비"
       ]
     },
     {
@@ -116,6 +172,14 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "정부지원사업",
+        "지원사업 신청",
+        "창업 지원금",
+        "지원사업 공고",
+        "정부 사업 공고",
+        "K-Startup 신청"
       ]
     },
     {
@@ -130,6 +194,13 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "업종코드",
+        "업태 종목",
+        "산업분류 코드",
+        "사업자 업종",
+        "업종 분류"
       ]
     },
     {
@@ -145,7 +216,14 @@
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "견적서",
+        "견적 금액",
+        "견적 공급가",
+        "견적 계산",
+        "제안 견적"
+      ]
     },
     {
       "name": "kr-trademark-prep",
@@ -159,6 +237,13 @@
         "https://www.nts.go.kr/",
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
+      ],
+      "aliases": [
+        "상표 출원",
+        "상표 등록",
+        "선행 상표",
+        "브랜드 상표",
+        "키프리스 상표"
       ]
     },
     {
@@ -174,7 +259,14 @@
         "https://www.k-startup.go.kr/",
         "https://www.bizinfo.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "거래명세서",
+        "거래 명세",
+        "납품 명세",
+        "납품 반품 품목",
+        "거래 증빙 명세"
+      ]
     },
     {
       "name": "kr-auth-integration",
@@ -187,6 +279,14 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "국내 인증 통합",
+        "소셜 로그인 통합",
+        "로그인 공급자",
+        "계정 연결 정책",
+        "중복 계정 처리",
+        "인증 통합 설계"
       ]
     },
     {
@@ -201,7 +301,15 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "동의 이력",
+        "동의 철회",
+        "동의 이벤트",
+        "동의 버전",
+        "동의 상태 재구성",
+        "목적별 동의"
+      ]
     },
     {
       "name": "kr-kakao-login",
@@ -214,6 +322,13 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "카카오 로그인",
+        "카카오 OAuth",
+        "카톡 로그인",
+        "카카오 콜백",
+        "카카오 소셜 로그인"
       ]
     },
     {
@@ -228,7 +343,14 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "한국어 검색",
+        "한글 초성 검색",
+        "초성 검색",
+        "자모 검색",
+        "한국어 검색 인덱스"
+      ]
     },
     {
       "name": "kr-naver-login",
@@ -241,6 +363,12 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "네이버 로그인",
+        "네이버 OAuth",
+        "네이버 콜백",
+        "네이버 소셜 로그인"
       ]
     },
     {
@@ -254,6 +382,13 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "PASS 본인확인",
+        "패스 인증",
+        "휴대폰 본인확인",
+        "본인 인증 연동",
+        "연령 확인 연동"
       ]
     },
     {
@@ -267,6 +402,15 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "국내 결제 연동",
+        "PG 결제",
+        "결제 웹훅",
+        "결제 중복 방지",
+        "토스페이먼츠",
+        "포트원 결제",
+        "결제 환불 연동"
       ]
     },
     {
@@ -281,7 +425,15 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "개인정보 마스킹",
+        "연락처 마스킹",
+        "주민번호 가리기",
+        "전화번호 가리기",
+        "계좌번호 마스킹",
+        "개인정보 가리기"
+      ]
     },
     {
       "name": "kr-pii-security",
@@ -295,7 +447,16 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "개인정보 접근권한",
+        "개인정보 조회 이력",
+        "식별정보 열람",
+        "필드별 권한",
+        "원문 열람 권한",
+        "권한 정책 시뮬레이션",
+        "개인정보 조회 사유"
+      ]
     },
     {
       "name": "kr-privacy-audit",
@@ -309,7 +470,16 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "개인정보 코드 점검",
+        "소스코드 개인정보",
+        "개인정보 로그 검사",
+        "개인정보 코드 검사",
+        "개인정보 점검",
+        "개인정보 외부 전송 단서",
+        "개인정보 로그"
+      ]
     },
     {
       "name": "kr-road-address",
@@ -322,6 +492,13 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "도로명주소",
+        "주소 검색 API",
+        "지번 주소",
+        "우편번호 연동",
+        "한국 주소 검색"
       ]
     },
     {
@@ -336,7 +513,15 @@
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "서비스 출시 점검",
+        "앱 출시 체크리스트",
+        "출시 준비",
+        "앱스토어 심사 준비",
+        "서비스 출시 검토",
+        "웹서비스 출시"
+      ]
     },
     {
       "name": "kr-web-accessibility",
@@ -349,6 +534,14 @@
         "https://www.pipc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.privacy.go.kr/"
+      ],
+      "aliases": [
+        "웹 접근성",
+        "키보드 접근성",
+        "명도 대비",
+        "대체 텍스트",
+        "접근성 점검",
+        "KWCAG"
       ]
     },
     {
@@ -362,6 +555,13 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "품의서",
+        "구매 품의",
+        "결재 요청서",
+        "구매 승인 요청",
+        "지출 품의"
       ]
     },
     {
@@ -375,6 +575,14 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "비즈니스 경어체",
+        "정중한 업무 문장",
+        "거래처 존댓말",
+        "업무 높임말",
+        "정중하게 고쳐",
+        "업무 톤"
       ]
     },
     {
@@ -388,6 +596,13 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "경력기술서",
+        "경력 기술",
+        "프로젝트 경력",
+        "이직 경력 정리",
+        "직무 성과 정리"
       ]
     },
     {
@@ -401,6 +616,15 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "축의 문구",
+        "조의 문구",
+        "결혼 축하 메시지",
+        "결혼 축하 문구",
+        "부고 위로",
+        "축하 문구",
+        "조문 문구"
       ]
     },
     {
@@ -414,6 +638,13 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "HWPX",
+        "한글 양식",
+        "한컴 양식",
+        "한글 템플릿",
+        "HWPX 치환"
       ]
     },
     {
@@ -427,6 +658,13 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "기안서",
+        "내부 기안",
+        "내부 보고서 초안",
+        "사내 업무 개선안",
+        "기안 초안"
       ]
     },
     {
@@ -439,7 +677,15 @@
       "sources": [
         "https://www.data.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "한국어 CSV",
+        "한글 CSV",
+        "CSV 검증",
+        "CSV 파싱",
+        "CSV 수식 위험",
+        "UTF-8 BOM"
+      ]
     },
     {
       "name": "kr-korean-currency",
@@ -451,7 +697,15 @@
       "sources": [
         "https://www.korean.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "원화 표기",
+        "만억 단위",
+        "원화 금액 표기",
+        "한국식 금액",
+        "천 단위 표기",
+        "한글 금액 표시"
+      ]
     },
     {
       "name": "kr-korean-proofread",
@@ -464,6 +718,13 @@
         "https://www.korean.go.kr/",
         "https://www.gov.kr/",
         "https://www.hancom.com/"
+      ],
+      "aliases": [
+        "맞춤법",
+        "띄어쓰기",
+        "문장 부호 검수",
+        "오탈자",
+        "문장 교정"
       ]
     },
     {
@@ -478,7 +739,14 @@
         "https://www.gov.kr/",
         "https://www.hancom.com/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "공문",
+        "공문서",
+        "자료 제출 요청",
+        "외부 기관 공문",
+        "A4 공문"
+      ]
     },
     {
       "name": "kr-annual-leave",
@@ -492,6 +760,14 @@
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
+      ],
+      "aliases": [
+        "연차 계산",
+        "연차 일수",
+        "연차휴가",
+        "출근율 연차",
+        "남은 연차",
+        "연차"
       ]
     },
     {
@@ -506,6 +782,13 @@
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
+      ],
+      "aliases": [
+        "근로계약서",
+        "직원 채용 계약",
+        "근로 조건 계약",
+        "근로계약 초안",
+        "고용 계약서"
       ]
     },
     {
@@ -520,6 +803,13 @@
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
+      ],
+      "aliases": [
+        "종합소득세",
+        "종소세",
+        "종합소득세 증빙",
+        "소득세 신고 준비",
+        "경비 자료 정리"
       ]
     },
     {
@@ -535,7 +825,15 @@
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "급여명세서",
+        "급여 지급액",
+        "급여 공제 합산",
+        "실지급액",
+        "차인 지급액",
+        "급여명세"
+      ]
     },
     {
       "name": "kr-severance-estimate",
@@ -549,6 +847,13 @@
         "https://www.hometax.go.kr/",
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
+      ],
+      "aliases": [
+        "퇴직금",
+        "퇴직급여",
+        "평균임금 퇴직금",
+        "퇴사 정산 준비",
+        "퇴직금 예상"
       ]
     },
     {
@@ -564,7 +869,15 @@
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "세무 일정",
+        "신고 일정",
+        "세금 캘린더",
+        "세무 마감",
+        "ICS 일정",
+        "세무 달력"
+      ]
     },
     {
       "name": "kr-vat-estimate",
@@ -579,7 +892,14 @@
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "부가세",
+        "부가가치세",
+        "매출 매입 세액",
+        "매입세액 공제",
+        "부가세 예상"
+      ]
     },
     {
       "name": "kr-withholding-estimate",
@@ -594,7 +914,14 @@
         "https://www.moel.go.kr/",
         "https://www.law.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "원천징수",
+        "원천세",
+        "지급액 세금 공제",
+        "국세 지방세 공제",
+        "프리랜서 세금 공제"
+      ]
     },
     {
       "name": "kr-certified-mail",
@@ -608,6 +935,12 @@
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
+      ],
+      "aliases": [
+        "내용증명",
+        "지급 요청 우편",
+        "이행 촉구 서면",
+        "내용증명 초안"
       ]
     },
     {
@@ -622,6 +955,13 @@
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
+      ],
+      "aliases": [
+        "소비자 분쟁",
+        "상품 하자 분쟁",
+        "소비자원 분쟁",
+        "환불 분쟁",
+        "판매자 분쟁 대응"
       ]
     },
     {
@@ -636,6 +976,14 @@
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
+      ],
+      "aliases": [
+        "계약서 검토",
+        "계약 조항 위험",
+        "위약금 조항",
+        "계약서 위험",
+        "계약서 점검",
+        "계약 해제 조항"
       ]
     },
     {
@@ -651,7 +999,14 @@
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "증거자료 정리",
+        "증거 타임라인",
+        "증거 목록",
+        "증거 해시",
+        "사건 증빙 정리"
+      ]
     },
     {
       "name": "kr-law-diff",
@@ -666,7 +1021,14 @@
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "법령 개정 비교",
+        "신구 조문",
+        "법령 조문 비교",
+        "개정 전후 비교",
+        "법령 변경점"
+      ]
     },
     {
       "name": "kr-law-search",
@@ -684,7 +1046,14 @@
         "runtime": "node",
         "mode": "official-read-only",
         "keyEnv": "LAW_API_OC"
-      }
+      },
+      "aliases": [
+        "법령 검색",
+        "법제처 법령",
+        "현행법령 목록",
+        "국가법령정보 검색",
+        "법령명 검색"
+      ]
     },
     {
       "name": "kr-payment-order",
@@ -698,6 +1067,12 @@
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
+      ],
+      "aliases": [
+        "지급명령",
+        "법원 지급명령",
+        "미지급 채권 신청",
+        "지급명령 신청"
       ]
     },
     {
@@ -713,7 +1088,13 @@
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "개인정보처리방침",
+        "프라이버시 정책",
+        "privacy policy",
+        "개인정보 보유 정책"
+      ]
     },
     {
       "name": "kr-source-evidence",
@@ -726,7 +1107,15 @@
         "https://www.law.go.kr/",
         "https://www.data.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "출처 적용일",
+        "근거 자료 유효기간",
+        "출처 적용기간",
+        "출처 확인일",
+        "출처 유효성 검토",
+        "공식 출처 적용"
+      ]
     },
     {
       "name": "kr-terms-of-service",
@@ -740,6 +1129,13 @@
         "https://www.scourt.go.kr/",
         "https://www.pipc.go.kr/",
         "https://www.ftc.go.kr/"
+      ],
+      "aliases": [
+        "이용약관",
+        "서비스 약관",
+        "구독 약관",
+        "서비스 이용 조건",
+        "terms of service"
       ]
     },
     {
@@ -755,7 +1151,14 @@
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "중개보수",
+        "중개수수료",
+        "복비",
+        "부동산 중개료",
+        "중개수수료 상한"
+      ]
     },
     {
       "name": "kr-business-days",
@@ -768,7 +1171,16 @@
         "https://www.data.go.kr/data/15012690/openapi.do",
         "https://www.law.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "업무일수",
+        "영업일 계산",
+        "근무일수",
+        "평일 계산",
+        "휴무일 제외",
+        "업무일 계산",
+        "주말 제외"
+      ]
     },
     {
       "name": "kr-car-cost",
@@ -783,7 +1195,15 @@
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "자동차 유지비",
+        "차량 유지비",
+        "연료비 계산",
+        "전기차 충전비",
+        "자동차 감가",
+        "연간 차량 비용"
+      ]
     },
     {
       "name": "kr-household-budget",
@@ -798,7 +1218,15 @@
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "가계 예산",
+        "생활비",
+        "가계부",
+        "월 수입 지출",
+        "저축 잔액",
+        "월 생활비"
+      ]
     },
     {
       "name": "kr-jeonse-risk",
@@ -812,6 +1240,14 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "aliases": [
+        "전세 위험",
+        "전세 사기",
+        "보증금 위험",
+        "선순위 채권",
+        "전세 보증보험",
+        "전세 위험 신호"
       ]
     },
     {
@@ -825,7 +1261,15 @@
         "https://www.gov.kr/",
         "https://www.k-startup.go.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "KST 마감",
+        "한국 시간 변환",
+        "남은 시간 계산",
+        "마감 시각",
+        "한국 시간 마감",
+        "시간대 비교"
+      ]
     },
     {
       "name": "kr-lease-review",
@@ -839,6 +1283,14 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "aliases": [
+        "전월세 계약",
+        "임대차 계약",
+        "월세 계약서",
+        "임대인 권한",
+        "보증금 반환 특약",
+        "전세 계약서 검토"
       ]
     },
     {
@@ -853,6 +1305,13 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "aliases": [
+        "이사 체크리스트",
+        "이사 준비",
+        "전입 준비",
+        "이사 일정",
+        "주소 이전 준비"
       ]
     },
     {
@@ -870,7 +1329,15 @@
         "runtime": "node",
         "mode": "official-read-only",
         "keyEnv": "KASI_SERVICE_KEY"
-      }
+      },
+      "aliases": [
+        "공휴일 조회",
+        "공휴일 목록",
+        "대체공휴일 조회",
+        "특일 정보",
+        "공식 휴일 API",
+        "한국 공휴일"
+      ]
     },
     {
       "name": "kr-wedding-plan",
@@ -884,6 +1351,14 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "aliases": [
+        "결혼 준비",
+        "결혼식 예산",
+        "예식장 계약",
+        "웨딩 일정",
+        "하객 준비",
+        "결혼식 준비"
       ]
     },
     {
@@ -898,6 +1373,14 @@
         "https://www.law.go.kr/",
         "https://www.molit.go.kr/",
         "https://www.bokjiro.go.kr/"
+      ],
+      "aliases": [
+        "복지 지원",
+        "복지 수급 자격",
+        "복지 혜택",
+        "지원 대상 확인",
+        "가구 소득 지원",
+        "복지 자격"
       ]
     },
     {
@@ -911,6 +1394,12 @@
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
+      ],
+      "aliases": [
+        "쿠팡 상품 등록",
+        "쿠팡 등록",
+        "쿠팡 옵션",
+        "쿠팡 윙"
       ]
     },
     {
@@ -925,7 +1414,14 @@
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "전자상거래 점검",
+        "온라인 판매 종합 점검",
+        "쇼핑몰 준법",
+        "온라인 판매 체크리스트",
+        "판매자 증빙"
+      ]
     },
     {
       "name": "kr-inventory-analysis",
@@ -939,7 +1435,16 @@
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "재고 분석",
+        "발주량",
+        "안전재고",
+        "재고 보충",
+        "재고 포지션",
+        "발주점",
+        "리드타임 재고"
+      ]
     },
     {
       "name": "kr-kc-certification",
@@ -952,6 +1457,13 @@
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
+      ],
+      "aliases": [
+        "KC 인증",
+        "KC 마크",
+        "제품 안전 인증",
+        "전기용품 인증",
+        "안전확인 대상"
       ]
     },
     {
@@ -965,6 +1477,13 @@
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
+      ],
+      "aliases": [
+        "상품 상세페이지",
+        "제품 상세 문구",
+        "상품 설명 작성",
+        "상세페이지 문구",
+        "상품 소개 문구"
       ]
     },
     {
@@ -979,7 +1498,14 @@
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "상품정보제공고시",
+        "상품 고시",
+        "상품정보 고시",
+        "고시 항목 누락",
+        "필수 고시 항목"
+      ]
     },
     {
       "name": "kr-return-policy",
@@ -992,6 +1518,14 @@
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
+      ],
+      "aliases": [
+        "반품 정책",
+        "교환 반품",
+        "반품 교환 정책",
+        "청약철회 정책",
+        "환불 정책",
+        "반품 배송비"
       ]
     },
     {
@@ -1006,7 +1540,17 @@
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "판매 마진",
+        "쇼핑몰 마진",
+        "스마트스토어 마진",
+        "쿠팡 수수료",
+        "상품당 마진",
+        "플랫폼 수수료",
+        "판매 이익",
+        "셀러 수익"
+      ]
     },
     {
       "name": "kr-settlement-reconcile",
@@ -1020,7 +1564,16 @@
         "https://wing.coupang.com/",
         "https://docs.tosspayments.com/"
       ],
-      "helper": "scripts/run.mjs"
+      "helper": "scripts/run.mjs",
+      "aliases": [
+        "정산 대사",
+        "정산 차이",
+        "정산 불일치",
+        "실정산액",
+        "정산 누락",
+        "PG 정산",
+        "입금액 대사"
+      ]
     },
     {
       "name": "kr-smartstore-listing",
@@ -1033,6 +1586,12 @@
         "https://www.ftc.go.kr/",
         "https://www.law.go.kr/",
         "https://www.safetykorea.kr/"
+      ],
+      "aliases": [
+        "스마트스토어 상품 등록",
+        "네이버 상품 등록",
+        "스마트스토어 등록",
+        "스마트스토어 옵션"
       ]
     }
   ]
