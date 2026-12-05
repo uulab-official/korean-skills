@@ -1,6 +1,6 @@
 {
   "name": "@uulab/korean-skills",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -37,7 +37,8 @@
     "verify:site": "node scripts/verify-site.mjs --dir site-dist",
     "test:site-verify": "node --test tests/site-verify.test.mjs",
     "verify:live": "node scripts/verify-live-site.mjs",
-    "test:live-site": "node --test tests/live-site.test.mjs"
+    "test:live-site": "node --test tests/live-site.test.mjs",
+    "test:promotion": "node --test tests/site-promotion.test.mjs"
   },
   "license": "Apache-2.0"
 }

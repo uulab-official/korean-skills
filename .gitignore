@@ -14,3 +14,8 @@ __pycache__/
 /dist/
 
 /site-dist/
+
+/site-production/
+/site-production-test/
+/production-candidate/
+/live-verification/

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0 — preview
+- Added a distinct production-origin static build, exact CI artifact rebuild check, signed promotion receipt and attempt-specific production artifact.
+- Release drafting now requires 12 prerequisite jobs, including the production artifact provenance job; existing ZIP assets remain unchanged in structure.
+- Manual Pages direct-upload workflow pins Wrangler action/version, requires exact successful main CI and explicit origin confirmation, checks Pages configuration and unresolved builds without modifying them, and verifies public bytes/headers after upload.
+- Added promotion identity, artifact tamper, configuration and read-only preflight regression tests. Credentials, environment approval and live publication require separate operator action; no automatic rollback.
+
 ## 0.20.0 — preview
 - Added a genuine static 404 page and extensionless Pages canonical URLs, excluding the error page from the sitemap; 90 content pages plus one error page.
 - Read-only live verification against trusted rebuild bytes, full expected public asset coverage, MIME and security headers, canonical redirects, 404 and manifest recheck. Bounded requests, concurrency, timeouts and body limits.

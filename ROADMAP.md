@@ -141,6 +141,12 @@
 - [x] Read-only live verification workflow and synthetic response tests
 - [ ] Successful actual Pages deployment and independent live browser checks
 
+## 0.21.0 preview
+- [x] Exact production-origin CI build and signed promotion artifact definition
+- [x] Required release gate and scoped manual Pages promotion workflow
+- [x] Read-only project/pending-deployment preflight and promotion regression definitions
+- [ ] Confirm current production artifact signature, configured credentials, terminal prior builds and successful live promotion
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

@@ -59,6 +59,16 @@ jobs:
           path: site-dist/
           if-no-files-found: error
           retention-days: 30
+      - name: Build exact production origin
+        run: node scripts/build-site.mjs --out site-production --base-url https://korean-skills.pages.dev/
+      - run: node scripts/verify-site.mjs --dir site-production --base-url https://korean-skills.pages.dev/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.repository == 'uulab-official/korean-skills' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: korean-skills-site-production-build-${{ github.run_attempt }}
+          path: site-production/
+          if-no-files-found: error
+          retention-days: 30
   bundle:
     needs: [test, hwpx, browser]
     runs-on: ubuntu-latest
@@ -99,8 +109,55 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  release_candidate:
+  production_site:
     needs: [test, hwpx, browser, bundle]
+    if: github.repository == 'uulab-official/korean-skills' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Verify the exact production browser artifact and bind CI identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir production-candidate
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "korean-skills-site-production-build-$GITHUB_RUN_ATTEMPT" --dir production-candidate/site
+          node scripts/site-promotion.mjs prepare --dir production-candidate --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        id: site-attestation
+        with:
+          subject-path: production-candidate/promotion.json
+      - name: Verify site promotion provenance
+        shell: bash
+        env:
+          PROOF: ${{ steps.site-attestation.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          cp -- "$PROOF" production-candidate/provenance.sigstore.jsonl
+          gh attestation verify production-candidate/promotion.json --bundle production-candidate/provenance.sigstore.jsonl --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          node scripts/site-promotion.mjs verify --dir production-candidate --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: korean-skills-production-site-${{ github.run_attempt }}
+          path: production-candidate/
+          if-no-files-found: error
+          retention-days: 30
+
+  release_candidate:
+    needs: [test, hwpx, browser, bundle, production_site]
     if: github.repository == 'uulab-official/korean-skills' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/release-preview.yml
     with:

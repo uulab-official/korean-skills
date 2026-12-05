@@ -1,4 +1,4 @@
-# 공개 웹사이트 빌드 및 배포 (v0.20 Preview)
+# 공개 웹사이트 빌드 및 배포 (v0.21 Preview)
 
 Korean Skills의 공개용 정적 웹사이트는 74개 스킬 상세 페이지, 7개 분야, 7개 업무 팩, 메인 카탈로그, 10개 계산기를 제공하는 통합 실행 화면를 제공한다. Node.js 22+만으로 소스를 생성하며 서버 런타임·데이터베이스·로그인·분석 스크립트가 필요하지 않다.
 
@@ -17,7 +17,7 @@ npm run build:site
 
 ## 운영 배포
 
-사용자가 실제로 관리하고 승인한 HTTPS 주소를 입력해야 canonical, Open Graph URL 및 sitemap.xml이 생성되고 색인이 허용된다. 운영 도메인은 저장소에 하드코딩하지 않는다.
+사용자가 실제로 관리하고 승인한 HTTPS 주소를 입력해야 canonical, Open Graph URL 및 sitemap.xml이 생성되고 색인이 허용된다. 일반 빌드에는 운영 도메인을 기본값으로 넣지 않는다. 전용 Pages 운영 승격 워크플로는 승인된 korean-skills.pages.dev 주소만 대상으로 고정한다.
 
 ```sh
 # 아래 example.com은 실제 서비스 주소가 아니다. 승인된 주소로 교체한다.
@@ -61,3 +61,28 @@ npm run verify:live -- --base-url https://korean-skills.pages.dev/
 요청은 최대 4개 병렬, 요청별 10초와 전체 180초 타임아웃, 파일별 2MiB 및 전체 32MiB의 신뢰된 빌드 크기 제한을 적용한다. 비밀 헤더, 쿠키, 개인 입력값을 보내지 않는다. 운영자 승인 HTTPS 주소를 명시해야 하며 자동 외부 호출은 하지 않는다. GitHub Actions의 **Verify live Korean Skills site**를 수동으로 실행해 동일한 검사를 할 수 있다. 결과가 실패하면 배포 버전, URL 라우팅, 캐시 및 헤더 정책을 확인한다. 이 검사는 단일 관측 지점에서 예상 자산의 응답을 확인할 뿐 전 세계 가용성, 임의의 미등록 파일 부재, 실제 브라우저 사용자 상호작용 또는 서명된 호스트 출처를 보증하지 않는다. CI에서 실행하는 합성 HTTP 응답 시험은 실제 사이트 배포 성공과 다르다.
 
 [Cloudflare Pages URL 및 404 동작](https://developers.cloudflare.com/pages/configuration/serving-pages/) · [헤더 규칙](https://developers.cloudflare.com/pages/configuration/headers/)
+
+## v0.21 CI에서 검증한 파일 그대로 운영에 승격
+
+Git 연결된 기존 Pages 프로젝트도 자동 배포를 비활성화한 상태에서 Wrangler로 직접 업로드할 수 있다. 프로젝트 유형을 바꾸거나 다른 호스트를 생성할 필요가 없다. 이번 경로는 호스트의 Git 복제/빌드 단계와 독립적으로 동작하도록 구성한다. [Cloudflare Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/) · [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).
+
+1. main의 browser 작업이 운영 origin으로 빌드한 사이트를 `korean-skills-site-production-build-<attempt>` 아티팩트로 업로드한다. 기존 noindex 미리보기 아티팩트와 별개다.
+2. 11개 기존 필수 작업 이후 production_site 작업이 해당 실행/시도에서 만든 사이트를 다운로드하고 신뢰된 소스 재빌드와 비교한다. promotion.json은 origin, 프로젝트, 소스 커밋, CI run/attempt, 파일 수, 바이트 수, manifest SHA-256을 연결한다.
+3. production_site 작업의 GitHub Artifact Attestation을 생성하고 GitHub CLI로 저장소/워크플로/ref/커밋을 검증한다. `korean-skills-production-site-<attempt>` 아티팩트에 site/, promotion.json, provenance.sigstore.jsonl을 포함한다. 이 서명된 아티팩트까지 성공한 후 기존 Release 초안을 준비한다.
+4. **Promote verified Korean Skills Pages site** 수동 워크플로에서 현재 main과 정확히 일치하는 완료된 성공 CI 실행 ID와 `https://korean-skills.pages.dev/`를 명시적으로 입력한다. 배포 단계는 해당 아티팩트의 서명과 로컬 소스 재빌드 결과를 다시 확인한다.
+
+### 운영자 사전 설정
+
+GitHub 저장소의 Settings → Environments에서 pages-production 환경을 사용하고 필요에 따라 승인자를 설정한다. 환경의 존재만으로 보호 규칙이나 승인자가 설정되는 것은 아니다. `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`을 해당 환경의 Secrets에 직접 등록한다. 대상 계정에 한정한 Cloudflare Pages Edit/Write 권한의 토큰을 사용하고 다른 프로젝트의 비밀값을 재사용하지 않는다. 토큰, 계정 설정값은 코드나 로그, 채팅에 입력하지 않는다. 워크플로 실행에 앞서 실제 권한과 환경 설정을 확인한다.
+
+현재 Pages 프로젝트의 Git 저장소/운영 브랜치/origin/자동 배포 비활성화 상태 및 기존 배포 이력을 읽기 전용으로 검사한다. 기존 초기화·대기·진행 중이거나 상태를 확인할 수 없는 배포가 있으면 업로드를 중단한다. Cloudflare 대시보드에서 해당 배포의 로그와 상태를 확인하고 필요 시 해당 프로젝트에서만 취소/재시도 여부를 결정한다. 자동 취소, 삭제, DNS 변경, 다른 프로젝트에 대한 쓰기를 수행하지 않는다. 이 검사는 관측 시점의 상태 검사이며 다른 관리자의 동시 수동 배포를 원자적으로 잠그지는 않는다.
+
+검증을 통과하면 커밋 SHA로 고정한 Cloudflare Wrangler Action 및 Wrangler 4.136.3을 사용해 production-candidate/site/만 기존 korean-skills 프로젝트의 main에 업로드한다. 서명 파일과 승격 기록은 공개 사이트 파일에 포함하지 않는다. Wrangler 설치는 배포 시점의 외부 npm 의존성을 사용한다. 서비스의 런타임 의존성은 기존과 같다.
+
+업로드 뒤 배포 환경/ID와 v0.20의 실제 HTTP 검증을 실행한다. 성공하면 live-verification 결과를 CI 아티팩트로 기록한다. 업로드 성공 후 검증이 실패할 수도 있다. 이 경우 전체 실행은 실패하며 Cloudflare 배포 상태를 검토하고 필요한 경우 관리자가 이전 정상 배포로 수동 롤백한다. 자동 롤백은 하지 않는다.
+
+### 마지막 확인된 운영 상태
+
+v0.20.0(main 608f7caeb110d0c4bb3aa4589eaad8916a495c1a)의 [CI 47528312217](https://github.com/uulab-official/korean-skills/actions/runs/47528312217) 및 서명된 릴리스 초안 생성이 성공했다. Cloudflare에서는 이전 배포 ffd1423d-e2e0-4f2e-9e3c-f532da78c582가 initialize/active, 최신 배포 1810cf03-b991-4ff9-baf7-f6babb1a7125가 queued/idle로 관측되었으며 canonical deployment는 없었다(2026-12-05 KST). 이 기록은 실시간 상태가 아니며 장애 원인을 확정하지 않는다. v0.21의 아티팩트 출처 증명과 실제 직접 업로드 성공은 새 실행에서 확인한다.
+
+`npm run test:promotion`은 로컬 소스/영수증 재검증과 합성 Cloudflare 응답을 검사하며 실제 토큰을 쓰거나 배포하지 않는다.

@@ -29,7 +29,7 @@ class ReleaseTests(unittest.TestCase):
     def test_ci_exact_commit_and_required_job_gate(self):
         run, jobs = ci()
         result = release.validate_ci(run, jobs, SHA, RUN, ATTEMPT)
-        self.assertEqual(len(result), 11)
+        self.assertEqual(len(result), 12)
         self.assertEqual({r["name"] for r in result}, release.REQUIRED_JOBS)
         for key, value in [
             ("head_sha", "b"*40), ("head_branch", "feature"), ("event", "pull_request"),
@@ -51,7 +51,7 @@ class ReleaseTests(unittest.TestCase):
         active = {**run, "status": "in_progress", "conclusion": None}
         with self.assertRaises(release.Invalid):
             release.validate_ci(active, jobs, SHA, RUN, ATTEMPT)
-        self.assertEqual(len(release.validate_ci(active, jobs, SHA, RUN, ATTEMPT, True)), 11)
+        self.assertEqual(len(release.validate_ci(active, jobs, SHA, RUN, ATTEMPT, True)), 12)
         with self.assertRaises(release.Invalid):
             release.validate_ci({**run, "conclusion": "failure"}, jobs, SHA, RUN, ATTEMPT, True)
 

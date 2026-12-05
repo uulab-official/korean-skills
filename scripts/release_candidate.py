@@ -24,7 +24,7 @@ PROOF = "provenance.sigstore.jsonl"
 REQUIRED_JOBS = {
     *(f"test ({os}, {node})" for os in ("ubuntu-latest", "macos-latest", "windows-latest") for node in ("22", "24")),
     *(f"hwpx ({os})" for os in ("ubuntu-latest", "macos-latest", "windows-latest")),
-    "browser", "bundle"
+    "browser", "bundle", "production_site"
 }
 Invalid = bundle.Invalid
 
