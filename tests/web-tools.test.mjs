@@ -40,3 +40,29 @@ test('static page loads local assets, has CSP and no external scripts',()=>{
  assert.ok(read('apps/website/index.html').includes('href="tools.html"'));
  assert.ok(!/\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|innerHTML)\b/.test(read('apps/website/tools-ui.js')));
 });
+
+test('browser JSON boundary uses byte limits, shared tree limits and safe fixed diagnostics',()=>{
+ assert.deepEqual(plain(engine.parseInput('{"won":10000}')),{won:10000});
+ const valid='{"won":10000}';
+ assert.deepEqual(plain(engine.parseInput(valid+' '.repeat(1000000-valid.length))),{won:10000});
+ assert.throws(()=>engine.parseInput(valid+' '.repeat(1000001-valid.length)),/1,000,000/);
+ assert.throws(()=>engine.parseInput('{"text":"'+'한'.repeat(333334)+'"}'),/1,000,000/);
+ assert.throws(()=>engine.parseInput('{"text":"'+'😀'.repeat(250001)+'"}'),/1,000,000/);
+ for(const value of ['[]','null','42','{"won":1e999}','{"__proto__":{"sentinel":true}}','{"x":{"constructor":true}}','{"x":'+'['.repeat(30)+'0'+']'.repeat(30)+'}']){
+  assert.throws(()=>engine.parseInput(value),undefined,value.slice(0,80));
+ }
+ assert.throws(()=>engine.parseInput('{"PRIVATE-SENTINEL":'),e=>!e.message.includes('PRIVATE-SENTINEL'));
+ assert.throws(()=>engine.execute('kr-korean-currency',{won:10000,extra:'한'.repeat(333334)}),/1,000,000/);
+ assert.throws(()=>engine.execute('kr-korean-currency',JSON.parse('{"won":10000,"__proto__":{}}')));
+ assert.throws(()=>engine.validateInput({x:Array(100000).fill(0)}));
+});
+test('form field representation accepts only schema-compatible supplied values',()=>{
+ assert.equal(engine.editableField('kr-household-budget','savings',[]),true);
+ assert.equal(engine.editableField('kr-household-budget','savings',null),false);
+ assert.equal(engine.editableField('kr-household-budget','savings',[1.25]),false);
+ assert.equal(engine.editableField('kr-seller-profit','rounding','half-up'),true);
+ assert.equal(engine.editableField('kr-seller-profit','rounding','auto'),false);
+ assert.equal(engine.editableField('kr-seller-profit','fixedCost',0),true);
+ assert.equal(engine.editableField('kr-seller-profit','unknown',0),false);
+ assert.equal(engine.editableField('kr-quotation','lines',[{kind:'sale',quantity:1,unitPrice:100,taxRateBps:1000,unknown:1}]),false);
+});

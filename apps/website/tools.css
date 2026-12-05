@@ -51,3 +51,6 @@ footer{border-top:1px solid var(--line);padding:20px 0 35px;font-size:12px;color
 @media(max-width:850px){.workspace{grid-template-columns:190px minmax(0,1fr);gap:12px}.panel{padding:17px}.pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.wrap{width:calc(100% - 28px)}.nav{flex-wrap:wrap;padding:13px 0;gap:6px}nav{gap:13px}.intro{padding:31px 0 23px}.workspace{grid-template-columns:1fr}.selector{position:static}.tool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.tool-choice{border-color:var(--line)}.tool-choice small{display:none}.fields,.pack-grid{grid-template-columns:1fr}.panel-heading{flex-wrap:wrap}.form-actions .primary{width:100%}.form-actions .secondary{flex:1}.packs{padding-top:32px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a28;--panel:#182536;--ink:#e8f0fb;--muted:#aabbd0;--line:#35465d;--accent:#a7d5ff;--accent-ink:#13253a;--soft:#293e55;--green:#a5ecd6;--green-bg:#173d37;--danger:#ffb4b9;--danger-bg:#48272e;--focus:#ffc674}}
+
+/* Visible field-level error state, in both color schemes. */
+input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="true"]{border-color:var(--danger);outline:1px solid var(--danger);outline-offset:1px}

@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.21.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.22.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -107,3 +107,7 @@ Cloudflare Pages canonical URL mapping and a custom 404 page avoid SPA fallback 
 ## Attested production promotion (v0.21)
 
 Build and verify the exact Pages production origin in CI. After required validation, an independent job checks the downloaded site's bytes against trusted source and attests a receipt binding the manifest and exact CI run/attempt/commit. The manual promotion workflow verifies provenance and the existing Pages configuration, rejects unresolved deployments, uploads only the verified site subtree, and checks actual HTTP responses. It requires separately configured Pages credentials and explicit operator confirmation. No production deployment or live availability is inferred from CI alone. [Deployment guide](docs/deployment.md).
+
+## Browser input fidelity (v0.22)
+
+All ten calculators enforce the shared JSON tree limits and 1,000,000 UTF-8 byte input cap. Form/JSON switching preserves missing fields and explicit empty arrays; unsupported supplied values are not silently dropped. Field-level errors and all-calculator browser round-trip regressions cover desktop and two mobile widths. Actual production hosting is separately verified.

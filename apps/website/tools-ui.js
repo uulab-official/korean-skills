@@ -13,8 +13,8 @@
  const fmt=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(n);
  $('version').textContent='· V'+engine.version+' PREVIEW';
  $('tool-count').textContent=tools.length+'개';
- function error(message){err.hidden=false;err.textContent=message;}
- function clearError(){err.hidden=true;err.textContent='';}
+ function error(message,ctrl=null){err.hidden=false;err.textContent=message;if(ctrl){ctrl.setAttribute('aria-invalid','true');ctrl.focus();}}
+ function clearError(){err.hidden=true;err.textContent='';for(const {ctrl} of controls.values())ctrl.removeAttribute('aria-invalid');input.removeAttribute('aria-invalid');}
  function invalidate(message='입력값이 변경됐습니다. 다시 계산해 주세요.'){
   resultText='';metrics.replaceChildren();metrics.hidden=true;output.textContent='';$('raw-result').hidden=true;$('raw-result').open=false;$('copy-status').textContent='';$('result-empty').hidden=false;$('result-state').className='status';$('result-state').textContent='입력 대기';$('input-status').textContent=message;clearError();
  }
@@ -33,7 +33,7 @@
  }
  function encodeField(s,v){
   if(v===undefined)return '';
-  if(s.type==='array'&&s.items?.type==='integer')return v.join(', ');
+  if(s.type==='array'&&s.items?.type==='integer')return v.length?v.join(', '):'[]';
   if(s.type==='array'||s.type==='object')return JSON.stringify(v,null,2);
   return String(v);
  }
@@ -51,36 +51,39 @@
     ctrl=el('input');ctrl.type='text';ctrl.inputMode=s.minimum>=0?'numeric':'text';ctrl.placeholder='정수 입력';
     hint=key.endsWith('Bps')?'100bps = 1%, 1000bps = 10%.':'쉼표 없이 정수로 입력하세요.';
    }else if(s.type==='array'&&s.items?.type==='integer'){
-    ctrl=el('input');ctrl.type='text';ctrl.placeholder='1000, 2000, 3000';hint='각 정수 금액을 쉼표로 구분 (천 단위 구분 쉼표 사용 금지).';
+    ctrl=el('input');ctrl.type='text';ctrl.placeholder='1000, 2000, 3000';hint='정수 금액은 쉼표로 구분하고 빈 목록은 []로 입력하세요. 천 단위 구분 쉼표는 사용하지 않습니다.';
    }else{
     ctrl=el('textarea');ctrl.rows=6;ctrl.spellcheck=false;row.classList.add('full');hint='예제 형식과 같은 JSON 배열을 입력하세요.';
    }
-   ctrl.id=tagId;ctrl.name=key;ctrl.autocomplete='off';ctrl.value=encodeField(s,data[key]);if(required)ctrl.setAttribute('aria-required','true');
+   ctrl.id=tagId;ctrl.name=key;ctrl.autocomplete='off';ctrl.value=encodeField(s,data[key]);if(required)ctrl.setAttribute('aria-required','true');if(ctrl.tagName!=='SELECT')ctrl.maxLength=1000000;
    if(hint){const h=el('p',hint,'hint');h.id='hint-'+key;ctrl.setAttribute('aria-describedby',h.id);row.append(ctrl,h);}else row.append(ctrl);
    ctrl.addEventListener('input',()=>invalidate());ctrl.addEventListener('change',()=>invalidate());fields.append(row);controls.set(key,{ctrl,s,required,label});
   }
  }
- function formValue(){
+ function fieldError(message,ctrl){
+  const e=new Error(message);e.control=ctrl;throw e;
+ }
+ function formValue({complete=true}={}){
   const data={};
   for(const [key,{ctrl,s,required,label}] of controls){
    const raw=ctrl.value.trim();
-   if(!raw){
-    if(!required)continue;
-    if(s.type==='array'&&s.items?.type==='integer'){data[key]=[];continue;}
-    throw new Error(label+'을(를) 입력해 주세요.');
-   }
-   if(s.type==='integer')data[key]=integer(raw,label);
-   else if(s.enum)data[key]=raw;
-   else if(s.type==='array'&&s.items?.type==='integer')data[key]=raw.split(',').map(v=>integer(v,label));
-   else {try{data[key]=JSON.parse(raw);}catch{throw new Error(label+'의 JSON 형식을 확인해 주세요.');}}
+   if(!raw){if(complete&&required)fieldError(label+'을(를) 입력해 주세요.',ctrl);continue;}
+   try{
+    // Bound the raw text before any conversion or JSON parsing.
+    if(raw.length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
+    if(s.type==='integer')data[key]=integer(raw,label);
+    else if(s.enum)data[key]=raw;
+    else if(s.type==='array'&&s.items?.type==='integer'){
+     data[key]=/^\[\s*\]$/.test(raw)?[]:raw.split(',').map(v=>integer(v,label));
+    }else data[key]=engine.parseValue(raw);
+    if(!engine.editableField(active.name,key,data[key]))throw new Error(label+'의 형식 또는 허용 범위를 확인해 주세요.');
+   }catch(e){fieldError(e instanceof Error?e.message:label+'의 입력을 확인해 주세요.',ctrl);}
   }
-  return data;
+  return engine.validateInput(data);
  }
  function jsonValue(){
-  if(input.value.length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
-  let v;try{v=JSON.parse(input.value);}catch{throw new Error('JSON 문법을 확인해 주세요.');}
-  if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('JSON 객체를 입력해 주세요.');
-  return v;
+  try{return engine.parseInput(input.value);}
+  catch(e){fieldError(e instanceof Error?e.message:'JSON 입력을 확인해 주세요.',input);}
  }
  function applyMode(next,data){
   mode=next;$('form-mode').setAttribute('aria-pressed',String(next==='form'));$('json-mode').setAttribute('aria-pressed',String(next==='json'));fields.hidden=next!=='form';$('json-panel').hidden=next!=='json';
@@ -89,15 +92,14 @@
  function switchMode(next){
   if(!active||next===mode)return;
   try{
-   const data=mode==='form'?formValue():jsonValue();
-   // Form view must never silently discard unknown keys or values it cannot represent.
+   const data=mode==='form'?formValue({complete:false}):jsonValue();
+   // Preserve missing fields and explicitly supplied empty arrays. Never drop
+   // unsupported fields or coerce a JSON value to a different type.
    if(next==='form')for(const [k,v] of Object.entries(data)){
-    const s=active.schema.properties[k];if(!Object.hasOwn(active.schema.properties,k))throw new Error('알 수 없는 입력 항목을 삭제해 주세요.');
-    if(s.type==='integer'&&!Number.isSafeInteger(v)||s.enum&&!s.enum.includes(v)||s.type==='array'&&!Array.isArray(v))throw new Error('입력 폼에서 편집할 수 없는 값입니다. JSON을 수정해 주세요.');
-    if(s.type==='array'&&s.items?.type==='integer'&&v.some(n=>!Number.isSafeInteger(n)))throw new Error('배열의 정수 값을 확인해 주세요.');
+    if(!engine.editableField(active.name,k,v))fieldError('입력 폼으로 옮길 수 없는 항목 또는 값이 있습니다. JSON을 수정해 주세요.',input);
    }
    applyMode(next,data);clearError();
-  }catch(e){error(e.message);}
+  }catch(e){error(e instanceof Error?e.message:'입력 형식을 확인해 주세요.',e.control??null);}
  }
  function loadExample(){
   if(!active)return;applyMode(mode,active.example);invalidate('합성 예제 입력값입니다. 실제 값으로 바꿔 계산할 수 있습니다.');
@@ -116,15 +118,14 @@
   event.preventDefault();if(!active)return;invalidate('계산에 사용한 입력값을 확인하세요.');
   try{
    const data=mode==='form'?formValue():jsonValue();
-   if(JSON.stringify(data).length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
-   const result=engine.execute(active.name,data);
+   let result;try{result=engine.execute(active.name,data);}catch{throw new Error('계산하지 못했습니다. 숫자 범위, 세율·수수료 및 입력 간 관계를 확인해 주세요.');}
    for(const [key,label,kind] of active.results){
     const value=result[key],card=el('div',undefined,'metric'+(typeof value==='number'&&value<0?' negative':''));
     card.append(el('div',label,'metric-label'),el('div',displayValue(value,kind),'metric-value'));metrics.append(card);
    }
    resultText=JSON.stringify(result,null,2);output.textContent=resultText;metrics.hidden=false;$('raw-result').hidden=false;$('result-empty').hidden=true;$('result-state').className='status done';$('result-state').textContent='계산 완료';
-  }catch{
-   error('계산하지 못했습니다. 필수 항목, 숫자 범위, 세율·수수료, JSON 형식 및 입력 간 관계를 확인해 주세요.');
+  }catch(e){
+   error(e instanceof Error?e.message:'입력 형식을 확인해 주세요.',e.control??null);
   }
  }
  async function copy(value,status){

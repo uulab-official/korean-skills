@@ -273,6 +273,52 @@ const packs=[{"id":"app-launch","title":"한국 앱·웹 출시","description":"
 const known=new Map(tools.map(t=>[t.name,t]));
 function clone(value){return JSON.parse(JSON.stringify(value));}
 function listTools(){return clone(tools.map(t=>({...t,schema:schemaModule.skillSchemas[t.name]})));}
-function execute(name,input){if(!known.has(name))throw new Error('등록되지 않은 웹 도구입니다.');if(!schemaModule.matches(schemaModule.skillSchemas[name],input))throw new Error('입력 형식 또는 범위를 확인해 주세요.');return runners[name](input);}
-globalThis.KoreanSkillsWeb=Object.freeze({version:"0.21.0",listTools,listPacks:()=>clone(packs),execute});
+function safeJsonTree(value,{maxDepth=28,maxNodes=100000}={}){
+ const stack=[[value,0]];let count=0;
+ while(stack.length){
+  const [v,depth]=stack.pop();
+  if(++count>maxNodes||depth>maxDepth||typeof v==='number'&&!Number.isFinite(v))return false;
+  if(v&&typeof v==='object'){
+   for(const k of Object.keys(v)){
+    if(k==='__proto__'||k==='prototype'||k==='constructor')return false;
+    stack.push([v[k],depth+1]);if(stack.length>maxNodes)return false;
+   }
+  }
+ }
+ return true;
+}
+const MAX_INPUT_BYTES=1000000;
+function utf8Bytes(text){
+ if(typeof text!=='string')throw new Error('입력 텍스트 형식을 확인해 주세요.');
+ if(text.length>MAX_INPUT_BYTES)return MAX_INPUT_BYTES+1;
+ let n=0;
+ for(const char of text){
+  const cp=char.codePointAt(0);n+=cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;
+  if(n>MAX_INPUT_BYTES)return n;
+ }
+ return n;
+}
+function checkText(text){
+ if(utf8Bytes(text)>MAX_INPUT_BYTES)throw new Error('입력은 UTF-8 기준 1,000,000바이트 이하여야 합니다.');
+}
+function checkTree(value){
+ if(!safeJsonTree(value))throw new Error('JSON 깊이, 항목 수, 숫자 또는 예약 속성을 확인해 주세요.');
+}
+function parseValue(text){
+ checkText(text);
+ let value;try{value=JSON.parse(text);}catch{throw new Error('JSON 문법을 확인해 주세요.');}
+ checkTree(value);return value;
+}
+function validateInput(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('JSON 객체를 입력해 주세요.');
+ checkTree(value);checkText(JSON.stringify(value));return value;
+}
+function parseInput(text){return validateInput(parseValue(text));}
+function editableField(name,key,value){
+ if(!known.has(name))return false;
+ const properties=schemaModule.skillSchemas[name].properties;
+ return Object.hasOwn(properties,key)&&schemaModule.matches(properties[key],value);
+}
+function execute(name,input){if(!known.has(name))throw new Error('등록되지 않은 웹 도구입니다.');validateInput(input);if(!schemaModule.matches(schemaModule.skillSchemas[name],input))throw new Error('입력 형식 또는 범위를 확인해 주세요.');return runners[name](input);}
+globalThis.KoreanSkillsWeb=Object.freeze({version:"0.22.0",listTools,listPacks:()=>clone(packs),execute,parseInput,parseValue,validateInput,editableField});
 })();

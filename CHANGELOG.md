@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 — preview
+- Shared browser/CLI JSON tree validation, UTF-8 byte limit and fixed parse diagnostics. Browser input and nested field parsing now reject oversized, malformed and reserved-property data before calculation.
+- Lossless supported form/JSON transitions, explicit empty arrays, preservation of missing values and field-level focus/error styling. Repeated calculation uses the same shipped computation code.
+- Added all ten calculator round-trip browser regressions at 1280, 390 and 320 viewport widths plus byte/structure tests. Cloudflare live deployment remains a separate operational gate.
+
 ## 0.21.0 — preview
 - Added a distinct production-origin static build, exact CI artifact rebuild check, signed promotion receipt and attempt-specific production artifact.
 - Release drafting now requires 12 prerequisite jobs, including the production artifact provenance job; existing ZIP assets remain unchanged in structure.

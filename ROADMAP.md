@@ -147,6 +147,12 @@
 - [x] Read-only project/pending-deployment preflight and promotion regression definitions
 - [ ] Confirm current production artifact signature, configured credentials, terminal prior builds and successful live promotion
 
+## 0.22.0 preview
+- [x] Shared browser input byte/tree bounds and safe diagnostics
+- [x] Lossless supported form/JSON transitions, explicit empty arrays, field-level errors
+- [x] Whole calculator suite and three viewport browser regression definitions
+- [ ] Confirm new CI and resolve existing Cloudflare queue/initialization failures
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

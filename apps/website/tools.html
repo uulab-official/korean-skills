@@ -47,7 +47,7 @@
           <div class="mode" aria-label="입력 방식"><button type="button" id="form-mode" aria-pressed="true">입력 폼</button><button type="button" id="json-mode" aria-pressed="false">JSON 모드</button></div>
           <form id="tool-form" novalidate autocomplete="off">
             <div id="fields" class="fields"></div>
-            <div id="json-panel" hidden><label for="json-input">입력 JSON</label><textarea id="json-input" rows="13" spellcheck="false" autocomplete="off"></textarea><p class="hint">현재 스킬의 명시된 필드만 허용합니다. 비식별·합성 데이터를 사용하세요.</p></div>
+            <div id="json-panel" hidden><label for="json-input">입력 JSON</label><textarea id="json-input" maxlength="1000000" rows="13" spellcheck="false" autocomplete="off"></textarea><p class="hint">현재 스킬의 명시된 필드만 허용합니다. UTF-8 기준 최대 1,000,000바이트. 빈 배열은 []로 입력하며, 누락된 값과 구분됩니다. 비식별·합성 데이터를 사용하세요.</p></div>
             <p id="input-status" class="hint" role="status">합성 예제 입력값입니다. 실제 값으로 바꿔 계산할 수 있습니다.</p>
             <p id="input-error" class="error" role="alert" hidden></p>
             <div class="form-actions"><button class="primary" type="submit">계산하기</button><button class="secondary" type="button" id="reset">예제 불러오기</button><button class="secondary" type="button" id="clear">입력 초기화</button></div>
