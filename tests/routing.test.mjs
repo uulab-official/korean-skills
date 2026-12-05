@@ -24,6 +24,7 @@ test('authored routing cases match the expected leading skill',()=>{
 });
 test('multi-intent requests are ambiguous; unrelated requests abstain',()=>{
  for(const q of suite.ambiguous){const r=routeTask(skills,q.query);assert.equal(r.state,'ambiguous',q.query);for(const s of q.expected)assert.ok(r.suggestions.some(x=>x.skill===s),s);}
+ const short=routeTask(skills,'복비와 부가세 계산');assert.equal(short.state,'ambiguous');assert.ok(short.suggestions.some(x=>x.skill==='kr-brokerage-fee'));
  for(const q of suite.noMatch){const r=routeTask(skills,q);assert.equal(r.state,'no-match',q);assert.deepEqual(r.suggestions,[]);}
 });
 test('helper filters, bounded input, and no raw query echo',()=>{

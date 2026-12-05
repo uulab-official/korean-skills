@@ -56,7 +56,7 @@ export function routeTask(skills,query,{helpersOnly=false,limit=5}={}){
  // match contains them. E.g. 사업자등록번호 표기 vs 사업자등록.
  const ranked=candidates.filter((c,i)=>!candidates.slice(0,i).some(other=>!c.exact&&other.best.at<=c.best.at&&other.best.end>=c.best.end&&other.best.n.length>c.best.n.length&&other.best.points>=c.best.points+12));
  const top=ranked[0];
- const ambiguous=!!top&&!top.exact&&ranked.slice(1).some(c=>c.score>=top.score-24||(c.best.points>=63&&(c.best.end<=top.best.at||c.best.at>=top.best.end)));
+ const ambiguous=!!top&&!top.exact&&ranked.slice(1).some(c=>c.score>=top.score-24||(c.best.points>=57&&(c.best.end<=top.best.at||c.best.at>=top.best.end)));
  // Initial-only input is useful for discovery, not intent resolution.
  const state=!top?'no-match':ambiguous||initialQuery(full)?'ambiguous':'suggested';
  return {schemaVersion:1,state,suggestions:ranked.slice(0,limit).map(({best,exact,...c})=>c),selectionRequiresReview:true,executionPerformed:false,externalCallsPerformed:false,method:'curated-phrase-routing',limitation:'Suggestions are lexical matches, not an AI interpretation or proof of applicability. Confirm the task and required inputs before using a skill.'};

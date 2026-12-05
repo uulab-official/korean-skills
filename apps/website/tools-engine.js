@@ -72,7 +72,8 @@ const workflowSchemas={
 const discoverySchemas={
  kr_search_skills:obj({query:str(300),helpersOnly:bool,limit:integer(1,30)},['query']),
  kr_get_skill:obj({name:{type:'string',pattern:'^kr-[a-z0-9]+(?:-[a-z0-9]+)*$',maxLength:64}}),
- kr_list_packs:obj({})
+ kr_list_packs:obj({}),
+ kr_route_task:obj({query:str(500),helpersOnly:bool,limit:integer(1,10)},['query'])
 };
 // This intentionally supports only the small vocabulary above; no remote $refs,
 // user-provided schemas, implicit coercion or evaluation.
