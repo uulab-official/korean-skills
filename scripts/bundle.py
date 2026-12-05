@@ -27,7 +27,7 @@ MAX_RELEASE_BYTES = 2 * MAX_ARCHIVE + 8 * 1024 * 1024
 MAX_SKILLS = 1000
 WINDOWS_DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?\Z", re.I)
 EPOCH = (2026, 1, 1, 0, 0, 0)
-RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md","apps/website/index.html","apps/website/tools.html","apps/website/tools.css","apps/website/tools-engine.js","apps/website/tools-ui.js","apps/website/README.md","docs/web-tools.md","scripts/reports.mjs","scripts/report-io.mjs","examples/reports/seller-review.json","examples/reports/launch-review.json","examples/reports/calendar-review.json","docs/reports.md","scripts/evaluate.mjs","evals/cases.json","evals/README.md","tests/fixtures/helpers.json","tests/fixtures/v02.json","tests/fixtures/v03.json","tests/fixtures/v07.json","docs/evaluation.md","docs/routing.md","evals/retrieval.json","tests/fixtures/v12.json","docs/hr-tax-tools.md","scripts/hr-tax-reports.mjs","examples/reports/hr-review.json","examples/reports/tax-prep-review.json","docs/hr-tax-reports.md","scripts/bundle.py","scripts/install.py","scripts/migrate.py","docs/install.md","docs/migration.md"]
+RUNTIME_FILES = ["scripts/ks.mjs","scripts/search.mjs","scripts/workflows.mjs","scripts/validate.mjs","scripts/mcp.mjs","scripts/mcp-tools.mjs","scripts/mcp-schemas.mjs","examples/workflows/seller-review.json","examples/workflows/launch-review.json","docs/mcp.md","apps/website/index.html","apps/website/tools.html","apps/website/tools.css","apps/website/tools-engine.js","apps/website/tools-ui.js","apps/website/README.md","docs/web-tools.md","scripts/reports.mjs","scripts/report-io.mjs","examples/reports/seller-review.json","examples/reports/launch-review.json","examples/reports/calendar-review.json","docs/reports.md","scripts/evaluate.mjs","evals/cases.json","evals/README.md","tests/fixtures/helpers.json","tests/fixtures/v02.json","tests/fixtures/v03.json","tests/fixtures/v07.json","docs/evaluation.md","docs/routing.md","evals/retrieval.json","tests/fixtures/v12.json","docs/hr-tax-tools.md","scripts/hr-tax-reports.mjs","examples/reports/hr-review.json","examples/reports/tax-prep-review.json","docs/hr-tax-reports.md","scripts/bundle.py","scripts/install.py","scripts/migrate.py","docs/install.md","docs/migration.md","docs/unpacking.md"]
 
 class Invalid(ValueError):
     pass
@@ -344,7 +344,7 @@ def build(root, out):
             "No client compatibility or legal certification is implied. "
             "Run node scripts/ks.mjs list for the local CLI, or register node scripts/mcp.mjs with a compatible stdio MCP client.\n"
             "For offline installation run python scripts/install.py plan --dest /path/to/skills --pack app-launch.\n"
-            "See docs/install.md, docs/migration.md, docs/mcp.md and https://github.com/uulab-official/korean-skills for source and limitations.\n"
+            "See docs/install.md, docs/migration.md, docs/unpacking.md, docs/mcp.md and https://github.com/uulab-official/korean-skills for source and limitations.\n"
         ).encode()
     }
     for path in RUNTIME_FILES:
