@@ -1,6 +1,6 @@
 # Korean Skills
 
-**Open-source Agent Skills for Korea, by UULAB.** v0.22.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
+**Open-source Agent Skills for Korea, by UULAB.** v0.23.0 preview: 74 workflows, 34 offline Node.js helpers, three official API adapters and one HWPX adapter, seven domains.
 
 [한국어](README.md) · [Catalog](docs/catalog.md) · [CLI](docs/cli.md) · [Local tools](docs/local-tools.md)
 
@@ -111,3 +111,7 @@ Build and verify the exact Pages production origin in CI. After required validat
 ## Browser input fidelity (v0.22)
 
 All ten calculators enforce the shared JSON tree limits and 1,000,000 UTF-8 byte input cap. Form/JSON switching preserves missing fields and explicit empty arrays; unsupported supplied values are not silently dropped. Field-level errors and all-calculator browser round-trip regressions cover desktop and two mobile widths. Actual production hosting is separately verified.
+
+## Browser HR and tax review (v0.23)
+
+Thirteen offline browser tools now include supplied annual-leave ledger replay, eligible-scenario severance estimates, and tax-record classification using the exact shipped CLI/MCP calculation code. Paginated review tables expose grant balances, recorded income/expenses and evidence review indicators; full JSON remains available. CI additionally runs Chrome against the verified production-site directory before artifact upload. No legal, payment, tax filing or live hosting certification is implied.

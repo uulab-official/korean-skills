@@ -62,6 +62,8 @@ jobs:
       - name: Build exact production origin
         run: node scripts/build-site.mjs --out site-production --base-url https://korean-skills.pages.dev/
       - run: node scripts/verify-site.mjs --dir site-production --base-url https://korean-skills.pages.dev/
+      - name: Test the exact production-site artifact in Chrome
+        run: node scripts/browser-smoke.mjs --site site-production
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.repository == 'uulab-official/korean-skills' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

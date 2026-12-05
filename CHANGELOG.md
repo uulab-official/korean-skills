@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0 — preview
+- Expanded browser tool coverage from 10 to 13 with existing pure annual-leave, severance and income-tax-preparation helpers, localized scalar fields and review indicators.
+- Added paginated grant, transaction, classified totals and shared-evidence result tables; full JSON remains available. Missing eligibility continues to suppress severance estimates.
+- Added fixture parity and real Chrome regression definitions for the verified production directory, all 13 tool round trips, HR/tax review tables and pagination.
+
 ## 0.22.0 — preview
 - Shared browser/CLI JSON tree validation, UTF-8 byte limit and fixed parse diagnostics. Browser input and nested field parsing now reject oversized, malformed and reserved-property data before calculation.
 - Lossless supported form/JSON transitions, explicit empty arrays, preservation of missing values and field-level focus/error styling. Repeated calculation uses the same shipped computation code.

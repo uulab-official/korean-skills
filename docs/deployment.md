@@ -86,3 +86,7 @@ GitHub 저장소의 Settings → Environments에서 pages-production 환경을 �
 v0.20.0(main 608f7caeb110d0c4bb3aa4589eaad8916a495c1a)의 [CI 47528312217](https://github.com/uulab-official/korean-skills/actions/runs/47528312217) 및 서명된 릴리스 초안 생성이 성공했다. Cloudflare에서는 이전 배포 ffd1423d-e2e0-4f2e-9e3c-f532da78c582가 initialize/active, 최신 배포 1810cf03-b991-4ff9-baf7-f6babb1a7125가 queued/idle로 관측되었으며 canonical deployment는 없었다(2026-12-05 KST). 이 기록은 실시간 상태가 아니며 장애 원인을 확정하지 않는다. v0.21의 아티팩트 출처 증명과 실제 직접 업로드 성공은 새 실행에서 확인한다.
 
 `npm run test:promotion`은 로컬 소스/영수증 재검증과 합성 Cloudflare 응답을 검사하며 실제 토큰을 쓰거나 배포하지 않는다.
+
+## v0.23 운영용 아티팩트 브라우저 검사
+
+CI의 운영용 사이트 재빌드 검증 직후 동일 출력 디렉터리의 임시 복사본으로 전체 13종 도구의 Chrome 상호작용을 검사한다. 이 테스트가 실패하면 운영 아티팩트를 업로드하지 않는다. 현재 공개 사이트 배포는 별도 운영 단계다.

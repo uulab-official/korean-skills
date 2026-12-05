@@ -153,6 +153,12 @@
 - [x] Whole calculator suite and three viewport browser regression definitions
 - [ ] Confirm new CI and resolve existing Cloudflare queue/initialization failures
 
+## 0.23.0 preview
+- [x] Three offline HR/tax web tools reusing existing pure helpers and schemas
+- [x] Review table and pagination UI, exact JSON retained
+- [x] Production-directory browser regression definition
+- [ ] Confirm actual Cloudflare public deployment and independent domain review
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
