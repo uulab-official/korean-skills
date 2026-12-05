@@ -19,3 +19,14 @@ Windows에서는 필요하면 `py -3`을 사용한다. 출력 파일은 새 파�
 ## 검사 및 재현성
 
 검사 결과는 `placeholderCounts`와 `unsupportedPlaceholderCounts`를 구분한다. 같은 문단에서 여러 런으로 분리된 토큰, 혼합 콘텐츠나 문단 밖 토큰은 안전하게 편집하지 않는다. 문단 경계를 넘어 분리된 텍스트는 토큰으로 간주하지 않는다. 모든 토큰이 공급된 필드와 일치해야 하며 JSON 중복 키는 거부한다. 한 텍스트 런의 기존 속성·서식 참조와 일반 문구를 보존하고, 교체한 문단의 `linesegarray`만 제거한다. ZIP의 엔트리 시간과 기본 모드를 고정해 동일한 Python/zlib 런타임에서 바이트 재현성을 높인다. 한컴 실제 렌더링, 전체 스키마, 모든 템플릿 종류 호환성은 보장하지 않는다.
+
+## 일괄 문서 자동화
+
+같은 승인된 빈 템플릿에 최대 20개 가명 레코드를 채운다. 각 레코드는 `ref`와 `fields`만 포함하며, 참조는 영문·숫자로 시작하는 1–40자의 영문·숫자·하이픈·밑줄이다. 대소문자만 다른 참조도 중복으로 거부한다. 예제는 템플릿 토큰에 맞춰 조정한다.
+
+```sh
+python scripts/hwpx.py batch-preview template.hwpx --records assets/batch.example.json
+python scripts/hwpx.py batch template.hwpx --records assets/batch.example.json --out documents.zip
+```
+
+미리보기는 실제 문서를 메모리에서 생성·검사하지만 파일을 쓰지 않는다. 일괄 출력은 모든 문서가 성공한 뒤 새 ZIP 하나를 생성한다. ZIP에는 `doc-REF.hwpx` 파일들과 크기·SHA-256·교체 개수·템플릿 해시가 있는 `manifest.json`이 포함된다. 필드 원문은 manifest에 기록하지 않지만 HWPX 본문에는 포함되므로 공유 전에 검토한다. 기존 출력 및 템플릿을 덮어쓰지 않는다. 입력 JSON 512 KiB, 템플릿 누적 작업량 128 MiB, 생성 문서 합계 32 MiB 제한을 적용한다. 큰 치환은 XML 생성 전에 보수적으로 차단한다. 신뢰하는 로컬 디렉터리에서만 실행한다. 해시는 무결성 비교용이며 서명·출처 인증이 아니다. 동일 Python/zlib 환경에서 재현 가능하며 실제 한컴 렌더링·표 레이아웃 및 문서 효력은 별도 검증한다.

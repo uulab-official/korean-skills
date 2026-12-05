@@ -48,3 +48,14 @@ python scripts/hwpx.py fill template.hwpx --fields assets/fields.example.json --
 ZIP/XML 기본 구조 검사, 단일 텍스트 런 안의 문장 내·복수·반복 플레이스홀더 교체, 원본 보존과 출력 파일 덮어쓰기 금지. 안전을 위해 캐시 이미지·서명·스크립트 포함 템플릿은 편집하지 않는다. 완전한 OWPML 스키마 검증 또는 한컴 렌더링은 제공하지 않는다. 구조 검사 성공 후 실제 한글에서 열어 양식과 레이아웃을 확인한다.
 
 `inspect`는 교체 가능한 토큰 개수(`placeholderCounts`)와 같은 문단에서 분할되거나 지원하지 않는 혼합 콘텐츠의 토큰 개수(`unsupportedPlaceholderCounts`)를 구분한다. `fill`은 미지원 토큰 또는 중복 JSON 필드를 거부하고, 교체한 문단의 레이아웃 캐시만 제거한다. 같은 Python/zlib 환경에서 동일한 입력의 ZIP 출력을 재현할 수 있다. 실제 문서 렌더링 및 스타일 결과는 한글에서 확인한다.
+
+## 일괄 문서 자동화
+
+같은 승인된 빈 템플릿에 최대 20개 가명 레코드를 채운다. 각 레코드는 `ref`와 `fields`만 포함하며, 참조는 영문·숫자로 시작하는 1–40자의 영문·숫자·하이픈·밑줄이다. 대소문자만 다른 참조도 중복으로 거부한다. 예제는 템플릿 토큰에 맞춰 조정한다.
+
+```sh
+python scripts/hwpx.py batch-preview template.hwpx --records assets/batch.example.json
+python scripts/hwpx.py batch template.hwpx --records assets/batch.example.json --out documents.zip
+```
+
+미리보기는 실제 문서를 메모리에서 생성·검사하지만 파일을 쓰지 않는다. 일괄 출력은 모든 문서가 성공한 뒤 새 ZIP 하나를 생성한다. ZIP에는 `doc-REF.hwpx` 파일들과 크기·SHA-256·교체 개수·템플릿 해시가 있는 `manifest.json`이 포함된다. 필드 원문은 manifest에 기록하지 않지만 HWPX 본문에는 포함되므로 공유 전에 검토한다. 기존 출력 및 템플릿을 덮어쓰지 않는다. 입력 JSON 512 KiB, 템플릿 누적 작업량 128 MiB, 생성 문서 합계 32 MiB 제한을 적용한다. 큰 치환은 XML 생성 전에 보수적으로 차단한다. 신뢰하는 로컬 디렉터리에서만 실행한다. 해시는 무결성 비교용이며 서명·출처 인증이 아니다. 동일 Python/zlib 환경에서 재현 가능하며 실제 한컴 렌더링·표 레이아웃 및 문서 효력은 별도 검증한다.

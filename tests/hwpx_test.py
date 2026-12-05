@@ -1,10 +1,12 @@
 import importlib.util
+import hashlib
 import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -153,6 +155,83 @@ class HWPXTests(unittest.TestCase):
                                 "--fields", str(fields), "--out", str(out)], capture_output=True)
             self.assertNotEqual(r.returncode, 0)
             self.assertFalse(out.exists())
+
+
+    def test_batch_manifest_hashes_and_independent_documents(self):
+        raw = package()
+        records = {"records": [
+            {"ref": "Q-001", "fields": {"TITLE": "합성 견적 A & B"}},
+            {"ref": "Q-002", "fields": {"TITLE": "합성 견적 C"}},
+        ]}
+        result, manifest = hwpx.build_batch(raw, records)
+        self.assertEqual(hwpx.build_batch(raw, records), (result, manifest))
+        self.assertEqual(hwpx.prepare_batch(raw, records)[1], manifest)
+        self.assertEqual(manifest["templateSha256"], hashlib.sha256(raw).hexdigest())
+        self.assertFalse(manifest["renderingVerified"])
+        self.assertNotIn("합성 견적", json.dumps(manifest, ensure_ascii=False))
+        with zipfile.ZipFile(io.BytesIO(result)) as archive:
+            self.assertEqual(archive.namelist(), ["manifest.json", "doc-Q-001.hwpx", "doc-Q-002.hwpx"])
+            self.assertEqual(json.loads(archive.read("manifest.json")), manifest)
+            for row, record in zip(manifest["documents"], records["records"]):
+                data = archive.read(row["name"])
+                self.assertEqual(len(data), row["bytes"])
+                self.assertEqual(hashlib.sha256(data).hexdigest(), row["sha256"])
+                self.assertEqual(hwpx.inspect(data)["placeholderCounts"], {})
+                with zipfile.ZipFile(io.BytesIO(data)) as document:
+                    self.assertEqual(document.read("Preview/PrvText.txt").decode(), record["fields"]["TITLE"])
+
+    def test_batch_rejects_invalid_records_and_bounded_work(self):
+        good = {"ref": "A", "fields": {"TITLE": "x"}}
+        for records in ([], [good] * 21, [good, {**good, "ref": "a"}],
+                        [{**good, "ref": "../escape"}], [{**good, "ref": "가"}],
+                        [{**good, "file": "x"}], [{**good, "fields": {"UNKNOWN": "x"}}],
+                        [good, {"ref": "B", "fields": {"TITLE": "\n"}}]):
+            with self.subTest(records=len(records)):
+                with self.assertRaises(hwpx.Invalid):
+                    hwpx.build_batch(package(), {"records": records})
+        with patch.object(hwpx, "MAX_BATCH_WORK", 1):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.prepare_batch(package(), {"records": [good]})
+        with patch.object(hwpx, "MAX_BATCH_OUTPUT", 1):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.prepare_batch(package(), {"records": [good]})
+
+    def test_fill_rejects_expansion_before_serializing(self):
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP +
+                   '"><hp:p><hp:run><hp:t>' + '{{TITLE}}' * 100 +
+                   '</hp:t></hp:run></hp:p></hs:sec>').encode()
+        raw = package(section=section)
+        with patch.object(hwpx, "MAX_XML", 4096):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.fill(raw, {"TITLE": "&" * 100})
+
+    def test_batch_cli_preview_no_write_and_late_failure_no_partial_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, records, out = root / "template.hwpx", root / "records.json", root / "batch.zip"
+            raw = package()
+            template.write_bytes(raw)
+            valid = {"records": [{"ref": "A", "fields": {"TITLE": "예제"}},
+                                 {"ref": "B", "fields": {"TITLE": "다른 예제"}}]}
+            records.write_text(json.dumps(valid), encoding="utf-8")
+            args = [str(template), "--records", str(records)]
+            preview = subprocess.run([sys.executable, str(SCRIPT), "batch-preview", *args], capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertFalse(out.exists())
+            cmd = [sys.executable, str(SCRIPT), "batch", *args, "--out", str(out)]
+            invalid = {"records": [valid["records"][0], {"ref": "B", "fields": {"WRONG": "x"}}]}
+            records.write_text(json.dumps(invalid), encoding="utf-8")
+            bad = subprocess.run(cmd, capture_output=True)
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertFalse(out.exists())
+            records.write_text(json.dumps(valid), encoding="utf-8")
+            created = subprocess.run(cmd, capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            self.assertEqual(json.loads(created.stdout), json.loads(preview.stdout))
+            saved = out.read_bytes()
+            self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+            self.assertEqual(out.read_bytes(), saved)
+            self.assertEqual(template.read_bytes(), raw)
 
 if __name__ == "__main__":
     unittest.main()

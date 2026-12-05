@@ -1,0 +1,18 @@
+{
+  "records": [
+    {
+      "ref": "DOC-001",
+      "fields": {
+        "TITLE": "예제 공문",
+        "RECIPIENT": "예제 담당 부서"
+      }
+    },
+    {
+      "ref": "DOC-002",
+      "fields": {
+        "TITLE": "예제 공문 (B)",
+        "RECIPIENT": "예제 담당 부서 (B)"
+      }
+    }
+  ]
+}

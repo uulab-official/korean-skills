@@ -5,6 +5,7 @@ No full OWPML schema validation or Hancom rendering is performed.
 """
 import argparse
 import io
+import hashlib
 import json
 import re
 import stat
@@ -19,6 +20,11 @@ MAX_EXPANDED = 64 * 1024 * 1024
 MAX_ENTRY = 16 * 1024 * 1024
 MAX_XML = 4 * 1024 * 1024
 MAX_FILES = 1000
+MAX_BATCH_RECORDS = 20
+MAX_BATCH_INPUT = 512 * 1024
+MAX_BATCH_OUTPUT = 32 * 1024 * 1024
+MAX_BATCH_WORK = 128 * 1024 * 1024
+BATCH_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}\Z")
 MIME = b"application/hwp+zip"
 HP = "http://www.hancom.co.kr/hwpml/2011/paragraph"
 HS = "http://www.hancom.co.kr/hwpml/2011/section"
@@ -203,6 +209,13 @@ def validate_fields(fields):
             raise Invalid("Field values must be single-line XML-safe text, max 1000 characters.")
     return fields
 
+def growth_bound(value, fields):
+    # Bound escaped UTF-8 expansion before materializing a replacement.
+    # XML escapes at most six bytes per ASCII character here.
+    return sum(max(0, len(fields[m.group(1)].encode("utf-8")) * 6
+                   - len(m.group(0))) for m in TOKEN.finditer(value))
+
+
 def fill(raw, fields):
     fields = validate_fields(fields)
     entries = load_package(raw)
@@ -215,6 +228,7 @@ def fill(raw, fields):
         raise Invalid("Remove cached preview images from an approved blank template before editing.")
     changed = set()
     counts = Counter()
+    expanded = sum(map(len, entries.values()))
     for name in sorted(n for n in entries if SECTION.fullmatch(n)):
         doc = parse_xml(entries[name])
         try:
@@ -224,6 +238,9 @@ def fill(raw, fields):
             if set(found) - set(fields):
                 raise Invalid("Template contains a field not supplied in input.")
             counts.update(found)
+            growth = sum(growth_bound(value, fields) for _, _, value, _ in edits)
+            if len(entries[name]) + growth > MAX_XML or expanded + growth > MAX_EXPANDED:
+                raise Invalid("Template expansion exceeds size limit.")
             edited_paragraphs = set()
             for node, paragraph, value, _ in edits:
                 updated = TOKEN.sub(lambda m: fields[m.group(1)], value)
@@ -240,7 +257,11 @@ def fill(raw, fields):
                 _, remaining, unsupported = section_plan(doc)
                 if remaining or unsupported:
                     raise Invalid("Unfilled or newly formed placeholder.")
-                entries[name] = doc.toxml(encoding="UTF-8")
+                updated_bytes = doc.toxml(encoding="UTF-8")
+                expanded += len(updated_bytes) - len(entries[name])
+                if len(updated_bytes) > MAX_XML or expanded > MAX_EXPANDED:
+                    raise Invalid("Edited package exceeds size limit.")
+                entries[name] = updated_bytes
                 changed.add(name)
         finally:
             doc.unlink()
@@ -251,7 +272,12 @@ def fill(raw, fields):
             preview = entries["Preview/PrvText.txt"].decode("utf-8")
         except UnicodeError:
             raise Invalid("Unsupported preview text encoding.") from None
-        entries["Preview/PrvText.txt"] = TOKEN.sub(lambda m: fields.get(m.group(1), m.group(0)), preview).encode("utf-8")
+        if any(key not in fields for key in TOKEN.findall(preview)):
+            raise Invalid("Unfilled preview placeholder.")
+        growth = growth_bound(preview, fields)
+        if len(entries["Preview/PrvText.txt"]) + growth > MAX_ENTRY or expanded + growth > MAX_EXPANDED:
+            raise Invalid("Preview expansion exceeds size limit.")
+        entries["Preview/PrvText.txt"] = TOKEN.sub(lambda m: fields[m.group(1)], preview).encode("utf-8")
         if TOKEN.search(entries["Preview/PrvText.txt"].decode("utf-8")):
             raise Invalid("Unfilled preview placeholder.")
     output = io.BytesIO()
@@ -282,6 +308,97 @@ def unique_fields(pairs):
         result[key] = value
     return result
 
+def batch_records(envelope):
+    if not isinstance(envelope, dict) or set(envelope) != {"records"}:
+        raise Invalid("Expected a records envelope.")
+    records = envelope["records"]
+    if not isinstance(records, list) or not 1 <= len(records) <= MAX_BATCH_RECORDS:
+        raise Invalid("Expected 1–20 batch records.")
+    seen = set()
+    validated = []
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"ref", "fields"}:
+            raise Invalid("Invalid batch record fields.")
+        ref = record["ref"]
+        if not isinstance(ref, str) or not BATCH_REF.fullmatch(ref) or ref.casefold() in seen:
+            raise Invalid("Invalid or duplicate batch reference.")
+        seen.add(ref.casefold())
+        validated.append((ref, validate_fields(record["fields"])))
+    return validated
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def prepare_batch(raw, envelope):
+    records = batch_records(envelope)
+    entries = load_package(raw)
+    if sum(map(len, entries.values())) * len(records) > MAX_BATCH_WORK:
+        raise Invalid("Batch template work exceeds size limit.")
+    del entries
+    manifest = {"schemaVersion": 1, "templateSha256": sha256(raw),
+                "recordCount": len(records), "documents": [],
+                "schemaValidated": False, "renderingVerified": False}
+    documents = []
+    total = 0
+    expanded_total = 0
+    for ref, fields in records:
+        document, summary = fill(raw, fields)
+        total += len(document)
+        with zipfile.ZipFile(io.BytesIO(document)) as archive:
+            expanded_total += sum(info.file_size for info in archive.infolist())
+        if expanded_total > MAX_BATCH_WORK:
+            raise Invalid("Batch expanded output exceeds work limit.")
+        if total > MAX_BATCH_OUTPUT:
+            raise Invalid("Batch document output exceeds size limit.")
+        name = "doc-" + ref + ".hwpx"
+        documents.append((name, document))
+        manifest["documents"].append({"ref": ref, "name": name,
+                                      "bytes": len(document), "sha256": sha256(document),
+                                      "replacements": summary["replacements"],
+                                      "changedSections": summary["changedSections"]})
+    return documents, manifest
+
+
+def build_batch(raw, envelope):
+    documents, manifest = prepare_batch(raw, envelope)
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
+        for name, data in [("manifest.json", manifest_bytes), *documents]:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = (stat.S_IFREG | 0o600) << 16
+            archive.writestr(info, data)
+    result = output.getvalue()
+    if len(result) > MAX_BATCH_OUTPUT + 1024 * 1024:
+        raise Invalid("Batch archive exceeds size limit.")
+    return result, manifest
+
+
+def read_json(path, limit):
+    return json.loads(bounded_read(path, limit).decode("utf-8-sig"),
+                      object_pairs_hook=unique_fields)
+
+
+def write_new(path, data):
+    # Never open an existing output for writing. The caller must use a
+    # trusted local directory. Remove a newly created incomplete file on
+    # write failure; a failed exclusive open cannot remove existing data.
+    target = Path(path)
+    stream = target.open("xb")
+    try:
+        with stream:
+            stream.write(data)
+    except OSError:
+        try:
+            target.unlink()
+        except OSError:
+            pass
+        raise
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -291,19 +408,30 @@ def main(argv=None):
     f.add_argument("template")
     f.add_argument("--fields", required=True)
     f.add_argument("--out", required=True)
+    preview = sub.add_parser("batch-preview")
+    preview.add_argument("template")
+    preview.add_argument("--records", required=True)
+    batch = sub.add_parser("batch")
+    batch.add_argument("template")
+    batch.add_argument("--records", required=True)
+    batch.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     try:
         raw = bounded_read(args.template, MAX_PACKAGE)
         if args.action == "inspect":
             result = inspect(raw)
-        else:
+        elif args.action == "fill":
             if Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")
-            fields = json.loads(bounded_read(args.fields, 256 * 1024).decode("utf-8-sig"),
-                                object_pairs_hook=unique_fields)
-            output, result = fill(raw, fields)
-            with Path(args.out).open("xb") as stream:
-                stream.write(output)
+            output, result = fill(raw, read_json(args.fields, 256 * 1024))
+            write_new(args.out, output)
+        elif args.action == "batch-preview":
+            _, result = prepare_batch(raw, read_json(args.records, MAX_BATCH_INPUT))
+        else:
+            if Path(args.out).suffix.lower() != ".zip":
+                raise Invalid("Batch output must have .zip extension.")
+            output, result = build_batch(raw, read_json(args.records, MAX_BATCH_INPUT))
+            write_new(args.out, output)
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (Invalid, json.JSONDecodeError, UnicodeError, RecursionError):
