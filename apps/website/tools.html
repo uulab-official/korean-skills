@@ -24,7 +24,7 @@
     <section class="intro">
       <div class="eyebrow">LOCAL TOOL LAB <span id="version"></span></div>
       <h1>한국의 업무를<br>브라우저에서 바로.</h1>
-      <p>판매 마진, 손익분기점, 급여, 재고와 같은 계산을 설치 없이 실행하세요. CLI와 같은 계산 코드를 사용합니다.</p>
+      <p>판매 마진, 손익분기점, 급여, 재고, 연차 기록과 세무 자료 검토를 설치 없이 실행하세요. CLI와 같은 계산 코드를 사용합니다.</p>
       <div class="trust"><span>기본 실행: 네트워크 없음</span><span>로그인 불필요</span><span>입력 저장 안 함</span></div>
     </section>
     <noscript><p class="notice">계산기를 사용하려면 JavaScript가 필요합니다. <a href="index.html">전체 스킬 카탈로그</a>는 계속 열람할 수 있습니다.</p></noscript>
@@ -57,6 +57,7 @@
           <div class="panel-heading"><div><p class="eyebrow">RESULT</p><h2>계산 결과</h2></div><span id="result-state" class="status" role="status">입력 대기</span></div>
           <p id="result-empty" class="description">값을 확인한 뒤 계산하기를 누르면 결과를 표시합니다.</p>
           <div id="metrics" class="metrics" hidden></div>
+          <div id="review-tables" class="review-tables" hidden></div>
           <details id="raw-result" hidden><summary>전체 JSON 결과</summary><pre id="output" tabindex="0"></pre><button class="secondary" id="copy-result" type="button">JSON 복사</button><p id="copy-status" class="hint" role="status"></p></details>
           <p class="footnote">산술 및 사용자 제공 정보에 기반한 참고 결과입니다. 현재 법령, 채널 수수료, 공제 대상 및 신고 여부는 별도 확인이 필요합니다.</p>
         </div>

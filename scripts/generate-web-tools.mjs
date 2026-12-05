@@ -315,7 +315,255 @@ export const browserConfigs=[
       ]
     ],
     "note": "사회보험·세금·가산임금을 자동 산정하거나 법정 임금명세서를 발급하지 않습니다."
-  }
+  },
+{
+  "name": "kr-annual-leave",
+  "title": "연차 기록 잔액",
+  "fields": {
+    "asOf": "검토 기준일 (YYYY-MM-DD)",
+    "events": "발생·사용·기록 소멸 내역 (JSON 배열)"
+  },
+  "results": [
+    [
+      "balanceMinutes",
+      "기록상 잔여",
+      "minutes"
+    ],
+    [
+      "grantedMinutes",
+      "발생 기록 합계",
+      "minutes"
+    ],
+    [
+      "usedMinutes",
+      "사용 기록 합계",
+      "minutes"
+    ],
+    [
+      "recordedExpiredMinutes",
+      "기록된 소멸",
+      "minutes"
+    ],
+    [
+      "eventsProcessed",
+      "처리 기록",
+      "count"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "grants",
+      "title": "발생 건별 기록 잔액",
+      "columns": [
+        [
+          "grantRef",
+          "발생 참조",
+          "text"
+        ],
+        [
+          "grantedOn",
+          "발생일",
+          "text"
+        ],
+        [
+          "grantedMinutes",
+          "발생",
+          "minutes"
+        ],
+        [
+          "usedMinutes",
+          "사용",
+          "minutes"
+        ],
+        [
+          "recordedExpiredMinutes",
+          "기록 소멸",
+          "minutes"
+        ],
+        [
+          "balanceMinutes",
+          "잔여",
+          "minutes"
+        ],
+        [
+          "grantEvidenceRef",
+          "증빙 참조",
+          "text"
+        ]
+      ]
+    }
+  ],
+  "note": "가명 참조값과 날짜순으로 정리한 기록만 입력하세요. 분 단위 원장 잔액이며 법정 발생 일수나 소멸의 적법성을 판정하지 않습니다."
+},
+{
+  "name": "kr-severance-estimate",
+  "title": "퇴직금 예상 시나리오",
+  "fields": {
+    "asOf": "검토 기준일 (YYYY-MM-DD)",
+    "eligibility": "대상 여부 (사용자 확인 상태)",
+    "serviceDays": "확인한 재직 일수",
+    "wageBasisDays": "평균임금 산정 일수",
+    "wageTotalWon": "확인한 산정 기간 임금 (원)",
+    "ordinaryDailyWon": "확인한 1일 통상임금 (원)",
+    "rounding": "최종 금액 반올림",
+    "basisRef": "가명 임금 근거 참조"
+  },
+  "results": [
+    [
+      "estimateBeforeTaxWon",
+      "세전 예상 금액",
+      "won"
+    ],
+    [
+      "eligibility",
+      "대상 여부 확인 상태",
+      "status"
+    ],
+    [
+      "selectedBasis",
+      "산식에 선택된 기준",
+      "status"
+    ],
+    [
+      "serviceDays",
+      "입력 재직 일수",
+      "days"
+    ],
+    [
+      "ordinaryDailyWon",
+      "입력 1일 통상임금",
+      "won"
+    ]
+  ],
+  "note": "사용자가 대상임을 확인한 경우에만 추정액을 표시합니다. 자격·산정 기간·임금 구성·실제 지급액·세금을 검증하거나 결정하지 않습니다."
+},
+{
+  "name": "kr-income-tax-prep",
+  "title": "소득세 자료 분류",
+  "fields": {
+    "taxYear": "귀속연도",
+    "records": "가명 수입·지출 내역 (JSON 배열)"
+  },
+  "results": [
+    [
+      "businessRecordedNetWon",
+      "사업 기록 수입−지출",
+      "won"
+    ],
+    [
+      "recordCount",
+      "입력 기록 수",
+      "count"
+    ],
+    [
+      "missingEvidenceRefs",
+      "증빙 누락 기록",
+      "listCount"
+    ],
+    [
+      "unclassifiedRefs",
+      "미분류 기록",
+      "listCount"
+    ],
+    [
+      "repeatedEvidence",
+      "중복 사용 증빙 참조",
+      "listCount"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "totals",
+      "entries": true,
+      "title": "제공된 수입·지출 분류 합계",
+      "columns": [
+        [
+          "kind",
+          "구분",
+          "status"
+        ],
+        [
+          "business",
+          "사업",
+          "won"
+        ],
+        [
+          "non-business",
+          "사업 외",
+          "won"
+        ],
+        [
+          "unclassified",
+          "미분류",
+          "won"
+        ],
+        [
+          "all",
+          "전체",
+          "won"
+        ]
+      ]
+    },
+    {
+      "source": "records",
+      "title": "거래별 검토 내역",
+      "columns": [
+        [
+          "ref",
+          "거래 참조",
+          "text"
+        ],
+        [
+          "date",
+          "일자",
+          "text"
+        ],
+        [
+          "kind",
+          "구분",
+          "status"
+        ],
+        [
+          "scope",
+          "분류",
+          "status"
+        ],
+        [
+          "amountWon",
+          "기록 금액",
+          "won"
+        ],
+        [
+          "evidenceRef",
+          "증빙 참조",
+          "text"
+        ],
+        [
+          "reviewFlags",
+          "검토 사항",
+          "flags"
+        ]
+      ]
+    },
+    {
+      "source": "repeatedEvidence",
+      "title": "여러 거래에서 사용한 증빙",
+      "columns": [
+        [
+          "evidenceRef",
+          "증빙 참조",
+          "text"
+        ],
+        [
+          "recordRefs",
+          "연결 거래",
+          "refs"
+        ]
+      ]
+    }
+  ],
+  "note": "수입·지출의 귀속연도 및 가명 참조를 확인하세요. 음수는 조정 기록입니다. 기록 순액은 과세소득·필요경비·납부세액이 아니며 신고하지 않습니다."
+}
 ];
 export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,configs,jsonBoundarySource){
  const byName=new Map(catalog.skills.map(s=>[s.name,s])),byFixture=new Map(fixtures.map(f=>[f.skill,f])),literal=v=>JSON.stringify(v);
@@ -344,7 +592,7 @@ export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,co
 }
 export function generateFromRepository(){
  const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
- const catalog=JSON.parse(read('catalog.json')),fixtures=['helpers','v02'].flatMap(n=>JSON.parse(read('tests/fixtures/'+n+'.json'))),packs=JSON.parse(read('packs.json')).packs;
+ const catalog=JSON.parse(read('catalog.json')),fixtures=['helpers','v02','v12'].flatMap(n=>JSON.parse(read('tests/fixtures/'+n+'.json'))),packs=JSON.parse(read('packs.json')).packs;
  const sources=Object.fromEntries(browserConfigs.map(c=>[c.name,read('skills/'+c.name+'/scripts/run.mjs')]));
  return generateWebEngine(catalog,fixtures,packs,read('scripts/mcp-schemas.mjs'),sources,browserConfigs,read('scripts/json-boundary.mjs'));
 }

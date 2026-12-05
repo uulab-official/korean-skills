@@ -7,12 +7,12 @@ const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'
 const source=read('apps/website/tools-engine.js'),context=vm.createContext({});
 vm.runInContext(source,context,{timeout:3000});
 const engine=context.KoreanSkillsWeb,plain=v=>JSON.parse(JSON.stringify(v));
-const fixtures=['helpers','v02'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
+const fixtures=['helpers','v02','v12'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
 const catalog=json('catalog.json');
 test('generated web engine is synchronized with original CLI and schemas',()=>{
  assert.equal(source.replace(/\r\n/g,'\n'),generateFromRepository());
  assert.equal(engine.version,catalog.version);
- assert.equal(engine.listTools().length,10);
+ assert.equal(engine.listTools().length,13);
  assert.equal(engine.listPacks().length,7);
 });
 test('every browser calculator reproduces the existing golden fixture',()=>{
@@ -65,4 +65,30 @@ test('form field representation accepts only schema-compatible supplied values',
  assert.equal(engine.editableField('kr-seller-profit','fixedCost',0),true);
  assert.equal(engine.editableField('kr-seller-profit','unknown',0),false);
  assert.equal(engine.editableField('kr-quotation','lines',[{kind:'sale',quantity:1,unitPrice:100,taxRateBps:1000,unknown:1}]),false);
+});
+
+test('HR and tax browser scenarios preserve legal and evidence limitations',()=>{
+ const a=fixtures.find(f=>f.skill==='kr-annual-leave');
+ const s=fixtures.find(f=>f.skill==='kr-severance-estimate');
+ const t=fixtures.find(f=>f.skill==='kr-income-tax-prep');
+ assert.equal(engine.execute(a.skill,a.input).balanceMinutes,6960);
+ assert.equal(engine.execute(a.skill,a.input).statutoryEntitlementDetermined,false);
+ for(const eligibility of ['unconfirmed','not-applicable']){
+  const r=engine.execute(s.skill,{...s.input,eligibility});
+  assert.equal(r.estimateBeforeTaxWon,null);assert.equal(r.legalEligibilityVerified,false);
+ }
+ const result=engine.execute(t.skill,t.input);
+ assert.equal(result.businessRecordedNetWon,650000);assert.equal(result.taxableIncomeDetermined,false);
+ assert.equal(result.filingPerformed,false);assert.equal(result.repeatedEvidence.length,1);
+ assert.equal(engine.editableField(s.skill,'asOf','2026-12-04'),true);
+ assert.equal(engine.editableField(s.skill,'basisRef',' invalid'),false);
+ assert.throws(()=>engine.execute(s.skill,{...s.input,asOf:'2026-02-30'}));
+ for(const c of browserConfigs.filter(c=>c.tables)){
+  const expected=fixtures.find(f=>f.skill===c.name).expected;
+  for(const spec of c.tables){
+   const rows=spec.entries?Object.entries(expected[spec.source]).map(([kind,v])=>({kind,...v})):expected[spec.source];
+   assert.ok(Array.isArray(rows));
+   for(const row of rows)for(const [key] of spec.columns)assert.ok(Object.hasOwn(row,key),c.name+' '+key);
+  }
+ }
 });
