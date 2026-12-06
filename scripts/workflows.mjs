@@ -4,10 +4,13 @@ import {run as inventory} from '../skills/kr-inventory-analysis/scripts/run.mjs'
 import {run as reconcile} from '../skills/kr-settlement-reconcile/scripts/run.mjs';
 import {run as launch} from '../skills/kr-service-launch/scripts/run.mjs';
 import {run as audit} from '../skills/kr-privacy-audit/scripts/run.mjs';
+import {run as simulateAccess} from '../skills/kr-pii-security/scripts/run.mjs';
+import {workflowSchemas,matches} from './mcp-schemas.mjs';
 
 export const workflows=[
  {id:'seller-review',title:'쇼핑몰 마진·재고·정산 종합 검토',skills:['kr-seller-profit','kr-inventory-analysis','kr-settlement-reconcile']},
- {id:'launch-review',title:'한국 서비스 출시 검토 자료 통합',skills:['kr-service-launch','kr-privacy-audit']}
+ {id:'launch-review',title:'한국 서비스 출시 검토 자료 통합',skills:['kr-service-launch','kr-privacy-audit']},
+ {id:'pii-access-review',title:'개인정보 접근권한 시나리오 회귀 검토',skills:['kr-pii-security']}
 ];
 function obj(v,key){if(!v||typeof v!=='object'||Array.isArray(v))throw new Error('Expected object: '+key);return v;}
 function list(v,key,max){if(!Array.isArray(v)||v.length>max)throw new Error('Invalid array: '+key);return v;}
@@ -54,9 +57,35 @@ function launchReview(input){
  reviewReasons.push('independent-evidence-and-policy-review-required');
  return {schemaVersion:1,workflow:'launch-review',asOf,state:'review-required',checklist,privacy,reviewReasons,legalApproval:false,storeApproval:false,networkCalled:false,limitations:['Checklist statuses and evidence references are user-supplied, not independently verified.','Privacy findings are lexical hints from supplied files; absent findings do not demonstrate absence of personal data.','Current law, platform policy, actual data flow and release approval require separate review.']};
 }
+function piiAccessReview(input){
+ const {policyRef,allowedReasons,permissions,cases}=input,seen=new Set();
+ const summary={cases:cases.length,matched:0,unexpectedAllow:0,unexpectedDeny:0,reasonMismatch:0};
+ // Each case uses the same supplied policy and the existing single-request
+ // evaluator. The caller's expected decision is never used to grant access.
+ const results=cases.map(test=>{
+  const {expectedDecision,expectedReason,...request}=test;
+  if(seen.has(request.requestId))throw new Error('Duplicate policy test request reference');
+  seen.add(request.requestId);
+  if(expectedReason!==undefined&&(expectedReason==='policy-match')!==(expectedDecision==='allow-simulation'))throw new Error('Inconsistent expected policy decision and reason');
+  const simulation=simulateAccess({...request,allowedReasons,permissions});
+  let status='matched';
+  if(simulation.decision!==expectedDecision)status=simulation.decision==='allow-simulation'?'unexpected-allow':'unexpected-deny';
+  else if(expectedReason!==undefined&&expectedReason!==simulation.reason)status='reason-mismatch';
+  const counter={'matched':'matched','unexpected-allow':'unexpectedAllow','unexpected-deny':'unexpectedDeny','reason-mismatch':'reasonMismatch'}[status];
+  summary[counter]++;
+  return {requestId:request.requestId,expectedDecision,expectedReason:expectedReason??null,actualDecision:simulation.decision,actualReason:simulation.reason,status,auditPreview:simulation.audit};
+ });
+ return {schemaVersion:1,workflow:'pii-access-review',policyRef,summary,results,
+  state:summary.matched===summary.cases?'expectations-matched':'mismatch-found',
+  reviewRequired:true,authorizationEnforced:false,auditPersisted:false,networkCalled:false,
+  limitations:['This is a simulation against user-supplied pseudonymous cases and policy rows, not a production access-control or audit system.','Matching all expected decisions does not establish sufficient test coverage, legal compliance, or authorization.','Use only synthetic references and reason codes; do not include actual records, credentials or private values.']};
+}
 export function runWorkflow(name,input){
+ if(typeof name!=='string'||!Object.hasOwn(workflowSchemas,name))throw new Error('Unknown workflow');
+ if(!matches(workflowSchemas[name],input))throw new Error('Invalid workflow input schema');
  if(name==='seller-review')return sellerReview(input);
  if(name==='launch-review')return launchReview(input);
+ if(name==='pii-access-review')return piiAccessReview(input);
  throw new Error('Unknown workflow');
 }
 const money=n=>n===null?'미확인':String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';
@@ -77,6 +106,9 @@ export function workflowMarkdown(r){
   if(r.privacy){lines.push('- 검사 파일: '+r.privacy.filesScanned,'- 발견 단서: '+r.privacy.matchedHints,'','| 파일 | 줄 | 분류 |','|---|---:|---|');for(const f of r.privacy.findings)lines.push('| '+cell(f.path)+' | '+f.line+' | '+cell(f.rule)+' |');}
   else lines.push('- 코드 입력 없음.');
   lines.push('','## 추가 검토','',...r.reviewReasons.map(x=>'- '+cell(x)));
+ }else if(r.workflow==='pii-access-review'){
+  lines.push('# 개인정보 접근권한 시나리오 검토','','정책 참조: '+cell(r.policyRef),'','**시뮬레이션 · 실제 권한 집행 및 감사 로그 저장 결과가 아닙니다.**','','- 전체: '+r.summary.cases+'건 · 기대 일치: '+r.summary.matched+'건','- 예상 외 허용: '+r.summary.unexpectedAllow+'건 · 예상 외 거부: '+r.summary.unexpectedDeny+'건 · 사유 불일치: '+r.summary.reasonMismatch+'건','','| 요청 참조 | 기대 결정 | 기대 사유 | 실제 시뮬레이션 | 실제 사유 | 비교 상태 |','|---|---|---|---|---|---|');
+  for(const a of r.results)lines.push('| '+cell(a.requestId)+' | '+cell(a.expectedDecision)+' | '+cell(a.expectedReason??'미지정')+' | '+cell(a.actualDecision)+' | '+cell(a.actualReason)+' | '+cell(a.status)+' |');
  }else throw new Error('Unknown report');
  lines.push('','## 한계','',...r.limitations.map(x=>'- '+x),'');
  return lines.join('\n');

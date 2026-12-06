@@ -68,3 +68,29 @@ test('ranked search supports Korean initial consonants and multiple terms',()=>{
  const multi=command(['search','정산 쇼핑몰','--helpers','--json']);assert.equal(multi.status,0,multi.stderr);assert.ok(JSON.parse(multi.stdout).every(s=>s.status==='helper-preview'));
  assert.notEqual(command(['search','***']).status,0);
 });
+
+test('PII policy scenario review compares explicit expectations without granting access',async()=>{
+ const {invoke}=await import('../scripts/mcp-tools.mjs');
+ const {run:simulate}=await import('../skills/kr-pii-security/scripts/run.mjs');
+ const x=example('pii-access-review'),r=runWorkflow('pii-access-review',x);
+ assert.deepEqual(r.summary,{cases:8,matched:5,unexpectedAllow:1,unexpectedDeny:1,reasonMismatch:1});
+ assert.equal(r.state,'mismatch-found');assert.equal(r.authorizationEnforced,false);assert.equal(r.auditPersisted,false);assert.equal(r.networkCalled,false);assert.equal(r.reviewRequired,true);
+ assert.deepEqual(r.results.map(v=>v.status),['matched','matched','matched','matched','matched','unexpected-allow','unexpected-deny','reason-mismatch']);
+ for(const c of x.cases){const {expectedDecision,expectedReason,...request}=c;const expected=simulate({...request,permissions:x.permissions,allowedReasons:x.allowedReasons});const row=r.results.find(v=>v.requestId===request.requestId);assert.deepEqual(row.auditPreview,expected.audit);assert.equal(row.actualDecision,expected.decision);assert.equal(row.actualReason,expected.reason);}
+ assert.deepEqual(invoke('kr_workflow_pii_access_review',x),r);
+ const cliResult=command(['workflow','pii-access-review'],JSON.stringify(x));assert.equal(cliResult.status,0,cliResult.stderr);assert.deepEqual(JSON.parse(cliResult.stdout),r);
+ assert.ok(workflowMarkdown(r).includes('예상 외 허용: 1건'));
+ assert.equal(runWorkflow('pii-access-review',{...x,cases:x.cases.slice(0,5)}).state,'expectations-matched');
+ assert.deepEqual(runWorkflow('pii-access-review',{...x,permissions:[...x.permissions].reverse()}),r);
+});
+test('workflow schema validation rejects unknown nested fields and malformed policy expectations consistently',async()=>{
+ const {invoke}=await import('../scripts/mcp-tools.mjs');
+ for(const mutate of [
+  x=>x.cases=[],x=>x.cases.push(x.cases[0]),x=>x.cases[0].expectedReason='explicit-deny',
+  x=>x.cases[0].rawValue='PRIVATE_SENTINEL',x=>x.permissions[0].role='ADMIN',
+  x=>x.cases[0].asOf='bad',x=>x.permissions[0].validUntil=x.permissions[0].validFrom,
+  x=>x.unknown=true,x=>x.policyRef='bad ref',x=>x.cases=Array.from({length:101},(_,i)=>({...x.cases[0],requestId:'C-'+i})
+ ]){const x=example('pii-access-review');mutate(x);assert.throws(()=>runWorkflow('pii-access-review',x));assert.throws(()=>invoke('kr_workflow_pii_access_review',x));const p=command(['workflow','pii-access-review'],JSON.stringify(x));assert.notEqual(p.status,0);assert.equal(p.stdout,'');assert.ok(!p.stderr.includes('PRIVATE_SENTINEL'));}
+ for(const id of ['seller-review','launch-review']){const x=example(id);x.override=true;assert.throws(()=>runWorkflow(id,x));assert.notEqual(command(['workflow',id],JSON.stringify(x)).status,0);}
+ const x=example('seller-review');x.products[0].economics.override=true;assert.throws(()=>runWorkflow('seller-review',x));
+});

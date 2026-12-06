@@ -224,7 +224,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**40개 MCP 도구**: 34개 로컬 계산·검토 도구, 2개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**41개 MCP 도구**: 34개 로컬 계산·검토 도구, 3개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs
@@ -247,11 +247,12 @@ python scripts/install.py apply --dest /path/to/skills --pack app-launch
 python scripts/install.py verify --dest /path/to/skills --pack app-launch
 ```
 
-두 가지 복합 업무는 별도 서버 없이 입력을 계산·검토 자료로 통합한다.
+세 가지 복합 업무는 별도 서버 없이 입력을 계산·검토 자료로 통합한다.
 
 ```sh
 node scripts/ks.mjs workflow seller-review --markdown < examples/workflows/seller-review.json
 node scripts/ks.mjs workflow launch-review --markdown < examples/workflows/launch-review.json
+node scripts/ks.mjs workflow pii-access-review --markdown < examples/workflows/pii-access-review.json
 ```
 
 [설치 가이드](docs/install.md) · [복합 업무 가이드](docs/workflows.md)

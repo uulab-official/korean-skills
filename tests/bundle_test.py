@@ -133,8 +133,13 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             responses = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(responses), 3)
-            self.assertEqual(len(responses[1]["result"]["tools"]), 40)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 41)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
+            payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
+            review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
+                                    cwd=runtime, input=payload, capture_output=True, timeout=20)
+            self.assertEqual(review.returncode, 0, review.stderr)
+            self.assertEqual(json.loads(review.stdout)["summary"]["unexpectedAllow"], 1)
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted report execution")
     def test_extracted_aggregate_report_export(self):

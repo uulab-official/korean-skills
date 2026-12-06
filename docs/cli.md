@@ -37,6 +37,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 - `node scripts/ks.mjs workflows` — 복합 업무 목록, `workflow-example seller-review` — 합성 입력 출력.
 - `node scripts/ks.mjs workflow seller-review --markdown < examples/workflows/seller-review.json` — 마진·재고·정산 검토 자료.
 - `node scripts/ks.mjs workflow launch-review < examples/workflows/launch-review.json` — 출시 검토 자료 JSON.
+- `node scripts/ks.mjs workflow pii-access-review --markdown < examples/workflows/pii-access-review.json` — 개인정보 접근권한 시나리오 기대값 비교.
 
 [오프라인 설치](install.md) · [복합 업무 입력 규격](workflows.md)
 

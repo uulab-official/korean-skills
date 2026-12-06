@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added `pii-access-review`, a third local review workflow and 41st MCP tool, comparing up to 100 pseudonymous policy scenarios against explicit expected decisions/reasons. Shared schema validation at workflow entry, JSON/Markdown output, scoped-profile isolation, example and extracted-bundle regressions. Previously ignored unknown workflow attributes now fail validation. No production authorization or persisted audit claims.
 - Added read-only HWPX batch verification with strict manifest/member checks, bounded nested package inspection, optional trusted archive SHA-256 and optional original-input rebuild comparison. Added tampering, self-consistent manifest rewrite and CLI regression tests. Does not certify authenticity or rendering.
 - Added bounded HWPX batch-preview and batch ZIP generation for up to 20 pseudonymous records, deterministic per-document SHA-256 manifest, all-record validation before exclusive output, and conservative pre-substitution expansion limits. Added batch CLI and structural regressions; no Hancom rendering certification.
 - Expanded HWPX template editing to inline, multiple and repeated placeholders within a simple paragraph text run, with explicit unsupported-token inventory, affected-paragraph-only layout cache removal, duplicate JSON field rejection and fixed ZIP metadata. Added synthetic structural and CLI regression tests; real Hancom rendering remains unverified.

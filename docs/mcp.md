@@ -39,7 +39,7 @@ Windows에서는 JSON 안의 백슬래시 이스케이프와 Node 실행 경로�
 - "제공한 판매·재고·정산 JSON을 종합 검토해 줘." → kr_workflow_seller_review
 - "내가 제공한 출시 체크리스트와 비식별 코드 단서를 합쳐줘." → kr_workflow_launch_review
 
-각 도구의 JSON Schema는 명시된 필수/선택 필드·자료형·단위만 허용한다. 개별 도구의 실제 검증 로직은 추가 업무 제약을 검사한다. tool list는 40개이며 검색, 가이드 조회, 팩 목록도 포함한다. 법률, 세무, 노무 관련 입력은 적용 시점의 공식 기준을 확인하고 전문가 검토를 거친다.
+각 도구의 JSON Schema는 명시된 필수/선택 필드·자료형·단위만 허용한다. 개별 도구의 실제 검증 로직은 추가 업무 제약을 검사한다. tool list는 41개이며 검색, 가이드 조회, 팩 목록도 포함한다. 법률, 세무, 노무 관련 입력은 적용 시점의 공식 기준을 확인하고 전문가 검토를 거친다.
 
 ## 지원 프로토콜 및 범위
 
@@ -71,3 +71,5 @@ npm test
 ## v0.18 팩별 범위 및 연결 준비
 
 `node scripts/mcp.mjs --pack <pack-id>`는 선택 팩의 helper 및 범위 제한된 4개 탐색 도구만 제공한다. 외부 팩의 helper/가이드 및 복합 MCP 업무는 거부한다. 기존 인수 없는 서버는 그대로 유지한다. `node scripts/ks.mjs setup check --pack <pack-id>`로 로컬 실제 stdio 검사를 실행하고 `setup plan --client codex --pack <pack-id>`로 설정 예시를 만든다. [클라이언트 연결 가이드](client-setup.md). 실제 앱 연결 검증이나 OS 보안 격리는 별도다.
+
+- 가명 정책과 권한 기대 시나리오를 비교하려면 `kr_workflow_pii_access_review`를 사용한다. 전체 프로필에서만 제공하며 실제 접근제어·감사 저장·네트워크 호출은 수행하지 않는다.

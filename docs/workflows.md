@@ -1,6 +1,6 @@
 # 복합 업무 실행 (preview)
 
-Korean Skills v0.4는 개별 도구를 조합하는 두 가지 재현 가능한 로컬 업무 흐름을 제공한다. 모델, 외부 API, 자동 발주 또는 자동 출시 승인을 실행하지 않는다. Node.js 22+에서 저장소 루트 기준으로 실행한다.
+Korean Skills는 재현 가능한 세 가지 로컬 업무 검토 흐름을 제공한다. 모델, 외부 API, 자동 발주 또는 자동 출시 승인을 실행하지 않는다. Node.js 22+에서 저장소 루트 기준으로 실행한다.
 
 ## 쇼핑몰 운영 검토
 
@@ -26,3 +26,12 @@ node scripts/ks.mjs workflow launch-review --markdown < examples/workflows/launc
 ## 근거 기반 결과물 내보내기
 
 v0.8의 `report` 명령은 기존 업무 흐름의 산술/검토 결과와 사용자가 제공한 근거 정보를 연결해 JSON·Markdown·HTML·CSV 문서로 내보낸다. 별도의 calendar-review에서는 근거 부족 일정을 제외한 ICS도 생성한다. [보고서 사용법](reports.md).
+
+## 개인정보 접근권한 시나리오 검토
+
+```sh
+node scripts/ks.mjs workflow-example pii-access-review
+node scripts/ks.mjs workflow pii-access-review --markdown < examples/workflows/pii-access-review.json
+```
+
+공통 `policyRef`, `allowedReasons`, `permissions` (최대 1,000개) 및 `cases` (1–100개)를 입력한다. 각 시나리오는 가명 actorId, screenId, fieldId, recordRef, 고유 requestId, asOf, 선택 reasonCode와 필수 expectedDecision(`allow-simulation` 또는 `deny`), 선택 expectedReason을 가진다. 기존 권한 스킬과 같은 시뮬레이터로 각 요청을 평가하고 기대와 비교한다. 예상 외 허용, 예상 외 거부, 사유 불일치를 분리 집계한다. 예제에는 의도적인 불일치 3건이 포함된다. 실제 접근 허용, 로그 저장, 법적 적합성 판정은 수행하지 않는다. 원문 개인정보를 넣지 않는다. MCP 전체 프로필에서는 `kr_workflow_pii_access_review`를 사용한다. 모든 복합 업무는 CLI와 MCP에서 공통 스키마로 미등록 필드와 잘못된 입력 형식을 거부한다.

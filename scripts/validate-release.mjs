@@ -36,7 +36,7 @@ else for(const p of packs.packs){
  packIds.add(p.id);
  if(!Array.isArray(p.skills)||!p.skills.length||new Set(p.skills).size!==p.skills.length||p.skills.some(n=>!byName.has(n)))errors.push('Invalid pack members '+p.id);
 }
-for(const p of ['scripts/install.py','scripts/search.mjs','scripts/workflows.mjs','tests/install_test.py','tests/workflows.test.mjs','docs/install.md','docs/workflows.md','examples/workflows/seller-review.json','examples/workflows/launch-review.json'])if(!existsSync(join(root,p)))errors.push('Missing workflow/install asset '+p);
+for(const p of ['scripts/install.py','scripts/search.mjs','scripts/workflows.mjs','tests/install_test.py','tests/workflows.test.mjs','docs/install.md','docs/workflows.md','examples/workflows/seller-review.json','examples/workflows/launch-review.json','examples/workflows/pii-access-review.json'])if(!existsSync(join(root,p)))errors.push('Missing workflow/install asset '+p);
 for(const p of ['scripts/mcp.mjs','scripts/mcp-tools.mjs','scripts/mcp-schemas.mjs','tests/mcp.test.mjs','docs/mcp.md'])if(!existsSync(join(root,p)))errors.push('Missing MCP asset '+p);
 for(const p of ['scripts/generate-web-tools.mjs','scripts/browser-smoke.mjs','tests/web-tools.test.mjs','apps/website/tools.html','apps/website/tools.css','apps/website/tools-engine.js','apps/website/tools-ui.js','docs/web-tools.md'])if(!existsSync(join(root,p)))errors.push('Missing web tool asset '+p);
 for(const s of cat.skills.filter(s=>s.adapter)){

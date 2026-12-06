@@ -42,7 +42,7 @@ Seven task-specific packs; offline, explicit-destination installer with plan/app
 
 ## Local MCP (v0.5)
 
-40 tools: 34 offline helpers, two review workflows and four discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
+41 tools: 34 offline helpers, three review workflows and four discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
 
 ## Browser tool lab (v0.6)
 
@@ -117,3 +117,5 @@ All ten calculators enforce the shared JSON tree limits and 1,000,000 UTF-8 byte
 Thirteen offline browser tools now include supplied annual-leave ledger replay, eligible-scenario severance estimates, and tax-record classification using the exact shipped CLI/MCP calculation code. Paginated review tables expose grant balances, recorded income/expenses and evidence review indicators; full JSON remains available. CI additionally runs Chrome against the verified production-site directory before artifact upload. No legal, payment, tax filing or live hosting certification is implied.
 
 Korean task routing preserves independent occurrences of overlapping intents, rejects incidental prefixes of short Korean aliases, and does not reward repeated identical phrases. These are deterministic lexical rules, not model intent recognition. See [routing guide](docs/routing.md).
+
+The PII access review workflow compares up to 100 synthetic access scenarios against a supplied policy and expected decisions/reasons. It reports unexpected allows, denies and reason mismatches, without reading records or enforcing authorization. All workflow entry points now use the same explicit input schema. [Workflow guide](docs/workflows.md).

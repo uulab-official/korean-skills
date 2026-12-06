@@ -12,7 +12,7 @@ const catalog=read('catalog.json'),packs=read('packs.json').packs;
 const cli=fileURLToPath(new URL('scripts/ks.mjs',root)),entry=fileURLToPath(new URL('scripts/mcp.mjs',root));
 const call=(path,args,input)=>spawnSync(process.execPath,[path,...args],{input,encoding:'utf8',timeout:90000,maxBuffer:8*1024*1024,shell:false});
 test('all profiles expose only their selected helpers and four discovery tools',()=>{
- const all=profileFor();assert.equal(all.toolDefinitions.length,40);assert.equal(all.skills.length,74);
+ const all=profileFor();assert.equal(all.toolDefinitions.length,41);assert.equal(all.skills.length,74);
  assert.equal(profileList().length,8);
  for(const p of packs){
   const profile=profileFor(p.id),expected=catalog.skills.filter(s=>p.skills.includes(s.name)&&s.status==='helper-preview').map(s=>s.name.replaceAll('-','_'));
@@ -20,6 +20,8 @@ test('all profiles expose only their selected helpers and four discovery tools',
   assert.deepEqual(new Set(profile.toolDefinitions.map(t=>t.name)),new Set([...expected,'kr_search_skills','kr_route_task','kr_get_skill','kr_list_packs']));
   assert.equal(profile.hasTool('kr_workflow_seller_review'),false);
   assert.throws(()=>profile.invoke('kr_workflow_seller_review',{}));
+  assert.equal(profile.hasTool('kr_workflow_pii_access_review'),false);
+  assert.throws(()=>profile.invoke('kr_workflow_pii_access_review',{}));
   assert.deepEqual(profile.invoke('kr_list_packs',{}).packs.map(x=>x.id),[p.id]);
   for(const s of catalog.skills.filter(s=>!p.skills.includes(s.name))){
    assert.throws(()=>profile.invoke('kr_get_skill',{name:s.name}));

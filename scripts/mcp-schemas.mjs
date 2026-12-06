@@ -64,9 +64,18 @@ export const skillSchemas={
  'kr-business-days':obj({start:day,end:day,weekendIsoDays:arr(integer(1,7),7),excludedDates:arr(day,3660)}),
  'kr-tax-calendar':obj({asOf:day,events:arr(obj({ref:identifier,dueDate:day,title:str(150),sourceRef:identifier,verification:enumeration('confirmed','unconfirmed')}),200)})
 };
+const piiPolicy=skillSchemas['kr-pii-security'].properties;
+const piiCase=obj({
+ actorId:piiPolicy.actorId,screenId:piiPolicy.screenId,fieldId:piiPolicy.fieldId,
+ recordRef:piiPolicy.recordRef,requestId:piiPolicy.requestId,asOf:piiPolicy.asOf,
+ reasonCode:piiPolicy.reasonCode,
+ expectedDecision:enumeration('allow-simulation','deny'),
+ expectedReason:enumeration('policy-match','explicit-deny','no-active-permission','reason-not-allowed')
+},['actorId','screenId','fieldId','recordRef','requestId','asOf','expectedDecision']);
 export const workflowSchemas={
  'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement)},['period','products']),
- 'launch-review':obj({asOf:day,items:checklist(launchKeys),files:nullable(auditFiles)},['asOf'])
+ 'launch-review':obj({asOf:day,items:checklist(launchKeys),files:nullable(auditFiles)},['asOf']),
+ 'pii-access-review':obj({policyRef:identifier,allowedReasons:piiPolicy.allowedReasons,permissions:piiPolicy.permissions,cases:arr(piiCase,100,1)})
 };
 export const discoverySchemas={
  kr_search_skills:obj({query:str(300),helpersOnly:bool,limit:integer(1,30)},['query']),
