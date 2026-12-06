@@ -28,6 +28,7 @@ MAX_BATCH_OUTPUT = 32 * 1024 * 1024
 MAX_BATCH_WORK = 128 * 1024 * 1024
 MAX_BATCH_ARCHIVE = MAX_BATCH_OUTPUT + 1024 * 1024
 MAX_BATCH_MANIFEST = 1024 * 1024
+MAX_FIELD_MAP_LOCATIONS = 1000
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 BATCH_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}\Z")
 MIME = b"application/hwp+zip"
@@ -203,6 +204,110 @@ def inspect_entries(entries):
             "sectionCount": len(sections), "placeholderCounts": dict(counts),
             "unsupportedPlaceholderCounts": dict(unsupported),
             "schemaValidated": False, "renderingVerified": False}
+
+def bounded_attribute(node, name, minimum=0):
+    """Return only a bounded numeric declaration, never arbitrary attribute text."""
+    if node is None:
+        return None
+    value = node.getAttribute(name)
+    if not re.fullmatch(r"[0-9]{1,10}", value):
+        return None
+    number = int(value)
+    return number if minimum <= number <= 2147483647 else None
+
+
+def unique_child(node, name):
+    matches = [child for child in node.childNodes if hp_element(child, name)]
+    return matches[0] if len(matches) == 1 else None
+
+
+def cell_location(node, table):
+    address = unique_child(node, "cellAddr")
+    span = unique_child(node, "cellSpan")
+    return {"tableOrdinal": table["ordinal"], "cellOrdinal": table["cells"],
+            "rowIndex": bounded_attribute(address, "rowAddr"),
+            "columnIndex": bounded_attribute(address, "colAddr"),
+            "rowSpan": bounded_attribute(span, "rowSpan", 1),
+            "columnSpan": bounded_attribute(span, "colSpan", 1)}
+
+
+def section_field_locations(doc, edits, budget):
+    """Locate supported tokens without returning document text or replacement values.
+
+    Ordinals are traversal positions, not persistent OWPML IDs. Nested tables
+    get independent cell counters and the nearest table/cell context.
+    """
+    by_node = {node: Counter(keys) for node, _, _, keys in edits}
+    locations = []
+    paragraphs = tables = cells = 0
+    # Shared counters belong to the nearest paragraph/table. Run/cell
+    # contexts themselves are inherited only by descendants of that node.
+    stack = [(doc.documentElement, None, None, None, None)]
+    while stack:
+        node, paragraph, run, table, cell = stack.pop()
+        if hp_element(node, "p"):
+            paragraphs += 1
+            paragraph = {"ordinal": paragraphs, "runs": 0,
+                         "paragraphStyleRef": bounded_attribute(node, "paraPrIDRef"),
+                         "styleRef": bounded_attribute(node, "styleIDRef")}
+            run = None
+        elif hp_element(node, "run") and paragraph is not None and hp_element(node.parentNode, "p"):
+            paragraph["runs"] += 1
+            run = {"runOrdinal": paragraph["runs"],
+                   "characterStyleRef": bounded_attribute(node, "charPrIDRef")}
+        elif hp_element(node, "tbl"):
+            tables += 1
+            table = {"ordinal": tables, "cells": 0}
+            cell = None
+        elif hp_element(node, "tc") and table is not None:
+            cells += 1
+            table["cells"] += 1
+            cell = cell_location(node, table)
+        if node in by_node and len(locations) < budget:
+            for key, count in sorted(by_node[node].items()):
+                if len(locations) >= budget:
+                    break
+                locations.append({"field": key, "count": count,
+                                  "paragraphOrdinal": paragraph["ordinal"],
+                                  "paragraphStyleRef": paragraph["paragraphStyleRef"],
+                                  "styleRef": paragraph["styleRef"],
+                                  **run, "cell": cell})
+        for child in reversed(node.childNodes):
+            if child.nodeType == Node.ELEMENT_NODE:
+                stack.append((child, paragraph, run, table, cell))
+    return {"paragraphCount": paragraphs, "tableCount": tables, "cellCount": cells,
+            "locationCount": sum(len(keys) for keys in by_node.values()),
+            "locations": locations}
+
+
+def field_map(raw):
+    """Read-only inventory of supported fields and their paragraph/table context."""
+    entries = load_package(raw)
+    sections = []
+    supported, unsupported = Counter(), Counter()
+    returned = total = 0
+    for name in sorted(n for n in entries if SECTION.fullmatch(n)):
+        doc = parse_xml(entries[name])
+        try:
+            edits, found, blocked = section_plan(doc)
+            supported.update(found)
+            unsupported.update(blocked)
+            section = section_field_locations(doc, edits, max(0, MAX_FIELD_MAP_LOCATIONS - returned))
+            total += section["locationCount"]
+            returned += len(section["locations"])
+            sections.append({"section": name, "placeholderCounts": dict(found),
+                             "unsupportedPlaceholderCounts": dict(blocked), **section})
+        finally:
+            doc.unlink()
+    return {"schemaVersion": 1, "templateSha256": sha256(raw),
+            "placeholderCounts": dict(supported),
+            "unsupportedPlaceholderCounts": dict(unsupported),
+            "locationCount": total, "returnedLocationCount": returned,
+            "locationsTruncated": returned < total,
+            "sections": sections, "basicPackageChecksPassed": True,
+            "schemaValidated": False, "renderingVerified": False,
+            "outputWritten": False}
+
 
 def validate_fields(fields):
     if not isinstance(fields, dict) or not fields or len(fields) > 100:
@@ -672,6 +777,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="action", required=True)
     i = sub.add_parser("inspect")
     i.add_argument("template")
+    mapping = sub.add_parser("field-map", help="Inspect supported field locations and table context")
+    mapping.add_argument("template")
     f = sub.add_parser("fill")
     f.add_argument("template")
     f.add_argument("--fields", required=True)
@@ -733,6 +840,8 @@ def main(argv=None):
         raw = bounded_read(args.template, MAX_PACKAGE)
         if args.action == "inspect":
             result = inspect(raw)
+        elif args.action == "field-map":
+            result = field_map(raw)
         elif args.action == "fill":
             if Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")

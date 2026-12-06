@@ -625,5 +625,111 @@ class HWPXTests(unittest.TestCase):
             self.assertNotEqual(subprocess.run(create, capture_output=True).returncode, 0)
             self.assertEqual(out.read_bytes(), saved)
 
+    def table_fixture(self):
+        body = (
+            '<hp:p paraPrIDRef="2" styleIDRef="4"><hp:run charPrIDRef="8"><hp:t>{{TITLE}}</hp:t></hp:run>'
+            '<hp:run charPrIDRef="9"><hp:tbl rowCnt="1" colCnt="2"><hp:tr>'
+            '<hp:tc borderFillIDRef="6"><hp:subList><hp:p paraPrIDRef="3"><hp:run charPrIDRef="7">'
+            '<hp:t>{{ITEM}} / {{ITEM}}</hp:t></hp:run><hp:linesegarray/>'
+            '<hp:run><hp:tbl rowCnt="1" colCnt="1"><hp:tr><hp:tc>'
+            '<hp:subList><hp:p><hp:run><hp:t>{{NESTED}}</hp:t></hp:run></hp:p></hp:subList>'
+            '<hp:cellAddr rowAddr="0" colAddr="0"/><hp:cellSpan rowSpan="1" colSpan="1"/>'
+            '</hp:tc></hp:tr></hp:tbl></hp:run></hp:p></hp:subList>'
+            '<hp:cellAddr rowAddr="0" colAddr="0"/><hp:cellSpan rowSpan="1" colSpan="1"/>'
+            '</hp:tc><hp:tc borderFillIDRef="5"><hp:subList><hp:p><hp:run charPrIDRef="11">'
+            '<hp:t>PRIVATE-UNCHANGED-TEXT</hp:t></hp:run><hp:linesegarray/></hp:p></hp:subList>'
+            '<hp:cellAddr rowAddr="0" colAddr="1"/><hp:cellSpan rowSpan="1" colSpan="1"/>'
+            '</hp:tc></hp:tr></hp:tbl></hp:run><hp:linesegarray/></hp:p>'
+        )
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP +
+                   '">' + body + '</hs:sec>').encode()
+        return package(section=section)
+
+    def test_field_map_reports_nested_cells_and_style_refs_without_text(self):
+        raw = self.table_fixture()
+        result = hwpx.field_map(raw)
+        self.assertEqual(result, hwpx.field_map(raw))
+        self.assertEqual(result["templateSha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(result["placeholderCounts"], {"TITLE": 1, "ITEM": 2, "NESTED": 1})
+        self.assertEqual(result["unsupportedPlaceholderCounts"], {})
+        self.assertFalse(result["outputWritten"])
+        self.assertFalse(result["renderingVerified"])
+        self.assertFalse(result["schemaValidated"])
+        self.assertFalse(result["locationsTruncated"])
+        self.assertEqual(result["locationCount"], 3)
+        self.assertEqual(result["returnedLocationCount"], 3)
+        section = result["sections"][0]
+        self.assertEqual(section["section"], "Contents/section0.xml")
+        self.assertEqual((section["paragraphCount"], section["tableCount"], section["cellCount"]), (4, 2, 3))
+        title, item, nested = section["locations"]
+        self.assertEqual(title, {"field": "TITLE", "count": 1, "paragraphOrdinal": 1,
+                                 "paragraphStyleRef": 2, "styleRef": 4, "runOrdinal": 1,
+                                 "characterStyleRef": 8, "cell": None})
+        self.assertEqual(item["field"], "ITEM")
+        self.assertEqual(item["count"], 2)
+        self.assertEqual(item["paragraphOrdinal"], 2)
+        self.assertEqual(item["paragraphStyleRef"], 3)
+        self.assertEqual(item["characterStyleRef"], 7)
+        self.assertEqual(item["cell"], {"tableOrdinal": 1, "cellOrdinal": 1,
+                                       "rowIndex": 0, "columnIndex": 0, "rowSpan": 1, "columnSpan": 1})
+        self.assertEqual(nested["paragraphOrdinal"], 3)
+        self.assertEqual(nested["cell"]["tableOrdinal"], 2)
+        self.assertEqual(nested["cell"]["cellOrdinal"], 1)
+        self.assertNotIn("PRIVATE-UNCHANGED-TEXT", json.dumps(result))
+
+    def test_table_fill_preserves_cells_structure_and_unedited_paragraph(self):
+        raw = self.table_fixture()
+        filled, info = hwpx.fill(raw, {"TITLE": "제목", "ITEM": "한글 & 값", "NESTED": "<중첩>"})
+        self.assertEqual(info["replacements"], {"TITLE": 1, "ITEM": 2, "NESTED": 1})
+        with zipfile.ZipFile(io.BytesIO(filled)) as archive:
+            doc = hwpx.parse_xml(archive.read("Contents/section0.xml"))
+            try:
+                cells = doc.getElementsByTagNameNS(hwpx.HP, "tc")
+                self.assertEqual(len(cells), 3)
+                self.assertEqual(cells[0].getAttribute("borderFillIDRef"), "6")
+                self.assertEqual(cells[2].getAttribute("borderFillIDRef"), "5")
+                self.assertEqual(hwpx.text_content(cells[0]), "한글 & 값 / 한글 & 값<중첩>")
+                self.assertEqual(hwpx.text_content(cells[1]), "<중첩>")
+                self.assertEqual(hwpx.text_content(cells[2]), "PRIVATE-UNCHANGED-TEXT")
+                self.assertEqual(len(cells[2].getElementsByTagNameNS(hwpx.HP, "linesegarray")), 1)
+                self.assertEqual(len(cells[0].getElementsByTagNameNS(hwpx.HP, "linesegarray")), 0)
+                self.assertEqual(cells[2].getElementsByTagNameNS(hwpx.HP, "cellAddr")[0].getAttribute("colAddr"), "1")
+                self.assertEqual(cells[0].getElementsByTagNameNS(hwpx.HP, "run")[0].getAttribute("charPrIDRef"), "7")
+            finally:
+                doc.unlink()
+        self.assertEqual(hwpx.field_map(filled)["locationCount"], 0)
+
+    def test_field_map_bounds_locations_and_reports_unsupported_fields(self):
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP + '">'
+                   '<hp:p><hp:run charPrIDRef="PRIVATE-ATTRIBUTE"><hp:t>{{TITLE}} {{OTHER}}</hp:t></hp:run>'
+                   '<hp:run><hp:t>{{SP</hp:t></hp:run><hp:run><hp:t>LIT}}</hp:t></hp:run></hp:p>'
+                   '<hp:p><hp:run><hp:t>{{TITLE}}</hp:t></hp:run></hp:p></hs:sec>').encode()
+        raw = package(section=section, extra={"Contents/section1.xml": section})
+        with patch.object(hwpx, "MAX_FIELD_MAP_LOCATIONS", 2):
+            result = hwpx.field_map(raw)
+        self.assertEqual(result["placeholderCounts"], {"TITLE": 4, "OTHER": 2})
+        self.assertEqual(result["unsupportedPlaceholderCounts"], {"SPLIT": 2})
+        self.assertEqual(result["locationCount"], 6)
+        self.assertEqual(result["returnedLocationCount"], 2)
+        self.assertTrue(result["locationsTruncated"])
+        self.assertEqual(result["sections"][1]["locations"], [])
+        self.assertIsNone(result["sections"][0]["locations"][0]["characterStyleRef"])
+        self.assertNotIn("PRIVATE-ATTRIBUTE", json.dumps(result))
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.fill(raw, {"TITLE": "x", "OTHER": "y", "SPLIT": "z"})
+
+    def test_field_map_cli_is_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template = root / "template.hwpx"
+            raw = self.table_fixture()
+            template.write_bytes(raw)
+            completed = subprocess.run([sys.executable, str(SCRIPT), "field-map", str(template)],
+                                       capture_output=True)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertEqual(json.loads(completed.stdout), hwpx.field_map(raw))
+            self.assertEqual(template.read_bytes(), raw)
+            self.assertEqual(list(root.iterdir()), [template])
+
 if __name__ == "__main__":
     unittest.main()
