@@ -168,3 +168,29 @@ test('spreadsheet paste validates headers, quotes, row limits and typed cells at
  assert.throws(()=>edit.importEditorRows(q,header+'\nsale,1,1,0',',',0));
  assert.equal(edit.importEditorRows(q,header+'\n'+Array(100).fill('sale,1,1,0').join('\n'),',',100).length,100);
 });
+
+test('header-only editor templates round-trip all supported schemas without user data',()=>{
+ const ui=read('apps/website/tools-ui.js'),a=ui.indexOf(' const MAX_EDITOR_ROWS='),b=ui.indexOf(' function rowEditorError(',a);
+ const edit=vm.runInNewContext(ui.slice(a,b)+"\n({editorTemplate,parseDelimited});",{});
+ let count=0;
+ for(const tool of engine.listTools())for(const s of Object.values(tool.schema.properties)){
+  if(s.type!=='array'||s.items?.type!=='object')continue;
+  const keys=Object.keys(s.items.properties);
+  const tsv=edit.editorTemplate(s,'\t'),csv=edit.editorTemplate(s,',');
+  assert.equal(tsv,keys.join('\t'));assert.ok(csv.startsWith('\uFEFF')&&csv.endsWith('\r\n'));
+  for(const [header,separator,joiner] of [[tsv,'\t','\n'],[csv,',','']]){
+   const parsed=edit.parseDelimited(header+joiner+keys.map(()=> 'x').join(separator),separator,1);
+   assert.deepEqual(plain(parsed[0]),keys);
+   assert.equal(parsed.length,2);
+  }
+  assert.throws(()=>edit.parseDelimited(csv,',',100));
+  count++;
+ }
+ assert.equal(count,7);
+ assert.throws(()=>edit.editorTemplate({type:'string'},','));
+ assert.throws(()=>edit.editorTemplate(engine.listTools().find(t=>t.name==='kr-quotation').schema.properties.lines,';'));
+ const html=read('apps/website/tools.html');
+ assert.match(html,/id="row-editor-download-template"/);
+ assert.match(html,/id="row-editor-copy-header"/);
+ assert.doesNotMatch(html,/<textarea id="row-editor-paste"[^>]*maxlength/i);
+});

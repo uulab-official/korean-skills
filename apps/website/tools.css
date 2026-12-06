@@ -70,3 +70,6 @@ input[aria-invalid="true"],textarea[aria-invalid="true"],select[aria-invalid="tr
 /* Spreadsheet intake stays inside the editor's temporary draft. */
 .editor-import{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:0 0 12px;background:var(--bg)}.editor-import summary{color:var(--accent);font-size:13px}.editor-import[open] summary{margin-bottom:7px}.editor-columns{display:block;padding:7px 9px;margin:9px 0;font:12px/1.6 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.editor-import-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}.editor-import-options select{font-size:13px}.editor-import textarea{min-height:85px}.editor-import-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px}.editor-import-actions .hint{margin:0;flex:1 1 180px}
 @media(max-width:600px){.editor-import-options{grid-template-columns:1fr}.editor-import-actions button{width:100%}}
+
+/* Schema headers are tab-separated so manual selection also preserves the template. */
+#row-editor-columns{white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}#row-editor-paste-size{font-variant-numeric:tabular-nums;margin:6px 0}

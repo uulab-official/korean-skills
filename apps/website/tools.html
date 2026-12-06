@@ -81,12 +81,17 @@
       <summary>엑셀·CSV 데이터 붙여넣기</summary>
       <p class="hint">첫 행은 열 이름입니다. 표시된 영문 필드명 또는 표의 한글 제목(* 제외)을 사용하세요. 세율은 %가 아닌 bps입니다. 빈 선택 항목은 생략되며 명시적 null은 표에서 선택하세요.</p>
       <code id="row-editor-columns" class="editor-columns"></code>
+      <div class="editor-import-actions">
+        <button type="button" id="row-editor-copy-header" class="secondary">엑셀 열 이름 복사</button>
+        <button type="button" id="row-editor-download-template" class="secondary">빈 CSV 템플릿 다운로드</button>
+      </div>
       <div class="editor-import-options">
         <div><label for="row-editor-separator">데이터 형식</label><select id="row-editor-separator"><option value="tsv">엑셀 복사 (탭)</option><option value="csv">CSV (쉼표)</option></select></div>
         <div><label for="row-editor-import-mode">가져오기 방식</label><select id="row-editor-import-mode"><option value="append">기존 행에 추가</option><option value="replace">현재 편집 표 전체 교체</option></select></div>
       </div>
       <label for="row-editor-paste">열 이름과 데이터</label>
-      <textarea id="row-editor-paste" rows="4" maxlength="128000" spellcheck="false" autocomplete="off" placeholder="첫 행의 열 이름부터 복사해 붙여넣으세요."></textarea>
+      <textarea id="row-editor-paste" rows="4" spellcheck="false" autocomplete="off" aria-describedby="row-editor-paste-size" placeholder="첫 행의 열 이름부터 복사해 붙여넣으세요."></textarea>
+      <p id="row-editor-paste-size" class="hint" aria-live="polite"></p>
       <div class="editor-import-actions"><button type="button" id="row-editor-import-button" class="secondary">편집 표에 가져오기</button><span id="row-editor-import-status" class="hint" role="status"></span></div>
     </details>
     <div class="editor-scroll" tabindex="0" role="region" aria-label="입력 데이터 표">

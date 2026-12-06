@@ -114,6 +114,12 @@
  // Explicit delimiter, bounded rows, strict quotes. Never guess columns or
  // evaluate formulas from spreadsheet data. A blank optional cell is omitted.
  const MAX_PASTE_CHARS=128000;
+ // Header-only templates contain schema names, never user-entered data.
+ function editorTemplate(schema,separator){
+  if(!canEditRows(schema)||!['\t',','].includes(separator))throw new Error('지원하지 않는 표 형식입니다.');
+  const keys=Object.keys(schema.items.properties);
+  return separator==='\t'?keys.join('\t'):'\uFEFF'+keys.map(key=>'"'+key.replace(/"/g,'""')+'"').join(',')+'\r\n';
+ }
  function parseDelimited(text,separator,limit){
   if(typeof text!=='string'||text.length>MAX_PASTE_CHARS||!['\t',','].includes(separator)||!Number.isInteger(limit)||limit<1||limit>MAX_EDITOR_ROWS)throw new Error('붙여넣기 형식 또는 크기 제한을 확인해 주세요.');
   const source=text.replace(/^\uFEFF/u,'');
@@ -247,9 +253,30 @@
   refreshRowEditor();return row;
  }
 
+ function downloadEditorTemplate(){
+  const draft=rowDraft;if(!draft)return;
+  const status=$('row-editor-import-status');let url=null,link=null;
+  try{
+   const blob=new Blob([editorTemplate(draft.schema,',')],{type:'text/csv;charset=utf-8'});
+   url=URL.createObjectURL(blob);link=el('a');link.href=url;
+   link.download=draft.tool+'-'+draft.key+'-template.csv';link.hidden=true;
+   document.body.append(link);link.click();
+   status.textContent='빈 CSV 템플릿 다운로드를 요청했습니다. 첫 행은 유지하고 아래에 데이터를 입력하세요.';
+  }catch{status.textContent='템플릿을 다운로드하지 못했습니다. 엑셀 열 이름 복사를 사용하세요.';}
+  finally{link?.remove();if(url!==null){const release=url;setTimeout(()=>URL.revokeObjectURL(release),1000);}}
+ }
+ function updatePasteSize(){
+  const paste=$('row-editor-paste'),count=paste.value.length;
+  $('row-editor-paste-size').textContent=count.toLocaleString('ko-KR')+' / '+MAX_PASTE_CHARS.toLocaleString('ko-KR')+' UTF-16';
+  if(count>MAX_PASTE_CHARS){
+   $('row-editor-error').hidden=false;
+   $('row-editor-error').textContent='붙여넣기 크기 한도를 초과했습니다. 데이터를 줄이거나 JSON 입력을 사용하세요. 입력을 자동으로 자르지 않습니다.';
+   paste.setAttribute('aria-invalid','true');
+  }
+ }
  function resetRowImport(){
   $('row-editor-import').open=false;
-  $('row-editor-paste').value='';
+  $('row-editor-paste').value='';updatePasteSize();
   $('row-editor-separator').value='tsv';
   $('row-editor-import-mode').value='append';
   $('row-editor-import-status').textContent='';
@@ -269,7 +296,7 @@
   // Only mutate the draft after every incoming row has passed validation.
   if(!append){draft.rows=[];$('row-editor-body').replaceChildren();}
   for(const row of rows)addEditorRow(row);
-  paste.value='';refreshRowEditor();
+  paste.value='';updatePasteSize();refreshRowEditor();
   $('row-editor-import-status').textContent=rows.length+'행을 '+(append?'추가':'교체')+'했습니다. 입력에 적용하기 전에는 원래 입력이 유지됩니다.';
  }
 
@@ -290,7 +317,7 @@
   }catch(e){error(e.message,ctrl);return;}
   rowDraft={key,ctrl,schema:s,limit,rows:[],trigger,tool:active.name};
   clearError();clearRowError();resetRowImport();
-  $('row-editor-columns').textContent=Object.keys(s.items.properties).join(' · ');
+  $('row-editor-columns').textContent=editorTemplate(s,'\t');
   $('row-editor-title').textContent=label.replace(/ \(JSON 배열\)$/u,'')+' 편집';
   $('row-editor-head').replaceChildren();$('row-editor-body').replaceChildren();
   const head=el('tr');
@@ -511,7 +538,9 @@
  $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
  $('row-editor-add').addEventListener('click',()=>{const row=addEditorRow();if(row){clearRowError();row.cells.values().next().value.input.focus();}});
  $('row-editor-import-button').addEventListener('click',importRows);
- $('row-editor-paste').addEventListener('input',()=>{clearRowError();$('row-editor-import-status').textContent='';});
+ $('row-editor-paste').addEventListener('input',()=>{clearRowError();$('row-editor-import-status').textContent='';updatePasteSize();});
+ $('row-editor-copy-header').addEventListener('click',()=>{if(rowDraft)copy(editorTemplate(rowDraft.schema,'\t'),$('row-editor-import-status'));});
+ $('row-editor-download-template').addEventListener('click',downloadEditorTemplate);
  $('row-editor-apply').addEventListener('click',applyRowEditor);
  $('row-editor-cancel').addEventListener('click',closeRowEditor);
  $('row-editor').addEventListener('cancel',event=>{event.preventDefault();closeRowEditor();});

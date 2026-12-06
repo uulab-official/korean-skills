@@ -121,3 +121,5 @@ Korean task routing preserves independent occurrences of overlapping intents, re
 The PII access review workflow compares up to 100 synthetic access scenarios against a supplied policy and expected decisions/reasons. It reports unexpected allows, denies and reason mismatches, without reading records or enforcing authorization. All workflow entry points now use the same explicit input schema. [Workflow guide](docs/workflows.md).
 
 The local data editor supports seven simple object arrays across quotation, VAT, HR, tax and settlement. Add, remove and edit up to 100 rows with transactional apply/cancel, schema validation, and explicit null/omission handling. Larger inputs retain the existing JSON path. No automatic storage or external calls.
+
+The offline row editor offers schema-specific, header-only CSV templates and explicit TSV header copying for seven input arrays. Oversized pasted data is rejected atomically rather than silently truncated. No user-entered data is included in templates.
