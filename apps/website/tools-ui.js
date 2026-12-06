@@ -114,6 +114,26 @@
  // Explicit delimiter, bounded rows, strict quotes. Never guess columns or
  // evaluate formulas from spreadsheet data. A blank optional cell is omitted.
  const MAX_PASTE_CHARS=128000;
+ // A UTF-8 code point uses at most three bytes per UTF-16 code unit
+ // (supplementary characters use four bytes for two units). Allow one BOM.
+ const MAX_EDITOR_FILE_BYTES=MAX_PASTE_CHARS*3+3;
+ function validDelimitedText(text){
+  return !!text&&!/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uD800-\uDFFF]/u.test(text);
+ }
+ async function readEditorFile(file){
+  const format=typeof file?.name==='string'?/\.([ct]sv)$/iu.exec(file.name)?.[1]?.toLowerCase():null;
+  if(!format||typeof file.arrayBuffer!=='function')throw new Error('CSV 또는 TSV 파일만 선택해 주세요.');
+  if(!Number.isSafeInteger(file.size)||file.size<1||file.size>MAX_EDITOR_FILE_BYTES)throw new Error('파일 크기 한도를 확인해 주세요. 최대 384,003바이트입니다.');
+  let text;
+  try{
+   const buffer=await file.arrayBuffer();
+   if(buffer.byteLength!==file.size||buffer.byteLength>MAX_EDITOR_FILE_BYTES)throw new Error();
+   text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+  }catch{throw new Error('파일을 읽을 수 없습니다. UTF-8 CSV 또는 TSV 파일을 사용하세요.');}
+  if(text.length>MAX_PASTE_CHARS)throw new Error('파일의 텍스트가 128,000 UTF-16 한도를 초과했습니다.');
+  if(!validDelimitedText(text))throw new Error('빈 파일 또는 지원하지 않는 문자가 있습니다.');
+  return {format,text};
+ }
  // Header-only templates contain schema names, never user-entered data.
  function editorTemplate(schema,separator){
   if(!canEditRows(schema)||!['\t',','].includes(separator))throw new Error('지원하지 않는 표 형식입니다.');
@@ -123,7 +143,7 @@
  function parseDelimited(text,separator,limit){
   if(typeof text!=='string'||text.length>MAX_PASTE_CHARS||!['\t',','].includes(separator)||!Number.isInteger(limit)||limit<1||limit>MAX_EDITOR_ROWS)throw new Error('붙여넣기 형식 또는 크기 제한을 확인해 주세요.');
   const source=text.replace(/^\uFEFF/u,'');
-  if(!source||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uD800-\uDFFF]/u.test(source))throw new Error('빈 데이터 또는 지원하지 않는 문자가 있습니다.');
+  if(!validDelimitedText(source))throw new Error('빈 데이터 또는 지원하지 않는 문자가 있습니다.');
   const rows=[];let row=[],value='',state='start',ended=false;
   function finishCell(){
    row.push(value);value='';state='start';
@@ -274,8 +294,44 @@
    paste.setAttribute('aria-invalid','true');
   }
  }
+ // In-flight file reads are scoped to this draft and invalidated by a
+ // different selection, manual input, import, or a closed dialog.
+ function cancelEditorFileRead(){
+  if(rowDraft)rowDraft.fileReadId++;
+  const picker=$('row-editor-file');
+  picker.removeAttribute('aria-invalid');
+  $('row-editor-file-load').disabled=!picker.files?.length;
+  $('row-editor-file-status').textContent='';
+ }
+ async function loadEditorFile(){
+  const draft=rowDraft,picker=$('row-editor-file'),file=picker.files?.[0];
+  if(!draft||!file)return;
+  const id=++draft.fileReadId,status=$('row-editor-file-status');
+  const current=()=>rowDraft===draft&&draft.fileReadId===id;
+  $('row-editor-file-load').disabled=true;
+  picker.removeAttribute('aria-invalid');
+  status.textContent='파일을 읽고 있습니다.';
+  try{
+   const {format,text}=await readEditorFile(file);
+   if(!current())return;
+   clearRowError();
+   $('row-editor-paste').value=text;
+   $('row-editor-separator').value=format;
+   $('row-editor-import-status').textContent='';
+   updatePasteSize();
+   picker.value='';
+   status.textContent='파일 내용을 불러왔습니다. 확인 후 편집 표에 가져오기를 눌러 주세요.';
+  }catch(e){
+   if(!current())return;
+   picker.setAttribute('aria-invalid','true');
+   status.textContent=e.message;
+  }finally{
+   if(current())$('row-editor-file-load').disabled=!picker.files?.length;
+  }
+ }
  function resetRowImport(){
   $('row-editor-import').open=false;
+  $('row-editor-file').value='';cancelEditorFileRead();
   $('row-editor-paste').value='';updatePasteSize();
   $('row-editor-separator').value='tsv';
   $('row-editor-import-mode').value='append';
@@ -283,7 +339,7 @@
  }
  function importRows(){
   const draft=rowDraft;if(!draft)return;
-  clearRowError();$('row-editor-import-status').textContent='';
+  cancelEditorFileRead();clearRowError();$('row-editor-import-status').textContent='';
   const paste=$('row-editor-paste'),append=$('row-editor-import-mode').value==='append';
   const limit=draft.limit-(append?draft.rows.length:0);
   if(limit<1){rowEditorError('행 한도에 도달했습니다. 행을 삭제하거나 교체 모드를 선택하세요.',paste);return;}
@@ -315,7 +371,7 @@
    // draft is allowed even when the final schema requires at least one row.
    if(rows.length&&!engine.editableField(active.name,key,rows))throw new Error('JSON의 필드와 값 형식을 먼저 확인해 주세요. 원본 JSON은 유지됩니다.');
   }catch(e){error(e.message,ctrl);return;}
-  rowDraft={key,ctrl,schema:s,limit,rows:[],trigger,tool:active.name};
+  rowDraft={key,ctrl,schema:s,limit,rows:[],trigger,tool:active.name,fileReadId:0};
   clearError();clearRowError();resetRowImport();
   $('row-editor-columns').textContent=editorTemplate(s,'\t');
   $('row-editor-title').textContent=label.replace(/ \(JSON 배열\)$/u,'')+' 편집';
@@ -538,7 +594,10 @@
  $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
  $('row-editor-add').addEventListener('click',()=>{const row=addEditorRow();if(row){clearRowError();row.cells.values().next().value.input.focus();}});
  $('row-editor-import-button').addEventListener('click',importRows);
- $('row-editor-paste').addEventListener('input',()=>{clearRowError();$('row-editor-import-status').textContent='';updatePasteSize();});
+ $('row-editor-paste').addEventListener('input',()=>{cancelEditorFileRead();clearRowError();$('row-editor-import-status').textContent='';updatePasteSize();});
+ $('row-editor-file').addEventListener('change',cancelEditorFileRead);
+ $('row-editor-file-load').addEventListener('click',loadEditorFile);
+ $('row-editor-separator').addEventListener('change',cancelEditorFileRead);
  $('row-editor-copy-header').addEventListener('click',()=>{if(rowDraft)copy(editorTemplate(rowDraft.schema,'\t'),$('row-editor-import-status'));});
  $('row-editor-download-template').addEventListener('click',downloadEditorTemplate);
  $('row-editor-apply').addEventListener('click',applyRowEditor);

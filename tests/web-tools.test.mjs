@@ -194,3 +194,32 @@ test('header-only editor templates round-trip all supported schemas without user
  assert.match(html,/id="row-editor-copy-header"/);
  assert.doesNotMatch(html,/<textarea id="row-editor-paste"[^>]*maxlength/i);
 });
+
+test('local CSV/TSV reader accepts strict UTF-8 and bounds both file bytes and decoded text',async()=>{
+ const ui=read('apps/website/tools-ui.js'),a=ui.indexOf(' const MAX_EDITOR_ROWS='),b=ui.indexOf(' function rowEditorError(',a);
+ const edit=vm.runInNewContext(ui.slice(a,b)+"\n({readEditorFile,MAX_EDITOR_FILE_BYTES,MAX_PASTE_CHARS,parseDelimited});",{TextDecoder});
+ const file=(name,parts)=>new File(parts,name);
+ assert.equal(edit.MAX_EDITOR_FILE_BYTES,384003);
+ const csv=await edit.readEditorFile(file('sample.CSV',['\uFEFFref,date\r\n한글,2026-01-01\r\n']));
+ assert.equal(csv.format,'csv');
+ assert.equal(csv.text,'ref,date\r\n한글,2026-01-01\r\n');
+ assert.deepEqual(plain(edit.parseDelimited(csv.text,',',1)),[['ref','date'],['한글','2026-01-01']]);
+ const tsv=await edit.readEditorFile(file('sample.tsv',['a\tb\n1\t😀']));
+ assert.equal(tsv.format,'tsv');assert.equal(tsv.text,'a\tb\n1\t😀');
+ assert.equal((await edit.readEditorFile(file('max.csv',['한'.repeat(edit.MAX_PASTE_CHARS)]))).text.length,edit.MAX_PASTE_CHARS);
+ for(const value of [
+  file('no.xlsx',['a,b']),file('fake.csv.exe',['a,b']),file('empty.csv',[]),
+  file('bom-only.csv',['\uFEFF']),file('invalid.csv',[new Uint8Array([0xc3,0x28])]),
+  file('utf16.csv',[new Uint8Array([0xff,0xfe,0x61,0])]),file('nul.tsv',['a\0b']),
+  file('too-many-chars.csv',['x'.repeat(edit.MAX_PASTE_CHARS+1)]),
+  file('too-many-bytes.csv',[new Uint8Array(edit.MAX_EDITOR_FILE_BYTES+1)])
+ ])await assert.rejects(()=>edit.readEditorFile(value));
+ let read=false;
+ await assert.rejects(()=>edit.readEditorFile({name:'big.csv',size:edit.MAX_EDITOR_FILE_BYTES+1,arrayBuffer(){read=true;throw new Error();}}));
+ assert.equal(read,false,'reject before reading');
+ await assert.rejects(()=>edit.readEditorFile({name:'mismatch.csv',size:1,arrayBuffer:async()=>new Uint8Array([65,66]).buffer}));
+ await assert.rejects(()=>edit.readEditorFile({name:'failed.csv',size:1,arrayBuffer:async()=>{throw new Error('private local path');}}),e=>!e.message.includes('private local path'));
+ const html=read('apps/website/tools.html');
+ assert.match(html,/type="file" id="row-editor-file"/);
+ assert.match(html,/id="row-editor-file-load"[^>]*disabled/);
+});

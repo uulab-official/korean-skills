@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added explicit local UTF-8 CSV/TSV file loading into the row editor's text preview, bounded file reads, strict decoding, stale-read cancellation on changes/close, and Node File plus browser interaction regressions. No file upload or automatic storage.
 - Added header-only UTF-8 CSV templates and explicit TSV header copying for all seven structured array editors. Removed native paste truncation, display the input size, reject oversize imports atomically, and extend Node and browser regression coverage.
 - Fixed the row-editor regression's cross-VM object comparison (prior Node CI failure); added strict bounded TSV/CSV spreadsheet paste with canonical/Korean headers, typed cells, atomic draft append/replace, explicit limits and browser interaction tests. No automatic clipboard reads or storage.
 - Added a compact, local transactional row editor for seven structured input arrays across five browser tools, with bounded DOM rows, add/remove, per-cell validation, apply/cancel, null/omission preservation and JSON fallback. Improved workbench spacing and added focused desktop/mobile browser regression definitions.

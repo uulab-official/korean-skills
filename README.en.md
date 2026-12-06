@@ -123,3 +123,5 @@ The PII access review workflow compares up to 100 synthetic access scenarios aga
 The local data editor supports seven simple object arrays across quotation, VAT, HR, tax and settlement. Add, remove and edit up to 100 rows with transactional apply/cancel, schema validation, and explicit null/omission handling. Larger inputs retain the existing JSON path. No automatic storage or external calls.
 
 The offline row editor offers schema-specific, header-only CSV templates and explicit TSV header copying for seven input arrays. Oversized pasted data is rejected atomically rather than silently truncated. No user-entered data is included in templates.
+
+The local editor can load explicitly selected UTF-8 CSV/TSV files into its text preview, with byte and decoded-length limits, strict decoding and stale-read isolation. Existing draft import and apply/cancel gates remain unchanged. XLSX, CP949 and UTF-16 files are not supported directly.
