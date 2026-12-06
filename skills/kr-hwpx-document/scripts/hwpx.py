@@ -343,6 +343,158 @@ def editable_entries(raw):
     return entries
 
 
+def serialize_package(entries):
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        # Fixed metadata makes the same template and fields reproducible
+        # within a matching Python/zlib runtime. Keep mimetype first/stored.
+        for name in ["mimetype", *[n for n in entries if n != "mimetype"]]:
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = (stat.S_IFREG | 0o600) << 16
+            archive.writestr(info, entries[name],
+                             compress_type=zipfile.ZIP_STORED if name == "mimetype" else zipfile.ZIP_DEFLATED,
+                             compresslevel=6)
+    result = output.getvalue()
+    return result
+
+
+def plain_run_text(run):
+    """Only a direct, single hp:t, with an explicit numeric character style."""
+    if not hp_element(run, "run") or bounded_attribute(run, "charPrIDRef") is None:
+        return None
+    children = [c for c in run.childNodes
+                if not (c.nodeType == Node.TEXT_NODE and not c.data.strip())]
+    if len(children) != 1 or not hp_element(children[0], "t"):
+        return None
+    node = children[0]
+    if not all(c.nodeType in (Node.TEXT_NODE, Node.CDATA_SECTION_NODE) for c in node.childNodes):
+        return None
+    return node
+
+
+def attribute_signature(node):
+    return tuple(sorted((attr.namespaceURI or "", attr.name, attr.value)
+                        for attr in node.attributes.values()))
+
+
+def adjacent_plain_groups(paragraph):
+    """Do not cross controls, mixed content, other styles or paragraph boundaries."""
+    group = []
+    previous = None
+    for child in paragraph.childNodes:
+        # Ignore XML indentation only, not explicit text or control elements.
+        if child.nodeType == Node.TEXT_NODE and not child.data.strip():
+            continue
+        node = plain_run_text(child)
+        signature = (attribute_signature(child), attribute_signature(node)) if node is not None else None
+        if node is None or signature != previous:
+            if group:
+                yield group
+            group = []
+        if node is not None:
+            group.append(node)
+        previous = signature
+    if group:
+        yield group
+
+
+def normalize_plain_group(doc, nodes):
+    """Shift only boundaries inside a complete token; preserve concatenated text."""
+    if len(nodes) < 2:
+        return Counter()
+    values = [text_content(node) for node in nodes]
+    combined = "".join(values)
+    ends = []
+    offset = 0
+    for value in values:
+        offset += len(value)
+        ends.append(offset)
+    # Match and boundaries are ordered; each boundary is visited at most once.
+    # Moving an internal boundary to the token end places the entire token in
+    # its first run while keeping the run elements and all attributes intact.
+    fixed = Counter()
+    index = 0
+    for match in TOKEN.finditer(combined):
+        while index < len(ends) and ends[index] <= match.start():
+            index += 1
+        changed = False
+        while index < len(ends) and ends[index] < match.end():
+            ends[index] = match.end()
+            index += 1
+            changed = True
+        if changed:
+            fixed[match.group(1)] += 1
+    if not fixed:
+        return fixed
+    offset = 0
+    for node, original, end in zip(nodes, values, ends):
+        updated = combined[offset:end]
+        offset = end
+        if updated == original:
+            continue
+        while node.firstChild:
+            node.removeChild(node.firstChild).unlink()
+        node.appendChild(doc.createTextNode(updated))
+    return fixed
+
+
+def normalize_template(raw):
+    """Explicitly repair narrowly supported same-style split tokens in a copy."""
+    entries = editable_entries(raw)
+    fixed = Counter()
+    expected = Counter()
+    changed_sections = 0
+    expanded = sum(map(len, entries.values()))
+    for name in sorted(n for n in entries if SECTION.fullmatch(n)):
+        doc = parse_xml(entries[name])
+        try:
+            _, found, blocked = section_plan(doc)
+            expected.update(found + blocked)
+            if not blocked:
+                continue
+            section_fixed = Counter()
+            for paragraph in doc.getElementsByTagNameNS(HP, "p"):
+                paragraph_fixed = Counter()
+                for group in adjacent_plain_groups(paragraph):
+                    paragraph_fixed.update(normalize_plain_group(doc, group))
+                if paragraph_fixed:
+                    section_fixed.update(paragraph_fixed)
+                    for cache in list(paragraph.childNodes):
+                        if hp_element(cache, "linesegarray"):
+                            paragraph.removeChild(cache).unlink()
+            _, after, remaining = section_plan(doc)
+            # All previously detected unsupported tokens must have been
+            # repaired, with no token created, lost or silently skipped.
+            if remaining or after != found + blocked or section_fixed != blocked:
+                raise Invalid("Template has a split or mixed-content field that cannot be safely normalized.")
+            updated = doc.toxml(encoding="UTF-8")
+            expanded += len(updated) - len(entries[name])
+            if len(updated) > MAX_XML or expanded > MAX_EXPANDED:
+                raise Invalid("Normalized package exceeds size limit.")
+            entries[name] = updated
+            fixed.update(section_fixed)
+            changed_sections += 1
+        finally:
+            doc.unlink()
+    if not fixed:
+        raise Invalid("No safely normalizable split placeholders were found.")
+    if "Preview/PrvText.txt" in entries:
+        try:
+            preview = entries["Preview/PrvText.txt"].decode("utf-8")
+        except UnicodeError:
+            raise Invalid("Unsupported preview text encoding.") from None
+        if set(TOKEN.findall(preview)) - set(expected):
+            raise Invalid("Unfilled preview placeholder.")
+    output = serialize_package(entries)
+    summary = inspect(output)
+    if summary["unsupportedPlaceholderCounts"] or summary["placeholderCounts"] != dict(expected):
+        raise Invalid("Normalized template inventory changed unexpectedly.")
+    return output, {**summary, "normalizedPlaceholderCounts": dict(fixed),
+                    "changedSections": changed_sections, "sourceSha256": sha256(raw),
+                    "normalizedSha256": sha256(output), "normalizedBytes": len(output)}
+
+
 def fill(raw, fields):
     fields = validate_fields(fields)
     entries = editable_entries(raw)
@@ -400,18 +552,7 @@ def fill(raw, fields):
         entries["Preview/PrvText.txt"] = TOKEN.sub(lambda m: fields[m.group(1)], preview).encode("utf-8")
         if TOKEN.search(entries["Preview/PrvText.txt"].decode("utf-8")):
             raise Invalid("Unfilled preview placeholder.")
-    output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        # Fixed metadata makes the same template and fields reproducible
-        # within a matching Python/zlib runtime. Keep mimetype first/stored.
-        for name in ["mimetype", *[n for n in entries if n != "mimetype"]]:
-            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = (stat.S_IFREG | 0o600) << 16
-            archive.writestr(info, entries[name],
-                             compress_type=zipfile.ZIP_STORED if name == "mimetype" else zipfile.ZIP_DEFLATED,
-                             compresslevel=6)
-    result = output.getvalue()
+    result = serialize_package(entries)
     summary = inspect(result)
     if summary["placeholderCounts"] or summary["unsupportedPlaceholderCounts"]:
         raise Invalid("Output contains an unfilled placeholder.")
@@ -779,6 +920,12 @@ def main(argv=None):
     i.add_argument("template")
     mapping = sub.add_parser("field-map", help="Inspect supported field locations and table context")
     mapping.add_argument("template")
+    normalize_preview = sub.add_parser("normalize-preview", help="Check same-style split token repair without writing")
+    normalize_preview.add_argument("template")
+    normalize = sub.add_parser("normalize-template", help="Write a new template with safely repaired split tokens")
+    normalize.add_argument("template")
+    normalize.add_argument("--out", required=True)
+    normalize.add_argument("--expect-sha256", required=True, help="Reviewed normalizedSha256 from normalize-preview")
     f = sub.add_parser("fill")
     f.add_argument("template")
     f.add_argument("--fields", required=True)
@@ -813,7 +960,7 @@ def main(argv=None):
         source.add_argument("--records-csv")
     args = parser.parse_args(argv)
     try:
-        if args.action in ("fill", "batch") and args.expect_sha256 is not None and not is_hash(args.expect_sha256):
+        if args.action in ("fill", "batch", "normalize-template") and args.expect_sha256 is not None and not is_hash(args.expect_sha256):
             raise Invalid("Expected a lowercase 64-character SHA-256.")
         if args.action == "fill-verify":
             if (args.template is None) != (args.fields is None):
@@ -842,6 +989,16 @@ def main(argv=None):
             result = inspect(raw)
         elif args.action == "field-map":
             result = field_map(raw)
+        elif args.action in ("normalize-preview", "normalize-template"):
+            if args.action == "normalize-template" and Path(args.out).suffix.lower() != ".hwpx":
+                raise Invalid("Output must have .hwpx extension.")
+            output, result = normalize_template(raw)
+            result["outputWritten"] = False
+            if args.action == "normalize-template":
+                check_expected_output(output, args.expect_sha256)
+                write_new(args.out, output)
+                result["outputWritten"] = True
+                result["expectedOutputSha256Matched"] = True
         elif args.action == "fill":
             if Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")

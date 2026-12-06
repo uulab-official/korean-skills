@@ -133,3 +133,5 @@ HWPX batch automation supports header-only UTF-8 CSV generation (`batch-template
 HWPX `batch-plan` computes the exact final ZIP digest without writing. Optional `--expect-sha256` on single and batch creation rejects changed output before any write, preserving existing commands and archive manifest format. It is not a signature or proof of human approval.
 
 HWPX `field-map` provides read-only paragraph/run and nested table/cell locations for supported placeholders, including bounded declared cell coordinates and style references. It omits arbitrary document text, caps location entries, and does not validate grid geometry or rendering.
+
+HWPX `normalize-preview` and reviewed-digest `normalize-template` can repair split tokens across adjacent plain runs with identical explicit character styles and attributes. Existing fill stays strict; mixed controls/styles, unresolved tokens and overwrites are rejected. Rendering remains unverified.

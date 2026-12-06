@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added explicit HWPX same-style split-token normalization preview and reviewed-digest output, preserving concatenated text, run attributes and unedited paragraphs. Mixed controls/styles and partially repairable templates fail closed; existing fill behavior and ZIP serialization are retained. Added structural, CLI and non-overwrite regressions.
 - Added HWPX read-only field-map with section-level inventories, nested table/cell locations, bounded numeric style and cell references, repeated-field counts, explicit location truncation, and regression tests for table structure preservation, unsupported tokens and CLI privacy.
 - Added HWPX batch-plan with exact outer ZIP SHA-256 and optional reviewed-output digest gates for single and batch creation. Stale or invalid expected hashes fail before writing; unguarded CLI outputs and embedded manifests remain compatible. Added CLI regression coverage for changed CSV, template, record order, exclusive output and exact hashes.
 - Added HWPX header-only UTF-8 CSV template generation and mutually exclusive CSV/JSON batch inputs for preview, creation and rebuild verification, with strict record bounds and no overwrites. Batch verification now rejects unresolved preview-text placeholders even with a rewritten manifest; noncanonical preview paths are rejected for editing. Added parser, CLI and tampering regression coverage.

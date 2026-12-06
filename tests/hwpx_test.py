@@ -731,5 +731,101 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(template.read_bytes(), raw)
             self.assertEqual(list(root.iterdir()), [template])
 
+    def split_fixture(self, middle=None, suffix=""):
+        body = ('<hp:p paraPrIDRef="3"><hp:run charPrIDRef="7"><hp:t>앞 {{TI</hp:t></hp:run>'
+                + (middle if middle is not None else
+                   '<hp:run charPrIDRef="7"><hp:t>TL</hp:t></hp:run><hp:run charPrIDRef="7"><hp:t>E}} 뒤 {{TI</hp:t></hp:run>'
+                   '<hp:run charPrIDRef="7"><hp:t>TLE}}!</hp:t></hp:run>')
+                + '<hp:linesegarray/></hp:p>'
+                + '<hp:p><hp:run charPrIDRef="9"><hp:t>그대로</hp:t></hp:run><hp:linesegarray/></hp:p>'
+                + suffix)
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP + '">'
+                   + body + '</hs:sec>').encode()
+        return package(section=section)
+
+    def test_normalize_same_style_split_tokens_keeps_text_runs_and_styles(self):
+        raw = self.split_fixture()
+        self.assertEqual(hwpx.inspect(raw)["unsupportedPlaceholderCounts"], {"TITLE": 2})
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.fill(raw, {"TITLE": "예제"})
+        repaired, summary = hwpx.normalize_template(raw)
+        self.assertEqual(hwpx.normalize_template(raw), (repaired, summary))
+        self.assertEqual(summary["normalizedPlaceholderCounts"], {"TITLE": 2})
+        self.assertEqual(summary["placeholderCounts"], {"TITLE": 2})
+        self.assertEqual(summary["unsupportedPlaceholderCounts"], {})
+        self.assertEqual(summary["sourceSha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(summary["normalizedSha256"], hashlib.sha256(repaired).hexdigest())
+        self.assertFalse(summary["renderingVerified"])
+        with zipfile.ZipFile(io.BytesIO(raw)) as original, zipfile.ZipFile(io.BytesIO(repaired)) as archive:
+            before = hwpx.parse_xml(original.read("Contents/section0.xml"))
+            after = hwpx.parse_xml(archive.read("Contents/section0.xml"))
+            try:
+                old_paragraphs = before.getElementsByTagNameNS(hwpx.HP, "p")
+                paragraphs = after.getElementsByTagNameNS(hwpx.HP, "p")
+                self.assertEqual(hwpx.text_content(old_paragraphs[0]), hwpx.text_content(paragraphs[0]))
+                self.assertEqual(hwpx.text_content(paragraphs[0]), "앞 {{TITLE}} 뒤 {{TITLE}}!")
+                runs = paragraphs[0].getElementsByTagNameNS(hwpx.HP, "run")
+                self.assertEqual(len(runs), 4)
+                self.assertTrue(all(r.getAttribute("charPrIDRef") == "7" for r in runs))
+                self.assertEqual(len(paragraphs[0].getElementsByTagNameNS(hwpx.HP, "linesegarray")), 0)
+                self.assertEqual(len(paragraphs[1].getElementsByTagNameNS(hwpx.HP, "linesegarray")), 1)
+                self.assertEqual(paragraphs[1].toxml(), old_paragraphs[1].toxml())
+                self.assertEqual(archive.read("Contents/header.xml"), original.read("Contents/header.xml"))
+                self.assertEqual(archive.read("Preview/PrvText.txt"), original.read("Preview/PrvText.txt"))
+            finally:
+                before.unlink()
+                after.unlink()
+        filled, info = hwpx.fill(repaired, {"TITLE": "한글 & 값"})
+        self.assertEqual(info["replacements"], {"TITLE": 2})
+        self.assertTrue(hwpx.verify_filled(filled)["basicPackageChecksPassed"])
+        self.assertEqual(hwpx.batch_template(repaired), b"\xef\xbb\xbfref,TITLE\r\n")
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.normalize_template(repaired)
+
+    def test_normalize_rejects_mixed_styles_controls_and_partially_repairable_templates(self):
+        for middle in (
+            '<hp:run charPrIDRef="8"><hp:t>TLE}}</hp:t></hp:run>',
+            '<hp:run><hp:t>TLE}}</hp:t></hp:run>',
+            '<hp:run charPrIDRef="7"><hp:ctrl/><hp:t>TLE}}</hp:t></hp:run>',
+            '<hp:ctrl/><hp:run charPrIDRef="7"><hp:t>TLE}}</hp:t></hp:run>',
+            '<hp:run charPrIDRef="7"><hp:t>TL<hp:mark/>E}}</hp:t></hp:run>',
+            '<hp:run charPrIDRef="7" other="1"><hp:t>TLE}}</hp:t></hp:run>',
+            '<hp:run charPrIDRef="7"><hp:t xml:space="preserve">TLE}}</hp:t></hp:run>',
+        ):
+            with self.subTest(middle=middle), self.assertRaises(hwpx.Invalid):
+                hwpx.normalize_template(self.split_fixture(middle))
+        unsupported = ('<hp:p><hp:run charPrIDRef="1"><hp:t>{{OT</hp:t></hp:run>'
+                       '<hp:run charPrIDRef="2"><hp:t>HER}}</hp:t></hp:run></hp:p>')
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.normalize_template(self.split_fixture(suffix=unsupported))
+
+    def test_normalize_cli_requires_reviewed_digest_and_preserves_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, out = root / "source.hwpx", root / "normalized.hwpx"
+            source = self.split_fixture()
+            template.write_bytes(source)
+            command = [sys.executable, str(SCRIPT)]
+            preview = subprocess.run(command + ["normalize-preview", str(template)], capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            result = json.loads(preview.stdout)
+            self.assertFalse(result["outputWritten"])
+            self.assertEqual(list(root.iterdir()), [template])
+            create = command + ["normalize-template", str(template), "--out", str(out)]
+            self.assertNotEqual(subprocess.run(create, capture_output=True).returncode, 0)
+            self.assertNotEqual(subprocess.run(create + ["--expect-sha256", "0" * 64],
+                                               capture_output=True).returncode, 0)
+            self.assertFalse(out.exists())
+            approved = create + ["--expect-sha256", result["normalizedSha256"]]
+            saved = subprocess.run(approved, capture_output=True)
+            self.assertEqual(saved.returncode, 0, saved.stderr)
+            self.assertTrue(json.loads(saved.stdout)["outputWritten"])
+            self.assertTrue(json.loads(saved.stdout)["expectedOutputSha256Matched"])
+            original_output = out.read_bytes()
+            self.assertEqual(hashlib.sha256(original_output).hexdigest(), result["normalizedSha256"])
+            self.assertNotEqual(subprocess.run(approved, capture_output=True).returncode, 0)
+            self.assertEqual(out.read_bytes(), original_output)
+            self.assertEqual(template.read_bytes(), source)
+
 if __name__ == "__main__":
     unittest.main()
