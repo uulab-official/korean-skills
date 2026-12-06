@@ -7,10 +7,10 @@
  if(!engine){err.hidden=false;err.textContent='계산 엔진을 불러오지 못했습니다. 같은 폴더의 파일을 확인하세요.';return;}
  const tools=engine.listTools(),packs=engine.listPacks(),byName=new Map(tools.map(t=>[t.name,t]));
  const form=$('tool-form'),fields=$('fields'),input=$('json-input'),metrics=$('metrics'),output=$('output'),review=$('review-tables');
- let active=null,mode='form',controls=new Map(),resultText='';
+ let active=null,mode='form',controls=new Map(),resultText='',rowDraft=null;
  const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
  const roundLabels={'floor':'내림','ceil':'올림','half-up':'반올림'};
- const labels={...roundLabels,'user-confirmed':'사용자 확인','unconfirmed':'미확인','not-applicable':'해당 없음','ordinary':'통상임금','average':'평균임금','income':'수입','expense':'지출','business':'사업','non-business':'사업 외','unclassified':'미분류','missing-evidence':'증빙 누락','negative-adjustment-review':'음수 조정 검토','matched':'일치','missing':'실정산 누락','unexpected':'기대 내역 없음','over':'초과 정산','under':'부족 정산'};
+ const labels={...roundLabels,'user-confirmed':'사용자 확인','unconfirmed':'미확인','not-applicable':'해당 없음','ordinary':'통상임금','average':'평균임금','income':'수입','expense':'지출','business':'사업','non-business':'사업 외','unclassified':'미분류','missing-evidence':'증빙 누락','negative-adjustment-review':'음수 조정 검토','matched':'일치','missing':'실정산 누락','unexpected':'기대 내역 없음','over':'초과 정산','under':'부족 정산','sale':'판매','return':'반품','grant':'발생','use':'사용','expire':'기록 소멸'};
  const labelOf=v=>Object.hasOwn(labels,v)?labels[v]:String(v);
  const fmt=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(n);
  $('version').textContent='· V'+engine.version+' PREVIEW';
@@ -65,9 +65,165 @@
    }
    ctrl.id=tagId;ctrl.name=key;ctrl.autocomplete='off';ctrl.value=encodeField(s,data[key]);if(required)ctrl.setAttribute('aria-required','true');if(ctrl.tagName!=='SELECT')ctrl.maxLength=s.type==='string'?(s.maxLength??(key==='asOf'?10:1000000)):1000000;
    if(hint){const h=el('p',hint,'hint');h.id='hint-'+key;ctrl.setAttribute('aria-describedby',h.id);row.append(ctrl,h);}else row.append(ctrl);
+   if(canEditRows(s)){
+    const actions=el('div',undefined,'field-tools'),edit=el('button','표로 편집','secondary row-editor-open');
+    edit.type='button';edit.dataset.field=key;edit.setAttribute('aria-haspopup','dialog');
+    edit.addEventListener('click',()=>openRowEditor(key,edit));
+    actions.append(edit,el('span','JSON 대신 행 단위로 입력','hint'));row.append(actions);
+   }
    ctrl.addEventListener('input',()=>invalidate());ctrl.addEventListener('change',()=>invalidate());fields.append(row);controls.set(key,{ctrl,s,required,label});
   }
  }
+
+ // Bounded transactional editor for the seven existing simple object arrays.
+ // The original textarea remains the source of truth until Apply succeeds.
+ const MAX_EDITOR_ROWS=100;
+ const rowLabels={kind:'구분',quantity:'수량',unitPrice:'단가 (원)',discount:'할인 (원)',taxRateBps:'세율 (bps)',supply:'공급가 (원)',rateBps:'세율 (bps)',ref:'참조',date:'날짜',grantRef:'발생 참조',minutes:'분',evidenceRef:'증빙 참조',scope:'분류',amountWon:'기록 금액 (원)',orderId:'주문 참조',transactionId:'거래 참조',won:'정산액 (원)'};
+ const nullableString=s=>Array.isArray(s.anyOf)&&s.anyOf.length===2&&s.anyOf.some(x=>x.type==='null')&&s.anyOf.some(x=>x.type==='string');
+ function canEditRows(s){
+  return s.type==='array'&&s.items?.type==='object'&&Object.entries(s.items.properties??{}).length>0&&Object.entries(s.items.properties).every(([key,p])=>Object.hasOwn(rowLabels,key)&&(p.type==='string'||p.type==='integer'||nullableString(p)));
+ }
+ function parseEditorCell(schema,raw,presence,required,label){
+  if(nullableString(schema)){
+   if(presence==='null')return null;
+   if(presence==='omit'){
+    if(required)throw new Error(label+'을(를) 입력해 주세요.');
+    return undefined;
+   }
+   if(presence!=='value'||raw==='')throw new Error(label+'의 값을 입력해 주세요.');
+   schema=schema.anyOf.find(x=>x.type==='string');
+  }
+  if(raw===''){
+   if(required)throw new Error(label+'을(를) 입력해 주세요.');
+   return undefined;
+  }
+  if(schema.type==='integer'){
+   const n=integer(raw,label);
+   if(n<(schema.minimum??Number.MIN_SAFE_INTEGER)||n>(schema.maximum??Number.MAX_SAFE_INTEGER))throw new Error(label+'의 허용 범위를 확인해 주세요.');
+   return n;
+  }
+  if(schema.type==='string'){
+   const length=Array.from(raw).length;
+   if((schema.enum&&!schema.enum.includes(raw))||length<(schema.minLength??0)||length>(schema.maxLength??Infinity)||(schema.pattern&&!new RegExp(schema.pattern,'u').test(raw)))throw new Error(label+'의 형식을 확인해 주세요.');
+   return raw;
+  }
+  throw new Error('표에서 지원하지 않는 입력 형식입니다.');
+ }
+ function rowEditorError(message,ctrl=null){
+  $('row-editor-error').hidden=false;$('row-editor-error').textContent=message;
+  if(ctrl){ctrl.setAttribute('aria-invalid','true');ctrl.focus();}
+ }
+ function clearRowError(){
+  $('row-editor-error').hidden=true;$('row-editor-error').textContent='';
+  for(const row of rowDraft?.rows??[])for(const c of row.cells.values()){c.input.removeAttribute('aria-invalid');c.presence?.removeAttribute('aria-invalid');}
+ }
+ function refreshRowEditor(){
+  const draft=rowDraft;if(!draft)return;
+  draft.rows.forEach((row,i)=>{
+   row.number.textContent=String(i+1);
+   for(const [key,c] of row.cells){
+    c.input.setAttribute('aria-label',(i+1)+'행 '+rowLabels[key]);
+    c.presence?.setAttribute('aria-label',(i+1)+'행 '+rowLabels[key]+' 입력 상태');
+   }
+   row.remove.setAttribute('aria-label',(i+1)+'행 삭제');
+  });
+  $('row-editor-count').textContent=draft.rows.length+' / '+draft.limit+'행';
+  $('row-editor-add').disabled=draft.rows.length>=draft.limit;
+  $('row-editor-empty').hidden=draft.rows.length!==0;
+ }
+ function addEditorRow(values={}){
+  const draft=rowDraft;if(!draft||draft.rows.length>=draft.limit)return null;
+  const tr=el('tr'),number=el('th');number.scope='row';tr.append(number);
+  const cells=new Map();
+  for(const [key,s] of Object.entries(draft.schema.items.properties)){
+   const td=el('td'),required=draft.schema.items.required.includes(key);
+   let input,presence=null;
+   const ns=nullableString(s);
+   if(s.enum){
+    input=el('select');const blank=el('option','선택');blank.value='';input.append(blank);
+    for(const value of s.enum){const option=el('option',labelOf(value));option.value=value;input.append(option);}
+   }else{
+    input=el('input');input.type='text';input.spellcheck=false;input.autocomplete='off';
+    input.inputMode=s.type==='integer'&&s.minimum>=0?'numeric':'text';
+    input.maxLength=s.type==='integer'?32:s.maxLength??(key==='date'?10:1000);
+    input.placeholder=s.type==='integer'?'정수':key==='date'?'YYYY-MM-DD':'참조값';
+   }
+   if(ns){
+    presence=el('select');
+    for(const [value,label] of [['omit','미입력'],['null','명시적 null'],['value','값 입력']]){const o=el('option',label);o.value=value;presence.append(o);}
+    presence.value=!Object.hasOwn(values,key)?'omit':values[key]===null?'null':'value';
+    input.disabled=presence.value!=='value';
+    presence.addEventListener('change',()=>{input.disabled=presence.value!=='value';clearRowError();if(!input.disabled)input.focus();});
+    td.append(presence);
+   }
+   input.value=values[key]===null||values[key]===undefined?'':String(values[key]);
+   if(required)input.setAttribute('aria-required','true');
+   input.addEventListener('input',clearRowError);input.addEventListener('change',clearRowError);
+   td.append(input);tr.append(td);cells.set(key,{input,presence,s,required});
+  }
+  const actions=el('td'),remove=el('button','삭제','secondary row-remove');remove.type='button';actions.append(remove);tr.append(actions);
+  const row={tr,number,cells,remove};draft.rows.push(row);$('row-editor-body').append(tr);
+  remove.addEventListener('click',()=>{
+   const i=draft.rows.indexOf(row);if(i<0)return;draft.rows.splice(i,1);tr.remove();
+   clearRowError();refreshRowEditor();
+   (draft.rows[i]?.remove??draft.rows[i-1]?.remove??$('row-editor-add')).focus();
+  });
+  refreshRowEditor();return row;
+ }
+ function openRowEditor(key,trigger){
+  if(rowDraft||!active)return;
+  const entry=controls.get(key),dialog=$('row-editor');
+  if(!entry||!canEditRows(entry.s)||typeof dialog.showModal!=='function'){
+   error('이 브라우저에서는 JSON 입력을 사용해 주세요.',entry?.ctrl);return;
+  }
+  const {ctrl,s,label}=entry,limit=Math.min(MAX_EDITOR_ROWS,s.maxItems);
+  let rows;
+  try{
+   rows=ctrl.value.trim()?engine.parseValue(ctrl.value):[];
+   if(!Array.isArray(rows)||rows.length>limit)throw new Error('표 편집은 최대 '+limit+'행까지 가능합니다. 원본 JSON은 유지됩니다.');
+   // Validate known fields before constructing controls. An explicit empty
+   // draft is allowed even when the final schema requires at least one row.
+   if(rows.length&&!engine.editableField(active.name,key,rows))throw new Error('JSON의 필드와 값 형식을 먼저 확인해 주세요. 원본 JSON은 유지됩니다.');
+  }catch(e){error(e.message,ctrl);return;}
+  rowDraft={key,ctrl,schema:s,limit,rows:[],trigger,tool:active.name};
+  clearError();clearRowError();
+  $('row-editor-title').textContent=label.replace(/ \(JSON 배열\)$/u,'')+' 편집';
+  $('row-editor-head').replaceChildren();$('row-editor-body').replaceChildren();
+  const head=el('tr');
+  for(const label of ['행',...Object.keys(s.items.properties).map(k=>rowLabels[k]+(s.items.required.includes(k)?' *':'')),'편집']){
+   const th=el('th',label);th.scope='col';head.append(th);
+  }
+  $('row-editor-head').append(head);
+  for(const row of rows)addEditorRow(row);
+  refreshRowEditor();dialog.showModal();$('row-editor-add').focus();
+ }
+ function closeRowEditor(){
+  if(!rowDraft)return;const trigger=rowDraft.trigger;
+  rowDraft=null;$('row-editor-body').replaceChildren();$('row-editor-head').replaceChildren();clearRowError();
+  if($('row-editor').open)$('row-editor').close();
+  if(trigger.isConnected)trigger.focus();
+ }
+ function applyRowEditor(){
+  const draft=rowDraft;if(!draft)return;clearRowError();
+  if(active?.name!==draft.tool||controls.get(draft.key)?.ctrl!==draft.ctrl){closeRowEditor();return;}
+  const rows=[];
+  for(const [i,row] of draft.rows.entries()){
+   const values={};
+   for(const [key,c] of row.cells){
+    try{const value=parseEditorCell(c.s,c.input.value,c.presence?.value,c.required,(i+1)+'행 '+rowLabels[key]);if(value!==undefined)values[key]=value;}
+    catch(e){rowEditorError(e.message,c.input.disabled?c.presence:c.input);return;}
+   }
+   rows.push(values);
+  }
+  try{
+   if(!engine.editableField(active.name,draft.key,rows))throw new Error('필수 행 수 또는 입력값을 확인해 주세요.');
+   // Validate the serialized representation against the shared byte boundary.
+   const text=JSON.stringify(rows,null,2);engine.parseValue(text);
+   draft.ctrl.value=text;
+   closeRowEditor();invalidate('표 편집 내용을 적용했습니다. 다시 계산해 주세요.');
+  }catch(e){rowEditorError(e.message);}
+ }
+
  function fieldError(message,ctrl){
   const e=new Error(message);e.control=ctrl;throw e;
  }
@@ -99,7 +255,7 @@
   if(next==='form')renderFields(data);else input.value=JSON.stringify(data,null,2);
  }
  function switchMode(next){
-  if(!active||next===mode)return;
+  if(rowDraft||!active||next===mode)return;
   try{
    const data=mode==='form'?formValue({complete:false}):jsonValue();
    // Preserve missing fields and explicitly supplied empty arrays. Never drop
@@ -114,6 +270,7 @@
   if(!active)return;applyMode(mode,active.example);invalidate('합성 예제 입력값입니다. 실제 값으로 바꿔 계산할 수 있습니다.');
  }
  function selectTool(name){
+  if(rowDraft)return;
   const tool=byName.get(name);if(!tool)return;
   active=tool;$('tool-title').textContent=tool.title;$('tool-category').textContent=tool.category;$('tool-description').textContent=tool.description;$('tool-note').textContent=tool.note;
   $('guide-link').href='https://github.com/uulab-official/korean-skills/tree/main/skills/'+tool.name;
@@ -217,7 +374,7 @@
   review.hidden=!review.childElementCount;
  }
  function calculate(event){
-  event.preventDefault();if(!active)return;invalidate('계산에 사용한 입력값을 확인하세요.');
+  event.preventDefault();if(rowDraft||!active)return;invalidate('계산에 사용한 입력값을 확인하세요.');
   try{
    const data=mode==='form'?formValue():jsonValue();
    let result;try{result=engine.execute(active.name,data);}catch{throw new Error('계산하지 못했습니다. 숫자 범위, 세율·수수료 및 입력 간 관계를 확인해 주세요.');}
@@ -248,6 +405,11 @@
  input.addEventListener('input',()=>invalidate());$('tool-search').addEventListener('input',e=>renderChoices(e.target.value));
  $('reset').addEventListener('click',loadExample);$('clear').addEventListener('click',()=>{if(active){applyMode(mode,{});invalidate('입력을 초기화했습니다. 필요한 값을 입력하세요.');}});
  $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
+ $('row-editor-add').addEventListener('click',()=>{const row=addEditorRow();if(row){clearRowError();row.cells.values().next().value.input.focus();}});
+ $('row-editor-apply').addEventListener('click',applyRowEditor);
+ $('row-editor-cancel').addEventListener('click',closeRowEditor);
+ $('row-editor').addEventListener('cancel',event=>{event.preventDefault();closeRowEditor();});
+ $('row-editor').addEventListener('close',()=>{if(rowDraft&&!$('row-editor').open)closeRowEditor();});
  renderPacks();
  const selected=new URLSearchParams(globalThis.location?.search??'').get('tool');
  selectTool(byName.has(selected)?selected:tools[0].name);

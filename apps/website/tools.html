@@ -23,8 +23,8 @@
   <main class="wrap">
     <section class="intro">
       <div class="eyebrow">LOCAL TOOL LAB <span id="version"></span></div>
-      <h1>한국의 업무를<br>브라우저에서 바로.</h1>
-      <p>판매 마진, 손익분기점, 급여, 재고, 연차 기록과 세무 자료 검토를 설치 없이 실행하세요. CLI와 같은 계산 코드를 사용합니다.</p>
+      <h1>한국 실무, 한곳에서.</h1>
+      <p>판매 마진부터 정산, 세무, 인사, 업무일까지. 16개 실무 도구를 설치 없이 사용하세요. 데이터는 브라우저 안에서만 처리합니다.</p>
       <div class="trust"><span>기본 실행: 네트워크 없음</span><span>로그인 불필요</span><span>입력 저장 안 함</span></div>
     </section>
     <noscript><p class="notice">계산기를 사용하려면 JavaScript가 필요합니다. <a href="index.html">전체 스킬 카탈로그</a>는 계속 열람할 수 있습니다.</p></noscript>
@@ -70,5 +70,19 @@
     </section>
     <footer>Apache-2.0 · UULAB Open Source · 프리뷰 버전. <a href="https://github.com/uulab-official/korean-skills/blob/main/SECURITY.md">보안 안내</a> · <a href="https://github.com/uulab-official/korean-skills/blob/main/docs/web-tools.md">사용법 및 제한</a></footer>
   </main>
+  <dialog id="row-editor" class="row-editor" aria-labelledby="row-editor-title" aria-describedby="row-editor-description">
+    <div class="editor-heading">
+      <div><p class="eyebrow">DATA EDITOR</p><h2 id="row-editor-title">데이터 편집</h2></div>
+      <button type="button" id="row-editor-cancel" class="secondary">취소</button>
+    </div>
+    <p id="row-editor-description" class="hint">* 필수 항목입니다. 최대 100행까지 편집할 수 있습니다. 적용하기 전에는 기존 입력과 계산 결과가 변경되지 않습니다.</p>
+    <div class="editor-toolbar"><span id="row-editor-count" role="status"></span><button type="button" id="row-editor-add" class="secondary">+ 행 추가</button></div>
+    <div class="editor-scroll" tabindex="0" role="region" aria-label="입력 데이터 표">
+      <table class="editor-table"><caption class="sr">계산 입력 행 편집</caption><thead id="row-editor-head"></thead><tbody id="row-editor-body"></tbody></table>
+    </div>
+    <p id="row-editor-empty" class="editor-empty" hidden>입력된 행이 없습니다. 행 추가를 눌러 시작하세요.</p>
+    <p id="row-editor-error" class="error" role="alert" hidden></p>
+    <div class="editor-footer"><span class="hint">100행을 넘는 데이터는 기존 JSON 입력을 사용하세요.</span><button type="button" id="row-editor-apply" class="primary">입력에 적용</button></div>
+  </dialog>
 </body>
 </html>

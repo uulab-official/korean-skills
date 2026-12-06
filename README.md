@@ -201,7 +201,7 @@ node scripts/ks.mjs run kr-tax-calendar < skills/kr-tax-calendar/assets/example.
 
 ## v0.6 — 설치 없는 한국형 웹 계산기
 
-**10개 브라우저 계산기 · 7개 업무 팩 · 기존 CLI/MCP와 동일한 계산 코드**
+**16개 브라우저 도구 · 7개 업무 팩 · 기존 CLI/MCP와 동일한 계산 코드**
 
 [오프라인 웹 도구 사용법](docs/web-tools.md) · [웹사이트 소스](apps/website/)
 
@@ -307,3 +307,5 @@ python scripts/bundle.py verify --out dist
 Local-first, 공식 근거 우선, 최소 권한, 민감정보 최소화. 프리뷰는 법률·세무·노무 자문이나 규정 준수 인증을 제공하지 않습니다. 법령·요율·외부 API는 적용 시점의 공식 원문을 확인해야 합니다. 국세청 상태조회 코드는 공식 명세 및 mock 테스트 기반이며 실제 API 키를 이용한 호출은 미검증입니다. HWPX 한컴 렌더링, 에이전트별 설치·트리거 동작과 전문가 검수는 별도 검증이 필요합니다. 평가 시나리오는 모델 평가 실행 결과가 아닙니다.
 
 Maintained by [UULAB](https://github.com/uulab-official).
+
+웹 실무 도구는 견적·부가세·연차·소득세·정산 입력 배열 7종에 표 편집을 지원한다. 최대 100행, 적용/취소, 필수값 검증 및 null/누락/0 보존을 지원하며 대규모 데이터는 기존 JSON 모드를 유지한다.

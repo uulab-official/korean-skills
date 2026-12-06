@@ -46,7 +46,7 @@ Seven task-specific packs; offline, explicit-destination installer with plan/app
 
 ## Browser tool lab (v0.6)
 
-Open `apps/website/tools.html` in a browser for ten offline calculators, form/JSON inputs, example values, result summaries, and seven work packs. The generated browser engine reuses existing CLI calculation code and MCP schemas; inputs are not sent over the network by the page. No hosted deployment is claimed. See [web tools](docs/web-tools.md).
+Open `apps/website/tools.html` in a browser for 16 offline calculation and review tools, form/JSON inputs, example values, result summaries, and seven work packs. The generated browser engine reuses existing CLI calculation code and MCP schemas; inputs are not sent over the network by the page. No hosted deployment is claimed. See [web tools](docs/web-tools.md).
 
 ## Official data and calendar tools (v0.7)
 
@@ -119,3 +119,5 @@ Thirteen offline browser tools now include supplied annual-leave ledger replay, 
 Korean task routing preserves independent occurrences of overlapping intents, rejects incidental prefixes of short Korean aliases, and does not reward repeated identical phrases. These are deterministic lexical rules, not model intent recognition. See [routing guide](docs/routing.md).
 
 The PII access review workflow compares up to 100 synthetic access scenarios against a supplied policy and expected decisions/reasons. It reports unexpected allows, denies and reason mismatches, without reading records or enforcing authorization. All workflow entry points now use the same explicit input schema. [Workflow guide](docs/workflows.md).
+
+The local data editor supports seven simple object arrays across quotation, VAT, HR, tax and settlement. Add, remove and edit up to 100 rows with transactional apply/cancel, schema validation, and explicit null/omission handling. Larger inputs retain the existing JSON path. No automatic storage or external calls.

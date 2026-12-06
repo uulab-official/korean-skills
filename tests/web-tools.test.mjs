@@ -108,3 +108,35 @@ test('settlement, business days and brokerage retain input distinctions and limi
  assert.equal(engine.execute(b.skill,{...base,cap:null}).upperLimitBeforeVat,1200000);
  assert.equal(engine.execute(b.skill,{...base,cap:0}).upperLimitBeforeVat,0);
 });
+
+test('structured row editor supports all seven simple object arrays and preserves null, zero and omission',()=>{
+ const ui=read('apps/website/tools-ui.js'),a=ui.indexOf(' const MAX_EDITOR_ROWS='),b=ui.indexOf(' function rowEditorError(',a);
+ assert.ok(a>=0&&b>a);
+ const edit=vm.runInNewContext(ui.slice(a,b)+"\n({canEditRows,parseEditorCell,MAX_EDITOR_ROWS});",{integer:(raw,label)=>{if(!/^-?\d+$/.test(raw.trim())||!Number.isSafeInteger(Number(raw)))throw new Error(label);return Number(raw);}});
+ assert.equal(edit.MAX_EDITOR_ROWS,100);
+ let count=0;
+ for(const tool of engine.listTools())for(const [key,s] of Object.entries(tool.schema.properties)){
+  if(s.type!=='array'||s.items?.type!=='object')continue;
+  assert.equal(edit.canEditRows(s),true,tool.name+' '+key);count++;
+  for(const row of tool.example[key]){
+   const next={};
+   for(const [name,prop] of Object.entries(s.items.properties)){
+    const value=row[name],state=value===undefined?'omit':value===null?'null':'value';
+    const parsed=edit.parseEditorCell(prop,value==null?'':String(value),state,s.items.required.includes(name),name);
+    if(parsed!==undefined)next[name]=parsed;
+   }
+   assert.deepEqual(plain(next),row);
+  }
+ }
+ assert.equal(count,7);
+ const s=engine.listTools().find(t=>t.name==='kr-income-tax-prep').schema.properties.records.items.properties.evidenceRef;
+ assert.equal(edit.parseEditorCell(s,'','omit',false,'ref'),undefined);
+ assert.equal(edit.parseEditorCell(s,'','null',false,'ref'),null);
+ assert.equal(edit.parseEditorCell(s,'null','value',false,'ref'),'null');
+ assert.throws(()=>edit.parseEditorCell(s,'','value',false,'ref'));
+ const p={type:'integer',minimum:0,maximum:100};
+ assert.equal(edit.parseEditorCell(p,'0',undefined,false,'amount'),0);
+ assert.equal(edit.parseEditorCell(p,'',undefined,false,'amount'),undefined);
+ for(const value of ['','-1','101','1.5','1e2'])assert.throws(()=>edit.parseEditorCell(p,value,undefined,true,'amount'));
+ assert.equal(edit.canEditRows({type:'array',items:{type:'object',properties:{unknown:{type:'string'}}}}),false);
+});
