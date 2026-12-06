@@ -6,6 +6,7 @@ No full OWPML schema validation or Hancom rendering is performed.
 import argparse
 import io
 import hashlib
+import hmac
 import json
 import re
 import stat
@@ -24,6 +25,9 @@ MAX_BATCH_RECORDS = 20
 MAX_BATCH_INPUT = 512 * 1024
 MAX_BATCH_OUTPUT = 32 * 1024 * 1024
 MAX_BATCH_WORK = 128 * 1024 * 1024
+MAX_BATCH_ARCHIVE = MAX_BATCH_OUTPUT + 1024 * 1024
+MAX_BATCH_MANIFEST = 1024 * 1024
+SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 BATCH_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}\Z")
 MIME = b"application/hwp+zip"
 HP = "http://www.hancom.co.kr/hwpml/2011/paragraph"
@@ -372,9 +376,145 @@ def build_batch(raw, envelope):
             info.external_attr = (stat.S_IFREG | 0o600) << 16
             archive.writestr(info, data)
     result = output.getvalue()
-    if len(result) > MAX_BATCH_OUTPUT + 1024 * 1024:
+    if len(result) > MAX_BATCH_ARCHIVE:
         raise Invalid("Batch archive exceeds size limit.")
     return result, manifest
+
+
+def is_hash(value):
+    return isinstance(value, str) and SHA256.fullmatch(value) is not None
+
+
+def positive_int(value, maximum):
+    return type(value) is int and 1 <= value <= maximum
+
+
+def validate_batch_manifest(manifest):
+    if not isinstance(manifest, dict) or set(manifest) != {
+            "schemaVersion", "templateSha256", "recordCount", "documents",
+            "schemaValidated", "renderingVerified"}:
+        raise Invalid("Invalid batch manifest fields.")
+    if (type(manifest["schemaVersion"]) is not int or manifest["schemaVersion"] != 1
+            or not is_hash(manifest["templateSha256"])
+            or manifest["schemaValidated"] is not False or manifest["renderingVerified"] is not False):
+        raise Invalid("Unsupported batch manifest.")
+    count, rows = manifest["recordCount"], manifest["documents"]
+    if not positive_int(count, MAX_BATCH_RECORDS) or not isinstance(rows, list) or len(rows) != count:
+        raise Invalid("Invalid batch document count.")
+    seen = set()
+    total = 0
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {
+                "ref", "name", "bytes", "sha256", "replacements", "changedSections"}:
+            raise Invalid("Invalid manifest document fields.")
+        ref = row["ref"]
+        if (not isinstance(ref, str) or not BATCH_REF.fullmatch(ref)
+                or ref.casefold() in seen or row["name"] != "doc-" + ref + ".hwpx"
+                or not positive_int(row["bytes"], MAX_PACKAGE)
+                or not is_hash(row["sha256"])
+                or not positive_int(row["changedSections"], MAX_FILES)):
+            raise Invalid("Invalid manifest document metadata.")
+        seen.add(ref.casefold())
+        total += row["bytes"]
+        counts = row["replacements"]
+        if (not isinstance(counts, dict) or not 1 <= len(counts) <= 100
+                or any(not TOKEN.fullmatch("{{" + key + "}}")
+                       or not positive_int(value, MAX_EXPANDED)
+                       for key, value in counts.items())):
+            raise Invalid("Invalid manifest replacement counts.")
+    if total > MAX_BATCH_OUTPUT:
+        raise Invalid("Batch document output exceeds size limit.")
+
+
+def read_batch(raw, expected_sha256=None):
+    """Read a bounded generated batch without extracting any ZIP member."""
+    if len(raw) > MAX_BATCH_ARCHIVE:
+        raise Invalid("Batch archive exceeds size limit.")
+    digest = sha256(raw)
+    if expected_sha256 is not None:
+        if not is_hash(expected_sha256) or not hmac.compare_digest(digest, expected_sha256):
+            raise Invalid("Batch archive SHA-256 mismatch.")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            infos = archive.infolist()
+            if not 2 <= len(infos) <= MAX_BATCH_RECORDS + 1 or infos[0].filename != "manifest.json":
+                raise Invalid("Invalid batch archive layout.")
+            seen = set()
+            total = 0
+            for info in infos:
+                name = info.filename
+                mode = stat.S_IFMT(info.external_attr >> 16)
+                if (info.orig_filename != name or name.casefold() in seen
+                        or info.is_dir() or mode not in (0, stat.S_IFREG)
+                        or info.flag_bits & 1 or info.compress_type != zipfile.ZIP_STORED
+                        or info.compress_size != info.file_size):
+                    raise Invalid("Unsafe or unsupported batch ZIP entry.")
+                seen.add(name.casefold())
+                limit = MAX_BATCH_MANIFEST if name == "manifest.json" else MAX_PACKAGE
+                if not positive_int(info.file_size, limit):
+                    raise Invalid("Invalid batch ZIP entry size.")
+                total += info.file_size
+                if total > MAX_BATCH_ARCHIVE:
+                    raise Invalid("Batch entries exceed size limit.")
+            with archive.open(infos[0]) as entry:
+                data = entry.read(MAX_BATCH_MANIFEST + 1)
+            if len(data) != infos[0].file_size:
+                raise Invalid("Batch manifest size mismatch.")
+            manifest = json.loads(data.decode("utf-8"), object_pairs_hook=unique_fields)
+            validate_batch_manifest(manifest)
+            rows = manifest["documents"]
+            if [info.filename for info in infos] != ["manifest.json", *[row["name"] for row in rows]]:
+                raise Invalid("Batch members do not match manifest.")
+            documents = []
+            expanded_total = 0
+            for info, row in zip(infos[1:], rows):
+                if info.file_size != row["bytes"]:
+                    raise Invalid("Batch document size mismatch.")
+                with archive.open(info) as entry:
+                    document = entry.read(row["bytes"] + 1)
+                if len(document) != row["bytes"] or not hmac.compare_digest(sha256(document), row["sha256"]):
+                    raise Invalid("Batch document SHA-256 mismatch.")
+                # Bound cumulative inner expanded sizes before invoking XML inspection.
+                with zipfile.ZipFile(io.BytesIO(document)) as inner:
+                    expanded_total += sum(item.file_size for item in inner.infolist())
+                if expanded_total > MAX_BATCH_WORK:
+                    raise Invalid("Batch expanded output exceeds work limit.")
+                summary = inspect(document)
+                if summary["placeholderCounts"] or summary["unsupportedPlaceholderCounts"]:
+                    raise Invalid("Batch document contains an unfilled placeholder.")
+                if row["changedSections"] > summary["sectionCount"]:
+                    raise Invalid("Manifest changed section count exceeds document sections.")
+                documents.append((row["name"], document))
+            return manifest, documents, digest
+    except Invalid:
+        raise
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError,
+            EOFError, UnicodeError, json.JSONDecodeError, RecursionError):
+        raise Invalid("Invalid or unsupported batch archive.") from None
+
+
+def verify_batch(raw, expected_sha256=None, template=None, envelope=None):
+    manifest, documents, digest = read_batch(raw, expected_sha256)
+    if (template is None) != (envelope is None):
+        raise Invalid("Provide both the template and records for rebuild verification.")
+    rebuilt = False
+    if template is not None:
+        if not hmac.compare_digest(sha256(template), manifest["templateSha256"]):
+            raise Invalid("Original template SHA-256 mismatch.")
+        expected_docs, expected_manifest = prepare_batch(template, envelope)
+        # Compare complete document bytes and manifest, not only attacker-
+        # controlled hashes. Outer ZIP metadata is deliberately not compared.
+        if expected_manifest != manifest or expected_docs != documents:
+            raise Invalid("Batch does not match the supplied original inputs.")
+        rebuilt = True
+    return {"schemaVersion": 1, "archiveSha256": digest,
+            "expectedArchiveSha256Matched": expected_sha256 is not None,
+            "recordCount": manifest["recordCount"],
+            "manifestIntegrityVerified": True,
+            "basicPackageChecksPassed": True,
+            "inputRebuildMatched": rebuilt,
+            "authenticityVerified": False,
+            "schemaValidated": False, "renderingVerified": False}
 
 
 def read_json(path, limit):
@@ -415,8 +555,25 @@ def main(argv=None):
     batch.add_argument("template")
     batch.add_argument("--records", required=True)
     batch.add_argument("--out", required=True)
+    verify = sub.add_parser("batch-verify")
+    verify.add_argument("archive")
+    verify.add_argument("--sha256")
+    verify.add_argument("--template")
+    verify.add_argument("--records")
     args = parser.parse_args(argv)
     try:
+        if args.action == "batch-verify":
+            if (args.template is None) != (args.records is None):
+                raise Invalid("Provide both the template and records for rebuild verification.")
+            archive = bounded_read(args.archive, MAX_BATCH_ARCHIVE)
+            template = bounded_read(args.template, MAX_PACKAGE) if args.template is not None else None
+            records = read_json(args.records, MAX_BATCH_INPUT) if args.records is not None else None
+            # Explicit JSON null is not an omitted records argument.
+            if args.records is not None:
+                batch_records(records)
+            result = verify_batch(archive, args.sha256, template, records)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
         raw = bounded_read(args.template, MAX_PACKAGE)
         if args.action == "inspect":
             result = inspect(raw)

@@ -30,3 +30,13 @@ python scripts/hwpx.py batch template.hwpx --records assets/batch.example.json -
 ```
 
 미리보기는 실제 문서를 메모리에서 생성·검사하지만 파일을 쓰지 않는다. 일괄 출력은 모든 문서가 성공한 뒤 새 ZIP 하나를 생성한다. ZIP에는 `doc-REF.hwpx` 파일들과 크기·SHA-256·교체 개수·템플릿 해시가 있는 `manifest.json`이 포함된다. 필드 원문은 manifest에 기록하지 않지만 HWPX 본문에는 포함되므로 공유 전에 검토한다. 기존 출력 및 템플릿을 덮어쓰지 않는다. 입력 JSON 512 KiB, 템플릿 누적 작업량 128 MiB, 생성 문서 합계 32 MiB 제한을 적용한다. 큰 치환은 XML 생성 전에 보수적으로 차단한다. 신뢰하는 로컬 디렉터리에서만 실행한다. 해시는 무결성 비교용이며 서명·출처 인증이 아니다. 동일 Python/zlib 환경에서 재현 가능하며 실제 한컴 렌더링·표 레이아웃 및 문서 효력은 별도 검증한다.
+
+## 일괄 출력 재검증
+
+```sh
+python scripts/hwpx.py batch-verify documents.zip
+python scripts/hwpx.py batch-verify documents.zip --template template.hwpx --records assets/batch.example.json
+# 신뢰된 별도 경로에서 전달받은 64자리 소문자 SHA-256이 있을 때 --sha256 옵션 사용
+```
+
+검증은 파일 추출·수정 없이 ZIP 멤버 목록, 크기, 문서별 SHA-256, HWPX 기본 구조 및 미치환 토큰을 확인한다. `manifestIntegrityVerified`는 내부 목록과 문서가 일치했다는 의미이며, 공격자가 문서와 manifest를 함께 바꾸면 이 확인만으로는 진본 여부를 판단할 수 없다. 별도 신뢰 경로의 ZIP SHA-256을 제공하면 전체 파일의 일치를 검사하고, 원본 템플릿과 레코드 JSON을 함께 제공하면 동일 런타임에서 재생성한 개별 HWPX 바이트 및 manifest를 비교한다. 외부 ZIP 메타데이터는 재생성 비교 대상이 아니다. `inputRebuildMatched`가 false이면 원본 대조를 수행하지 않은 상태이다. 어떤 모드도 서명·진본·한컴 렌더링·법적 효력을 인증하지 않는다. 템플릿과 입력 레코드는 로컬에서 안전하게 관리한다.

@@ -233,5 +233,116 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(out.read_bytes(), saved)
             self.assertEqual(template.read_bytes(), raw)
 
+
+    def test_batch_verify_hash_and_rebuild(self):
+        template = package()
+        records = {"records": [{"ref": "A", "fields": {"TITLE": "예제"}}]}
+        raw, _ = hwpx.build_batch(template, records)
+        result = hwpx.verify_batch(raw)
+        self.assertTrue(result["manifestIntegrityVerified"])
+        self.assertFalse(result["inputRebuildMatched"])
+        self.assertFalse(result["expectedArchiveSha256Matched"])
+        self.assertFalse(result["authenticityVerified"])
+        self.assertFalse(result["renderingVerified"])
+        digest = hashlib.sha256(raw).hexdigest()
+        result = hwpx.verify_batch(raw, digest, template, records)
+        self.assertTrue(result["inputRebuildMatched"])
+        self.assertTrue(result["expectedArchiveSha256Matched"])
+        self.assertEqual(result["archiveSha256"], digest)
+        for args in ({"expected_sha256": "0" * 64},
+                     {"expected_sha256": "invalid"},
+                     {"template": template},
+                     {"envelope": records},
+                     {"template": template, "envelope": {"records": [{"ref": "A", "fields": {"TITLE": "다른 값"}}]}},
+                     {"template": package(extra={"extra.txt": b"x"}), "envelope": records}):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.verify_batch(raw, **args)
+
+    @staticmethod
+    def rewrite_batch(raw, edit):
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            members = [(info.filename, z.read(info)) for info in z.infolist()]
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as z:
+            for name, data in edit(members):
+                z.writestr(name, data)
+        return out.getvalue()
+
+    def test_batch_verify_rejects_missing_extra_unsafe_and_tampered_members(self):
+        records = {"records": [{"ref": "A", "fields": {"TITLE": "x"}}]}
+        raw, _ = hwpx.build_batch(package(), records)
+        for edit in (
+                lambda m: m[:-1],
+                lambda m: m + [("extra.txt", b"x")],
+                lambda m: [m[0], ("../doc-A.hwpx", m[1][1])],
+                lambda m: [m[0], ("DOC-A.HWPX", m[1][1])],
+                lambda m: [m[0], (m[1][0], bytes([m[1][1][0] ^ 1]) + m[1][1][1:])],
+                lambda m: list(reversed(m)),
+                lambda m: [("manifest.json", b'{"schemaVersion":1,"schemaVersion":1}'), m[1]]):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.verify_batch(self.rewrite_batch(raw, edit))
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_batch(raw[:100])
+
+    def test_batch_verify_rejects_false_claims_and_invalid_manifest_types(self):
+        raw, _ = hwpx.build_batch(package(), {"records": [{"ref": "A", "fields": {"TITLE": "x"}}]})
+        def mutate(members, update):
+            manifest = json.loads(members[0][1])
+            update(manifest)
+            return [("manifest.json", json.dumps(manifest).encode()), *members[1:]]
+        for change in (
+                lambda m: m.update(renderingVerified=True),
+                lambda m: m.update(schemaValidated=True),
+                lambda m: m.update(recordCount=True),
+                lambda m: m.update(schemaVersion=True),
+                lambda m: m.update(extra="x"),
+                lambda m: m["documents"][0].update(bytes=True),
+                lambda m: m["documents"][0].update(changedSections=1000),
+                lambda m: m["documents"][0].update(replacements={"TITLE": False}),
+                lambda m: m["documents"][0].update(sha256="bad")):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.verify_batch(self.rewrite_batch(raw, lambda members: mutate(members, change)))
+
+    def test_batch_verify_rebuild_detects_self_consistent_rewritten_manifest(self):
+        template = package()
+        records = {"records": [{"ref": "A", "fields": {"TITLE": "원본"}}]}
+        original, _ = hwpx.build_batch(template, records)
+        changed, _ = hwpx.build_batch(template, {"records": [{"ref": "A", "fields": {"TITLE": "변경"}}]})
+        self.assertTrue(hwpx.verify_batch(changed)["manifestIntegrityVerified"])
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_batch(changed, hashlib.sha256(original).hexdigest())
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_batch(changed, template=template, envelope=records)
+        # Rehashing an unfinished document still cannot pass basic content checks.
+        def unfinished(members):
+            manifest = json.loads(members[0][1])
+            manifest["documents"][0].update(bytes=len(template), sha256=hashlib.sha256(template).hexdigest())
+            return [("manifest.json", json.dumps(manifest).encode()), (members[1][0], template)]
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_batch(self.rewrite_batch(original, unfinished))
+
+    def test_batch_verify_cli_is_read_only_and_checks_original_inputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, records, output = root / "template.hwpx", root / "records.json", root / "batch.zip"
+            source = package()
+            envelope = {"records": [{"ref": "A", "fields": {"TITLE": "예제"}}]}
+            raw, _ = hwpx.build_batch(source, envelope)
+            template.write_bytes(source)
+            records.write_text(json.dumps(envelope), encoding="utf-8")
+            output.write_bytes(raw)
+            command = [sys.executable, str(SCRIPT), "batch-verify", str(output)]
+            verified = subprocess.run(command + ["--template", str(template), "--records", str(records),
+                                      "--sha256", hashlib.sha256(raw).hexdigest()], capture_output=True)
+            self.assertEqual(verified.returncode, 0, verified.stderr)
+            self.assertTrue(json.loads(verified.stdout)["inputRebuildMatched"])
+            self.assertNotEqual(subprocess.run(command + ["--records", str(records)], capture_output=True).returncode, 0)
+            records.write_text("null", encoding="utf-8")
+            self.assertNotEqual(subprocess.run(command + ["--template", str(template), "--records", str(records)],
+                                              capture_output=True).returncode, 0)
+            self.assertEqual(output.read_bytes(), raw)
+            self.assertEqual(template.read_bytes(), source)
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["batch.zip", "records.json", "template.hwpx"])
+
 if __name__ == "__main__":
     unittest.main()
