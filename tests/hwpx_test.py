@@ -827,5 +827,125 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(out.read_bytes(), original_output)
             self.assertEqual(template.read_bytes(), source)
 
+    def grid_fixture(self, rows, row_count="2", column_count="2", extra=None):
+        body = ('<hp:p><hp:run><hp:tbl rowCnt="' + row_count + '" colCnt="' + column_count
+                + '">' + "".join("<hp:tr>" + "".join(row) + "</hp:tr>" for row in rows)
+                + '</hp:tbl></hp:run></hp:p>')
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP + '">'
+                   + body + '</hs:sec>').encode()
+        return package(section=section, extra=extra)
+
+    @staticmethod
+    def grid_cell(r, c, rs=1, cs=1, text="PRIVATE-GRID-CONTENT"):
+        return ('<hp:tc><hp:subList><hp:p><hp:run><hp:t>' + text
+                + '</hp:t></hp:run></hp:p></hp:subList><hp:cellAddr rowAddr="' + str(r)
+                + '" colAddr="' + str(c) + '"/><hp:cellSpan rowSpan="' + str(rs)
+                + '" colSpan="' + str(cs) + '"/></hp:tc>')
+
+    def test_table_check_merged_cells_and_nested_tables(self):
+        cell = self.grid_cell
+        raw = self.grid_fixture([[cell(0, 0, 2, 1), cell(0, 1)], [cell(1, 1)]])
+        checked = hwpx.table_check(raw)
+        self.assertTrue(checked["declaredGridChecksPassed"])
+        self.assertEqual(checked["passedTableCount"], 1)
+        self.assertEqual(checked["issueCount"], 0)
+        self.assertEqual(checked["documentSha256"], hashlib.sha256(raw).hexdigest())
+        self.assertFalse(checked["outputWritten"])
+        self.assertFalse(checked["schemaValidated"])
+        self.assertFalse(checked["renderingVerified"])
+        self.assertNotIn("PRIVATE-GRID-CONTENT", json.dumps(checked))
+        grid = checked["tables"][0]
+        self.assertEqual(grid["gridSlots"], 4)
+        self.assertEqual(grid["directCellCount"], 3)
+        self.assertEqual(grid["uncoveredSlots"], 0)
+        self.assertTrue(grid["coverageChecked"])
+        nested = hwpx.table_check(self.table_fixture())
+        self.assertEqual(nested["tableCount"], 2)
+        self.assertEqual(nested["passedTableCount"], 2)
+        self.assertEqual([t["directCellCount"] for t in nested["tables"]], [2, 1])
+        self.assertTrue(nested["declaredGridChecksPassed"])
+        no_tables = hwpx.table_check(package())
+        self.assertEqual(no_tables["tableCount"], 0)
+        self.assertFalse(no_tables["declaredGridChecksPassed"])
+
+    def test_table_check_overlap_gaps_and_invalid_geometry(self):
+        cell = self.grid_cell
+        # First merged cell covers the full first row. The next overlaps it;
+        # the second row lacks column 1.
+        overlap = hwpx.table_check(self.grid_fixture([[cell(0, 0, 1, 2), cell(0, 1)], [cell(1, 0)]]))
+        self.assertFalse(overlap["declaredGridChecksPassed"])
+        self.assertEqual(overlap["issueCounts"], {"overlapping-cell-span": 1, "uncovered-grid-slots": 1})
+        self.assertEqual(overlap["tables"][0]["uncoveredSlots"], 1)
+        self.assertEqual(overlap["tables"][0]["overlappingCellCount"], 1)
+        cases = [
+            ([[cell(0, 0, 3, 1)], [cell(1, 1)]], "2", "2", "cell-outside-declared-grid"),
+            ([[cell(0, 0, 0, 1)], [cell(1, 1)]], "2", "2", "invalid-cell-address-or-span"),
+            ([[cell(1, 0)], [cell(1, 1)]], "2", "2", "cell-row-address-mismatch"),
+            ([[cell(0, 0)]], "2", "2", "declared-row-count-mismatch"),
+            ([[cell(0, 0)]], "PRIVATE-ATTRIBUTE", "2", "invalid-table-dimensions"),
+            ([[], []], "2", "2", "no-direct-table-cells"),
+            ([[cell(0, 0).replace("<hp:cellAddr", '<hp:cellAddr rowAddr="0" colAddr="0"/><hp:cellAddr')], [cell(1, 1)]],
+             "2", "2", "invalid-cell-address-or-span"),
+        ]
+        for rows, rc, cc, expected in cases:
+            with self.subTest(code=expected):
+                result = hwpx.table_check(self.grid_fixture(rows, rc, cc))
+                self.assertFalse(result["declaredGridChecksPassed"])
+                self.assertIn(expected, result["issueCounts"])
+                self.assertFalse(result["tables"][0]["coverageChecked"])
+                self.assertIsNone(result["tables"][0]["uncoveredSlots"])
+                self.assertNotIn("PRIVATE-ATTRIBUTE", json.dumps(result))
+
+    def test_table_check_bounded_work_and_report_truncation(self):
+        cell = self.grid_cell
+        giant = hwpx.table_check(self.grid_fixture([[cell(0, 0)]], "2147483647", "2147483647"))
+        self.assertIn("grid-review-work-limit", giant["issueCounts"])
+        self.assertFalse(giant["tables"][0]["coverageChecked"])
+        repeated = self.grid_fixture([[cell(0, 0, 1, 2)] * 10, [cell(1, 0)]])
+        with patch.object(hwpx, "MAX_TABLE_GRID_WORK", 10):
+            limited = hwpx.table_check(repeated)
+        self.assertEqual(limited["issueCounts"], {"grid-review-work-limit": 1})
+        self.assertIsNone(limited["tables"][0]["overlappingCellCount"])
+        with patch.object(hwpx, "MAX_DOCUMENT_GRID_WORK", 8):
+            result = hwpx.table_check(self.table_fixture())
+        self.assertTrue(result["tables"][0]["declaredGridChecksPassed"])
+        # Outer table costs 4 visits, nested costs 2, so both fit 8.
+        self.assertTrue(result["tables"][1]["declaredGridChecksPassed"])
+        with patch.object(hwpx, "MAX_DOCUMENT_GRID_WORK", 4):
+            result = hwpx.table_check(self.table_fixture())
+        self.assertTrue(result["tables"][0]["declaredGridChecksPassed"])
+        self.assertIn("grid-review-work-limit", result["tables"][1]["issueCounts"])
+        with patch.object(hwpx, "MAX_TABLE_REPORT_ROWS", 1), patch.object(hwpx, "MAX_TABLE_ISSUES", 1):
+            report = hwpx.table_check(self.table_fixture())
+            self.assertTrue(report["tablesTruncated"])
+            self.assertEqual(report["tableCount"], 2)
+            self.assertEqual(report["passedTableCount"], 2)
+            errors = hwpx.table_check(repeated)
+        self.assertTrue(errors["issuesTruncated"])
+        self.assertEqual(len(errors["issues"]), 1)
+        self.assertEqual(errors["issueCounts"]["overlapping-cell-span"], 9)
+
+    def test_table_check_cli_strict_and_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "template.hwpx"
+            raw = self.grid_fixture([[self.grid_cell(0, 0, 2, 2)], []])
+            source.write_bytes(raw)
+            command = [sys.executable, str(SCRIPT), "table-check", str(source)]
+            valid = subprocess.run(command + ["--strict"], capture_output=True)
+            self.assertEqual(valid.returncode, 0, valid.stderr)
+            self.assertEqual(json.loads(valid.stdout), hwpx.table_check(raw))
+            self.assertEqual(source.read_bytes(), raw)
+            bad = self.grid_fixture([[self.grid_cell(0, 0)], [self.grid_cell(1, 0)]])
+            source.write_bytes(bad)
+            strict = subprocess.run(command + ["--strict"], capture_output=True)
+            default = subprocess.run(command, capture_output=True)
+            self.assertEqual(strict.returncode, 1)
+            self.assertEqual(default.returncode, 0)
+            self.assertEqual(json.loads(strict.stdout), json.loads(default.stdout))
+            self.assertEqual(json.loads(strict.stdout)["issueCounts"], {"uncovered-grid-slots": 1})
+            self.assertEqual(source.read_bytes(), bad)
+            self.assertEqual(list(root.iterdir()), [source])
+
 if __name__ == "__main__":
     unittest.main()

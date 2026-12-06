@@ -29,6 +29,11 @@ MAX_BATCH_WORK = 128 * 1024 * 1024
 MAX_BATCH_ARCHIVE = MAX_BATCH_OUTPUT + 1024 * 1024
 MAX_BATCH_MANIFEST = 1024 * 1024
 MAX_FIELD_MAP_LOCATIONS = 1000
+MAX_TABLE_GRID_SLOTS = 100_000
+MAX_TABLE_GRID_WORK = 200_000
+MAX_DOCUMENT_GRID_WORK = 1_000_000
+MAX_TABLE_REPORT_ROWS = 1000
+MAX_TABLE_ISSUES = 1000
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 BATCH_REF = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,39}\Z")
 MIME = b"application/hwp+zip"
@@ -307,6 +312,139 @@ def field_map(raw):
             "sections": sections, "basicPackageChecksPassed": True,
             "schemaValidated": False, "renderingVerified": False,
             "outputWritten": False}
+
+
+def direct_children(node, name):
+    return [child for child in node.childNodes if hp_element(child, name)]
+
+
+def check_table_grid(table, ordinal, report_issue, budget):
+    """Review declared rectangular geometry, without interpreting layout or styles."""
+    rows = direct_children(table, "tr")
+    row_count = bounded_attribute(table, "rowCnt", 1)
+    column_count = bounded_attribute(table, "colCnt", 1)
+    local = Counter()
+    cells = 0
+    rectangles = []
+    complete = True
+
+    def issue(code, cell=None, row=None):
+        local[code] += 1
+        report_issue(code, ordinal, cell, row)
+
+    if row_count is None or column_count is None:
+        issue("invalid-table-dimensions")
+        complete = False
+    elif len(rows) != row_count:
+        issue("declared-row-count-mismatch")
+        complete = False
+
+    dimensions_valid = row_count is not None and column_count is not None
+    # A separate work budget covers both the grid and all attempted span
+    # visits, so repeated overlapping rectangles cannot amplify CPU work.
+    grid_slots = row_count * column_count if dimensions_valid else None
+    area = 0
+    for row_index, row in enumerate(rows):
+        for cell in direct_children(row, "tc"):
+            cells += 1
+            location = cell_location(cell, {"ordinal": ordinal, "cells": cells})
+            r, c = location["rowIndex"], location["columnIndex"]
+            rs, cs = location["rowSpan"], location["columnSpan"]
+            if r is None or c is None or rs is None or cs is None:
+                issue("invalid-cell-address-or-span", cells, row_index)
+                complete = False
+                continue
+            if r != row_index:
+                issue("cell-row-address-mismatch", cells, row_index)
+                complete = False
+            if not dimensions_valid:
+                continue
+            if r + rs > row_count or c + cs > column_count:
+                issue("cell-outside-declared-grid", cells, row_index)
+                complete = False
+                continue
+            area += rs * cs
+            # Retain only rectangles that could fit the bounded review.
+            if grid_slots <= MAX_TABLE_GRID_SLOTS and area <= MAX_TABLE_GRID_WORK:
+                rectangles.append((cells, row_index, r, c, rs, cs))
+
+    if cells == 0:
+        issue("no-direct-table-cells")
+        complete = False
+    coverage_checked = False
+    uncovered = overlap_cells = None
+    if dimensions_valid:
+        work = grid_slots + area
+        if grid_slots > MAX_TABLE_GRID_SLOTS or work > MAX_TABLE_GRID_WORK or work > budget[0]:
+            issue("grid-review-work-limit")
+        else:
+            budget[0] -= work
+            occupied = bytearray(grid_slots)
+            overlap_cells = 0
+            occupied_count = 0
+            for cell, physical_row, r, c, rs, cs in rectangles:
+                overlap = False
+                for y in range(r, r + rs):
+                    base = y * column_count
+                    for x in range(c, c + cs):
+                        index = base + x
+                        if occupied[index]:
+                            overlap = True
+                        else:
+                            occupied[index] = 1
+                            occupied_count += 1
+                if overlap:
+                    overlap_cells += 1
+                    issue("overlapping-cell-span", cell, physical_row)
+            if complete:
+                coverage_checked = True
+                uncovered = grid_slots - occupied_count
+                if uncovered:
+                    issue("uncovered-grid-slots")
+    return {"tableOrdinal": ordinal, "declaredRows": row_count, "declaredColumns": column_count,
+            "directRowCount": len(rows), "directCellCount": cells,
+            "gridSlots": grid_slots, "coverageChecked": coverage_checked,
+            "uncoveredSlots": uncovered, "overlappingCellCount": overlap_cells,
+            "issueCounts": dict(local), "declaredGridChecksPassed": coverage_checked and not local}
+
+
+def table_check(raw):
+    """Bounded, read-only review of direct row/cell geometry for every table."""
+    entries = load_package(raw)
+    summaries, issues = [], []
+    issue_counts = Counter()
+    table_count = passed_count = 0
+    budget = [MAX_DOCUMENT_GRID_WORK]
+    for name in sorted(n for n in entries if SECTION.fullmatch(n)):
+        doc = parse_xml(entries[name])
+        try:
+            # Collect every table once in traversal order. Direct child
+            # selection prevents a nested table contributing to its parent.
+            def report_issue(code, ordinal, cell, row):
+                issue_counts[code] += 1
+                if len(issues) < MAX_TABLE_ISSUES:
+                    issues.append({"code": code, "section": name, "tableOrdinal": ordinal,
+                                   "cellOrdinal": cell, "physicalRowIndex": row})
+
+            for ordinal, table in enumerate(doc.getElementsByTagNameNS(HP, "tbl"), 1):
+                table_count += 1
+                result = check_table_grid(table, ordinal, report_issue, budget)
+                if result["declaredGridChecksPassed"]:
+                    passed_count += 1
+                if len(summaries) < MAX_TABLE_REPORT_ROWS:
+                    summaries.append({"section": name, **result})
+        finally:
+            doc.unlink()
+    issue_count = sum(issue_counts.values())
+    return {"schemaVersion": 1, "documentSha256": sha256(raw),
+            "tableCount": table_count, "passedTableCount": passed_count,
+            "reviewTableCount": table_count - passed_count,
+            "declaredGridChecksPassed": table_count > 0 and passed_count == table_count,
+            "tables": summaries, "tablesTruncated": len(summaries) < table_count,
+            "issueCount": issue_count, "issueCounts": dict(issue_counts), "issues": issues,
+            "issuesTruncated": len(issues) < issue_count,
+            "basicPackageChecksPassed": True, "schemaValidated": False,
+            "renderingVerified": False, "outputWritten": False}
 
 
 def validate_fields(fields):
@@ -920,6 +1058,9 @@ def main(argv=None):
     i.add_argument("template")
     mapping = sub.add_parser("field-map", help="Inspect supported field locations and table context")
     mapping.add_argument("template")
+    tables = sub.add_parser("table-check", help="Review declared table grid coordinates and spans")
+    tables.add_argument("template")
+    tables.add_argument("--strict", action="store_true", help="Exit 1 unless at least one table exists and all grid checks pass")
     normalize_preview = sub.add_parser("normalize-preview", help="Check same-style split token repair without writing")
     normalize_preview.add_argument("template")
     normalize = sub.add_parser("normalize-template", help="Write a new template with safely repaired split tokens")
@@ -989,6 +1130,10 @@ def main(argv=None):
             result = inspect(raw)
         elif args.action == "field-map":
             result = field_map(raw)
+        elif args.action == "table-check":
+            result = table_check(raw)
+            print(json.dumps(result, ensure_ascii=False))
+            return 1 if args.strict and not result["declaredGridChecksPassed"] else 0
         elif args.action in ("normalize-preview", "normalize-template"):
             if args.action == "normalize-template" and Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")

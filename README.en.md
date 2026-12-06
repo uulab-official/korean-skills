@@ -135,3 +135,5 @@ HWPX `batch-plan` computes the exact final ZIP digest without writing. Optional 
 HWPX `field-map` provides read-only paragraph/run and nested table/cell locations for supported placeholders, including bounded declared cell coordinates and style references. It omits arbitrary document text, caps location entries, and does not validate grid geometry or rendering.
 
 HWPX `normalize-preview` and reviewed-digest `normalize-template` can repair split tokens across adjacent plain runs with identical explicit character styles and attributes. Existing fill stays strict; mixed controls/styles, unresolved tokens and overwrites are rejected. Rendering remains unverified.
+
+HWPX `table-check` reviews declared table dimensions, cell coordinates, merged spans, overlaps and gaps, with independent nested tables, bounded grid work and optional strict exit status. It does not modify documents or certify OWPML validity or rendering.
