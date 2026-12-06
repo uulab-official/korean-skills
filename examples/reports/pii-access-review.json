@@ -1,0 +1,172 @@
+{
+  "reportDate": "2026-12-05",
+  "input": {
+    "policyRef": "POLICY-DEMO-01",
+    "allowedReasons": [
+      "SUPPORT"
+    ],
+    "permissions": [
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "effect": "allow",
+        "validFrom": "2026-12-04T00:00:00+09:00",
+        "validUntil": "2026-12-05T00:00:00+09:00"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-02",
+        "effect": "allow",
+        "validFrom": "2026-12-04T00:00:00+09:00",
+        "validUntil": "2026-12-05T00:00:00+09:00"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-02",
+        "effect": "deny",
+        "validFrom": "2026-12-04T00:00:00+09:00",
+        "validUntil": "2026-12-05T00:00:00+09:00"
+      }
+    ],
+    "cases": [
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-01",
+        "expectedDecision": "allow-simulation",
+        "expectedReason": "policy-match"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-02",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-02",
+        "expectedDecision": "deny",
+        "expectedReason": "explicit-deny"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-03",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-03",
+        "expectedDecision": "deny",
+        "expectedReason": "no-active-permission"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "asOf": "2026-12-05T00:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-04",
+        "expectedDecision": "deny",
+        "expectedReason": "no-active-permission"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "UNAPPROVED",
+        "requestId": "CASE-05",
+        "expectedDecision": "deny",
+        "expectedReason": "reason-not-allowed"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-01",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-06",
+        "expectedDecision": "deny"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-03",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-07",
+        "expectedDecision": "allow-simulation"
+      },
+      {
+        "actorId": "USER-A",
+        "screenId": "SCREEN-01",
+        "fieldId": "PHONE",
+        "recordRef": "REC-02",
+        "asOf": "2026-12-04T09:00:00+09:00",
+        "reasonCode": "SUPPORT",
+        "requestId": "CASE-08",
+        "expectedDecision": "deny",
+        "expectedReason": "no-active-permission"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "ref": "SRC-POLICY",
+      "title": "합성 권한 정책 검토본",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-05",
+      "validFrom": "2026-12-04",
+      "validTo": "2026-12-05"
+    },
+    {
+      "ref": "SRC-CASE-01",
+      "title": "합성 기대값 검토 기록",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-05",
+      "validFrom": "2026-12-04",
+      "validTo": "2026-12-04"
+    }
+  ],
+  "bindings": [
+    {
+      "scope": "policy:POLICY-DEMO-01",
+      "sourceRefs": [
+        "SRC-POLICY"
+      ]
+    },
+    {
+      "scope": "case:CASE-01",
+      "sourceRefs": [
+        "SRC-CASE-01"
+      ]
+    },
+    {
+      "scope": "case:CASE-04",
+      "sourceRefs": [
+        "SRC-CASE-01"
+      ]
+    },
+    {
+      "scope": "case:CASE-06",
+      "sourceRefs": [
+        "SRC-NOT-PROVIDED"
+      ]
+    }
+  ]
+}

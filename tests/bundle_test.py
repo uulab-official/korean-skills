@@ -151,7 +151,7 @@ class BundleTests(unittest.TestCase):
             runtime = temp / "runtime"
             with zipfile.ZipFile(dest / ("korean-skills-v" + manifest["version"] + ".zip")) as z:
                 z.extractall(runtime)
-            for kind in ("seller-review", "launch-review", "calendar-review", "hr-review", "tax-prep-review"):
+            for kind in ("seller-review", "launch-review", "calendar-review", "hr-review", "tax-prep-review", "pii-access-review"):
                 out = temp / ("report-" + kind)
                 payload = (runtime / "examples/reports" / (kind + ".json")).read_bytes()
                 result = subprocess.run(["node", "scripts/ks.mjs", "report", kind, "--out", str(out)],

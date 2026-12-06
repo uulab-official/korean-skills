@@ -15,8 +15,8 @@ function temp(t){const p=mkdtempSync(join(tmpdir(),'ks-hr-tax-'));t.after(()=>rm
 const cli=fileURLToPath(new URL('scripts/ks.mjs',root));
 function call(args,input){return spawnSync(process.execPath,[cli,...args],{input,encoding:'utf8',maxBuffer:4*1024*1024,timeout:20000});}
 
-test('five report types, preserving prior reports and adding HR/tax',()=>{
- assert.deepEqual(reportTypes,['seller-review','launch-review','calendar-review','hr-review','tax-prep-review']);
+test('six report types, preserving prior reports and adding PII access review',()=>{
+ assert.deepEqual(reportTypes,['seller-review','launch-review','calendar-review','hr-review','tax-prep-review','pii-access-review']);
  for(const type of reportTypes)assert.equal(build(type).report.type,type);
 });
 test('HR combines separate employee ledgers and conditional estimates with per-event evidence',()=>{

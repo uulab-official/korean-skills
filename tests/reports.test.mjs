@@ -79,3 +79,45 @@ test('CLI report example, preview, export and verify',t=>{
  assert.notEqual(call(['report','calendar-review','--out',dest],ex.stdout).status,0);
  assert.notEqual(call(['report','../../package.json'],'{}').status,0);
 });
+
+test('PII report separates policy evidence, scenario evidence and expectation mismatches',()=>{
+ const r=buildReport('pii-access-review',example('pii-access-review'),version).report;
+ assert.equal(r.result.summary.cases,8);assert.equal(r.result.summary.unexpectedAllow,1);
+ assert.equal(r.result.summary.unexpectedDeny,1);assert.equal(r.result.summary.reasonMismatch,1);
+ assert.equal(r.result.policyEvidenceState,'user-evidence-recorded');
+ assert.equal(r.result.results.find(x=>x.requestId==='CASE-01').evidenceState,'user-evidence-recorded');
+ const expiry=r.result.results.find(x=>x.requestId==='CASE-04');
+ assert.equal(expiry.scenarioDateKst,'2026-12-05');assert.equal(expiry.actualDecision,'deny');assert.equal(expiry.evidenceState,'review-needed');
+ assert.equal(r.result.results.find(x=>x.requestId==='CASE-06').status,'unexpected-allow');
+ assert.equal(r.evidence.find(x=>x.scope==='case:CASE-06').sources[0].state,'missing-source');
+ assert.equal(r.summary.evidenceScopes,9);assert.equal(r.summary.recordedScopes,2);
+ assert.equal(r.state,'review-required');assert.equal(r.approvalGranted,false);assert.equal(r.result.authorizationEnforced,false);assert.equal(r.result.auditPersisted,false);
+});
+test('PII report flags future KST scenarios without treating evidence as a passing test',()=>{
+ const x=example('pii-access-review');x.input.cases[5].asOf='2026-12-05T15:00:00Z';
+ x.bindings=x.bindings.filter(b=>b.scope!=='case:CASE-06');
+ x.bindings.push({scope:'case:CASE-08',sourceRefs:['SRC-CASE-01']});
+ const r=buildReport('pii-access-review',x,version).report;
+ assert.equal(r.result.plannedScenarioCount,1);
+ const future=r.result.results.find(x=>x.requestId==='CASE-06');
+ assert.equal(future.scenarioDateKst,'2026-12-06');assert.equal(future.plannedScenario,true);
+ assert.equal(r.result.policyEvidenceState,'review-needed');
+ const mismatch=r.result.results.find(x=>x.requestId==='CASE-08');
+ assert.equal(mismatch.status,'reason-mismatch');assert.equal(mismatch.evidenceState,'user-evidence-recorded');
+ x.bindings.push({scope:'case:UNKNOWN',sourceRefs:['SRC-POLICY']});
+ assert.throws(()=>buildReport('pii-access-review',x,version));
+});
+test('PII report exports three review CSVs and a local audit preview only',()=>{
+ const x=example('pii-access-review'),bundle=buildReport('pii-access-review',x,version),files=reportFiles(bundle);
+ assert.equal(files.size,9);
+ assert.ok(files.get('access-cases.csv').includes('CASE-01'));
+ assert.ok(!files.get('access-mismatches.csv').includes('CASE-01'));
+ for(const id of ['CASE-06','CASE-07','CASE-08'])assert.ok(files.get('access-mismatches.csv').includes(id));
+ assert.ok(files.get('report.html').includes('권한 정책 검토 요약'));
+ assert.ok(!files.has('schedule.ics'));
+ const allMatch=example('pii-access-review');allMatch.input.cases=allMatch.input.cases.slice(0,5);allMatch.bindings=allMatch.bindings.filter(b=>b.scope!=='case:CASE-06');
+ const matching=reportFiles(buildReport('pii-access-review',allMatch,version));
+ assert.equal(matching.get('access-mismatches.csv').trim().split('\r\n').length,1);
+ x.input.cases[0].rawValue='PRIVATE_SENTINEL';
+ assert.throws(()=>buildReport('pii-access-review',x,version));
+});

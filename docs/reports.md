@@ -24,6 +24,9 @@ node scripts/ks.mjs verify-report ../seller-report
 | seller-review | products.csv, 정산 입력이 있을 때 settlement.csv |
 | launch-review | checklist.csv, 코드 입력이 있을 때 privacy-hints.csv |
 | calendar-review | schedule.csv, schedule.ics |
+| hr-review | hr-summary.csv, leave-grants.csv, leave-events.csv, severance-estimates.csv |
+| tax-prep-review | tax-summary.csv, tax-monthly.csv, tax-records.csv, tax-shared-evidence.csv |
+| pii-access-review | access-summary.csv, access-cases.csv, access-mismatches.csv |
 
 모든 결과에는 report.json, report.md, report.html, evidence.csv, sources.csv, manifest.json이 포함된다. HTML은 외부 스크립트·이미지·폰트 없이 열람 및 A4 인쇄를 준비한 정적 문서다. 실제 인쇄 페이지·렌더링은 브라우저에서 확인한다. CSV는 UTF-8 BOM, CRLF, 인용부호 이스케이프와 텍스트 수식 선두 문자 완화 처리를 적용한다. 숫자 음수는 숫자로 유지한다. CSV 검증 도구와 동일한 NFKC 호환 기호·공백·일부 비가시 문자 검사로 위험 텍스트 앞에 작은따옴표를 붙인다. 원본 JSON은 변경하지 않으며, 스프레드시트별 안전 동작을 보장하지 않는다. CSV를 다른 편집 도구로 다시 저장할 때 해당 도구의 안전 설정도 확인한다.
 
@@ -70,3 +73,12 @@ npm test
 ## v0.13 추가 보고서 및 원본 입력 대조
 
 `hr-review`와 `tax-prep-review`를 추가해 총 다섯 보고서를 지원한다. [인사·세무 보고서](hr-tax-reports.md)에서 입력 범위, 추가 CSV와 예제를 확인한다. `verify-report-input <directory> < input.json`은 같은 버전의 원본 입력으로 모든 파일을 재생성해 바이트 일치를 확인한다. 기존 manifest만 검증하는 방식과 달리 제공한 입력과의 일치 여부를 검사하지만 입력 또는 증거를 인증하지 않는다.
+
+## 개인정보 접근권한 검토 보고서
+
+```sh
+node scripts/ks.mjs report pii-access-review --out ../pii-review < examples/reports/pii-access-review.json
+node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-access-review.json
+```
+
+입력은 기존 개인정보 권한 시나리오 workflow와 동일하며, 증빙 범위는 `policy:<policyRef>`와 `case:<requestId>`이다. 정책 증빙은 전체 시나리오의 최초~최종 KST 날짜를 포함해야 하고 개별 증빙은 해당 시나리오 날짜를 포함해야 한다. 기준일 이후 KST 날짜는 계획 시나리오로 표시한다. 정책 검토와 기대값 불일치는 서로 다른 상태로 보존한다. 모든 시나리오, 불일치만 추린 CSV, 정책 요약을 출력한다. 불일치가 없으면 해당 CSV에 헤더만 출력한다. 실제 접근 허용, 로그 저장, 법적 적합성 인증은 하지 않는다. 총 6종의 보고서를 지원한다.

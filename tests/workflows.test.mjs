@@ -89,7 +89,7 @@ test('workflow schema validation rejects unknown nested fields and malformed pol
   x=>x.cases=[],x=>x.cases.push(x.cases[0]),x=>x.cases[0].expectedReason='explicit-deny',
   x=>x.cases[0].rawValue='PRIVATE_SENTINEL',x=>x.permissions[0].role='ADMIN',
   x=>x.cases[0].asOf='bad',x=>x.permissions[0].validUntil=x.permissions[0].validFrom,
-  x=>x.unknown=true,x=>x.policyRef='bad ref',x=>x.cases=Array.from({length:101},(_,i)=>({...x.cases[0],requestId:'C-'+i})
+  x=>x.unknown=true,x=>x.policyRef='bad ref',x=>x.cases=Array.from({length:101},(_,i)=>({...x.cases[0],requestId:'C-'+i}))
  ]){const x=example('pii-access-review');mutate(x);assert.throws(()=>runWorkflow('pii-access-review',x));assert.throws(()=>invoke('kr_workflow_pii_access_review',x));const p=command(['workflow','pii-access-review'],JSON.stringify(x));assert.notEqual(p.status,0);assert.equal(p.stdout,'');assert.ok(!p.stderr.includes('PRIVATE_SENTINEL'));}
  for(const id of ['seller-review','launch-review']){const x=example(id);x.override=true;assert.throws(()=>runWorkflow(id,x));assert.notEqual(command(['workflow',id],JSON.stringify(x)).status,0);}
  const x=example('seller-review');x.products[0].economics.override=true;assert.throws(()=>runWorkflow('seller-review',x));
