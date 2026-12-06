@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added HWPX batch-plan with exact outer ZIP SHA-256 and optional reviewed-output digest gates for single and batch creation. Stale or invalid expected hashes fail before writing; unguarded CLI outputs and embedded manifests remain compatible. Added CLI regression coverage for changed CSV, template, record order, exclusive output and exact hashes.
 - Added HWPX header-only UTF-8 CSV template generation and mutually exclusive CSV/JSON batch inputs for preview, creation and rebuild verification, with strict record bounds and no overwrites. Batch verification now rejects unresolved preview-text placeholders even with a rewritten manifest; noncanonical preview paths are rejected for editing. Added parser, CLI and tampering regression coverage.
 - Fixed the local CSV/TSV Node test's shadowed `read` variable that failed all six Node matrix jobs; retained browser coverage. Added single HWPX `fill-preview` and `fill-verify` with deterministic preview digest, read-only structural and placeholder checks, optional trusted hash and exact original-input rebuild, plus regression tests and usage guides.
 - Added explicit local UTF-8 CSV/TSV file loading into the row editor's text preview, bounded file reads, strict decoding, stale-read cancellation on changes/close, and Node File plus browser interaction regressions. No file upload or automatic storage.

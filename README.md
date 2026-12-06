@@ -319,3 +319,5 @@ Maintained by [UULAB](https://github.com/uulab-official).
 HWPX 단일 문서는 `fill-preview`로 파일 생성 전 해시·크기·치환 결과를 확인하고 `fill-verify`로 구조 검사와 선택적 신뢰 해시·원본 입력 재생성 대조를 수행한다. 실제 한컴 렌더링은 별도 검증한다.
 
 HWPX 문서 일괄 생성은 템플릿에서 빈 Excel용 UTF-8 CSV 헤더를 추출하고 최대 20건을 입력받아 기존 미리보기·생성·재검증 흐름으로 실행할 수 있다. 서버와 별도 라이브러리는 필요하지 않다.
+
+HWPX 생성 전 `fill-preview` 또는 `batch-plan`에서 출력 SHA-256을 확인하고 `--expect-sha256`으로 검토 결과와 실제 출력 바이트를 고정할 수 있다. 불일치 시 파일 쓰기를 차단한다.

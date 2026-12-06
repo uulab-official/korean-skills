@@ -525,5 +525,105 @@ class HWPXTests(unittest.TestCase):
         with self.assertRaises(hwpx.Invalid):
             hwpx.verify_batch(self.rewrite_batch(raw, rewrite))
 
+    def test_batch_plan_binds_exact_zip_bytes_and_keeps_manifest_unchanged(self):
+        source = package()
+        records = {"records": [{"ref": "A", "fields": {"TITLE": "검토용 예제"}},
+                               {"ref": "B", "fields": {"TITLE": "다른 예제"}}]}
+        archive, manifest = hwpx.build_batch(source, records)
+        plan = hwpx.plan_batch(source, records)
+        self.assertEqual(plan, {"schemaVersion": 1,
+                                "archiveSha256": hashlib.sha256(archive).hexdigest(),
+                                "archiveBytes": len(archive), "manifest": manifest,
+                                "outputWritten": False})
+        self.assertEqual(hwpx.check_expected_output(archive, plan["archiveSha256"]), plan["archiveSha256"])
+        self.assertIsNone(hwpx.check_expected_output(archive, None))
+        with self.assertRaises(hwpx.PreviewMismatch):
+            hwpx.check_expected_output(archive + b"changed", plan["archiveSha256"])
+        for bad in ("", "A" * 64, "x" * 64, "0" * 63):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.check_expected_output(archive, bad)
+        self.assertNotIn("검토용 예제", json.dumps(plan, ensure_ascii=False))
+        with zipfile.ZipFile(io.BytesIO(archive)) as z:
+            self.assertEqual(json.loads(z.read("manifest.json")), manifest)
+        reordered = {"records": list(reversed(records["records"]))}
+        self.assertNotEqual(hwpx.plan_batch(source, reordered)["archiveSha256"], plan["archiveSha256"])
+
+    def test_reviewed_single_fill_cli_rejects_changed_input_before_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, fields, out = root / "template.hwpx", root / "fields.json", root / "out.hwpx"
+            source = package()
+            template.write_bytes(source)
+            fields.write_text('{"TITLE":"원본"}', encoding="utf-8")
+            cmd = [sys.executable, str(SCRIPT)]
+            preview = subprocess.run(cmd + ["fill-preview", str(template), "--fields", str(fields)],
+                                     capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            digest = json.loads(preview.stdout)["documentSha256"]
+            create = cmd + ["fill", str(template), "--fields", str(fields), "--out", str(out),
+                            "--expect-sha256", digest]
+            fields.write_text('{"TITLE":"변경"}', encoding="utf-8")
+            failed = subprocess.run(create, capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn(b"reviewed SHA-256", failed.stderr)
+            self.assertEqual(failed.stdout, b"")
+            self.assertFalse(out.exists())
+            fields.write_text('{"TITLE":"원본"}', encoding="utf-8")
+            created = subprocess.run(create, capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            result = json.loads(created.stdout)
+            self.assertTrue(result["expectedOutputSha256Matched"])
+            self.assertEqual(result["documentSha256"], digest)
+            saved = out.read_bytes()
+            self.assertEqual(hashlib.sha256(saved).hexdigest(), digest)
+            self.assertNotEqual(subprocess.run(create, capture_output=True).returncode, 0)
+            self.assertEqual(out.read_bytes(), saved)
+            self.assertEqual(template.read_bytes(), source)
+            bad = root / "bad.hwpx"
+            failed = subprocess.run(cmd + ["fill", str(template), "--fields", str(fields), "--out", str(bad),
+                                            "--expect-sha256", "bad"], capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertFalse(bad.exists())
+
+    def test_reviewed_batch_cli_rejects_stale_csv_template_and_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, records, out = root / "template.hwpx", root / "records.csv", root / "out.zip"
+            source = package()
+            template.write_bytes(source)
+            csv_data = b"ref,TITLE\r\nA,one\r\nB,two\r\n"
+            records.write_bytes(csv_data)
+            command = [sys.executable, str(SCRIPT)]
+            args = [str(template), "--records-csv", str(records)]
+            planned = subprocess.run(command + ["batch-plan", *args], capture_output=True)
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            plan = json.loads(planned.stdout)
+            self.assertFalse(plan["outputWritten"])
+            self.assertFalse(out.exists())
+            digest = plan["archiveSha256"]
+            create = command + ["batch", *args, "--out", str(out), "--expect-sha256", digest]
+            for changed in (b"ref,TITLE\nA,changed\nB,two\n", b"ref,TITLE\nB,two\nA,one\n"):
+                records.write_bytes(changed)
+                failed = subprocess.run(create, capture_output=True)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn(b"reviewed SHA-256", failed.stderr)
+                self.assertFalse(out.exists())
+            records.write_bytes(csv_data)
+            template.write_bytes(package(extra={"note.txt": b"changed template"}))
+            self.assertNotEqual(subprocess.run(create, capture_output=True).returncode, 0)
+            self.assertFalse(out.exists())
+            template.write_bytes(source)
+            created = subprocess.run(create, capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            saved = out.read_bytes()
+            result = json.loads(created.stdout)
+            self.assertTrue(result["expectedOutputSha256Matched"])
+            self.assertEqual(result["archiveSha256"], digest)
+            self.assertEqual(hashlib.sha256(saved).hexdigest(), digest)
+            self.assertEqual(len(saved), plan["archiveBytes"])
+            self.assertTrue(hwpx.verify_batch(saved, digest)["expectedArchiveSha256Matched"])
+            self.assertNotEqual(subprocess.run(create, capture_output=True).returncode, 0)
+            self.assertEqual(out.read_bytes(), saved)
+
 if __name__ == "__main__":
     unittest.main()

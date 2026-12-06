@@ -94,3 +94,18 @@ python scripts/hwpx.py batch-verify documents.zip --template template.hwpx --rec
 ```
 
 `batch-template`은 승인된 빈 템플릿에서 지원되는 필드 이름만 추출하여 `ref`와 정렬된 영문 필드 이름으로 UTF-8 BOM/CRLF 헤더 한 줄을 생성한다. 문서 본문과 레코드 값은 내보내지 않는다. 기존 파일을 덮어쓰지 않는다. CSV는 UTF-8(BOM 선택), 쉼표 구분, 첫 열 `ref`, 최대 100개 필드·20개 레코드·512 KiB이며 모든 데이터 행의 열 개수가 헤더와 일치해야 한다. 첫 열의 가명 참조는 기존 일괄 처리 규칙을 따른다. 필드 값은 숫자·날짜·수식으로 해석하지 않고 원문 문자열로 사용하며 빈 값도 빈 문자열로 보존한다. Excel 자체의 날짜·숫자 자동 변환을 피하려면 해당 열을 텍스트로 지정한다. 줄바꿈·제어 문자·미지원 치환 토큰·잘못된 인코딩은 거부한다. `--records` JSON과 `--records-csv` 중 하나만 사용한다. 동일 데이터는 동일한 생성·검증 엔진을 사용한다. XLSX/CP949 직접 입력, 수식 실행, 자동 업로드 및 한컴 실렌더링은 지원하지 않는다.
+
+
+## 검토한 생성 결과만 파일로 저장하기
+
+```sh
+python scripts/hwpx.py fill-preview template.hwpx --fields fields.json
+python scripts/hwpx.py fill template.hwpx --fields fields.json --out result.hwpx --expect-sha256 REVIEWED_DOCUMENT_SHA256
+
+python scripts/hwpx.py batch-plan template.hwpx --records-csv records.csv
+python scripts/hwpx.py batch template.hwpx --records-csv records.csv --out documents.zip --expect-sha256 REVIEWED_ARCHIVE_SHA256
+```
+
+예제의 `REVIEWED_DOCUMENT_SHA256`은 검토한 `fill-preview` 결과의 `documentSha256`, `REVIEWED_ARCHIVE_SHA256`은 검토한 `batch-plan` 결과의 `archiveSha256`(각각 소문자 64자리)을 직접 대입한다. `batch-plan`은 최종 ZIP 전체를 메모리에서 재현하고 해시·크기·기존 manifest를 반환하지만 파일은 작성하지 않는다. JSON과 CSV 입력을 모두 지원한다. `--expect-sha256`을 지정한 생성은 실제 출력 바이트의 해시를 파일 쓰기 전에 비교한다. 내용이나 일괄 처리 순서, 템플릿 등이 바뀌어 생성 결과가 달라지면 실패하며 새 출력 파일을 생성하지 않는다. 기존 파일도 덮어쓰지 않는다. 성공한 명령은 `expectedOutputSha256Matched: true`를 결과 JSON에 반환한다. 이 옵션을 생략한 기존 명령의 동작과 배치 ZIP 내부 manifest 형식은 유지된다.
+
+동일 Python/zlib 환경에서 비교해야 한다. 해시는 검토한 바이트를 고정하는 수단이지 사람의 승인 여부, 문서 내용의 정확성, 서명 또는 실제 한컴 렌더링을 인증하지 않는다. 미리보기 JSON에는 가명 참조와 해시가 포함되므로 로컬에서 안전하게 보관한다. 변경된 입력은 새 계획을 생성해 다시 검토한다.

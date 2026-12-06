@@ -129,3 +129,5 @@ The local editor can load explicitly selected UTF-8 CSV/TSV files into its text 
 Single HWPX documents now support `fill-preview` (no output file, exact generated digest) and read-only `fill-verify`, including optional trusted SHA-256 and byte-for-byte rebuild from original inputs. This does not certify authenticity or Hancom rendering.
 
 HWPX batch automation supports header-only UTF-8 CSV generation (`batch-template`) and explicit `--records-csv` input for preview, creation and rebuild verification. CSV uses the existing record validation and deterministic output; XLSX and CP949 are not supported directly.
+
+HWPX `batch-plan` computes the exact final ZIP digest without writing. Optional `--expect-sha256` on single and batch creation rejects changed output before any write, preserving existing commands and archive manifest format. It is not a signature or proof of human approval.
