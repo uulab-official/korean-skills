@@ -344,5 +344,88 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(template.read_bytes(), source)
             self.assertEqual(sorted(p.name for p in root.iterdir()), ["batch.zip", "records.json", "template.hwpx"])
 
+    def test_single_preview_and_verify_match_exact_generated_document(self):
+        template = package()
+        fields = {"TITLE": "개인정보 예제 & <확인>"}
+        filled, summary = hwpx.fill(template, fields)
+        preview = hwpx.preview_fill(template, fields)
+        self.assertFalse(preview["outputWritten"])
+        self.assertEqual(preview["documentBytes"], len(filled))
+        self.assertEqual(preview["documentSha256"], hashlib.sha256(filled).hexdigest())
+        self.assertEqual(preview["templateSha256"], hashlib.sha256(template).hexdigest())
+        self.assertEqual(preview["replacements"], summary["replacements"])
+        self.assertNotIn(fields["TITLE"], json.dumps(preview, ensure_ascii=False))
+        checked = hwpx.verify_filled(filled)
+        self.assertTrue(checked["basicPackageChecksPassed"])
+        self.assertFalse(checked["inputRebuildMatched"])
+        self.assertFalse(checked["expectedDocumentSha256Matched"])
+        self.assertFalse(checked["authenticityVerified"])
+        self.assertFalse(checked["schemaValidated"])
+        self.assertFalse(checked["renderingVerified"])
+        checked = hwpx.verify_filled(filled, preview["documentSha256"], template, fields)
+        self.assertTrue(checked["inputRebuildMatched"])
+        self.assertTrue(checked["expectedDocumentSha256Matched"])
+        self.assertNotIn(fields["TITLE"], json.dumps(checked, ensure_ascii=False))
+
+    def test_single_verify_rejects_unfinished_malformed_and_mismatched_inputs(self):
+        template = package()
+        fields = {"TITLE": "원본"}
+        filled, _ = hwpx.fill(template, fields)
+        changed, _ = hwpx.fill(template, {"TITLE": "다른 값"})
+        self.assertTrue(hwpx.verify_filled(changed)["basicPackageChecksPassed"])
+        for args in (
+                {"expected_sha256": "0" * 64},
+                {"expected_sha256": "not-a-hash"},
+                {"template": template},
+                {"fields": fields},
+                {"template": template, "fields": {"TITLE": "다른 값"}},
+                {"template": package(extra={"extra.txt": b"x"}), "fields": fields}):
+            with self.subTest(args=args), self.assertRaises(hwpx.Invalid):
+                hwpx.verify_filled(filled, **args)
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_filled(template)
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_filled(filled[:100])
+        finished_section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP +
+                            '"><hp:p><hp:run><hp:t>완료</hp:t></hp:run></hp:p></hs:sec>').encode()
+        for bad_preview in (b"{{TITLE}}", bytes([0xff, 0xfe])):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.verify_filled(package(section=finished_section,
+                                           extra={"Preview/PrvText.txt": bad_preview}))
+
+    def test_single_preview_and_verify_cli_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, fields, output = root / "template.hwpx", root / "fields.json", root / "result.hwpx"
+            source = package()
+            template.write_bytes(source)
+            fields.write_text(json.dumps({"TITLE": "예제"}), encoding="utf-8")
+            command = [sys.executable, str(SCRIPT)]
+            preview = subprocess.run(command + ["fill-preview", str(template), "--fields", str(fields)],
+                                     capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["fields.json", "template.hwpx"])
+            expected = json.loads(preview.stdout)["documentSha256"]
+            filled = subprocess.run(command + ["fill", str(template), "--fields", str(fields),
+                                               "--out", str(output)], capture_output=True)
+            self.assertEqual(filled.returncode, 0, filled.stderr)
+            original = output.read_bytes()
+            verify = command + ["fill-verify", str(output)]
+            checked = subprocess.run(verify + ["--sha256", expected, "--template", str(template),
+                                               "--fields", str(fields)], capture_output=True)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["inputRebuildMatched"])
+            self.assertNotEqual(subprocess.run(verify + ["--fields", str(fields)],
+                                               capture_output=True).returncode, 0)
+            for invalid in ('null', '{"TITLE":"a","TITLE":"b"}', '{"TITLE":"다른 값"}'):
+                fields.write_text(invalid, encoding="utf-8")
+                failed = subprocess.run(verify + ["--template", str(template), "--fields", str(fields)],
+                                        capture_output=True)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertEqual(failed.stdout, b"")
+            self.assertEqual(template.read_bytes(), source)
+            self.assertEqual(output.read_bytes(), original)
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["fields.json", "result.hwpx", "template.hwpx"])
+
 if __name__ == "__main__":
     unittest.main()

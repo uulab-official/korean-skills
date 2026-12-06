@@ -214,9 +214,9 @@ test('local CSV/TSV reader accepts strict UTF-8 and bounds both file bytes and d
   file('too-many-chars.csv',['x'.repeat(edit.MAX_PASTE_CHARS+1)]),
   file('too-many-bytes.csv',[new Uint8Array(edit.MAX_EDITOR_FILE_BYTES+1)])
  ])await assert.rejects(()=>edit.readEditorFile(value));
- let read=false;
- await assert.rejects(()=>edit.readEditorFile({name:'big.csv',size:edit.MAX_EDITOR_FILE_BYTES+1,arrayBuffer(){read=true;throw new Error();}}));
- assert.equal(read,false,'reject before reading');
+ let fileReadAttempted=false;
+ await assert.rejects(()=>edit.readEditorFile({name:'big.csv',size:edit.MAX_EDITOR_FILE_BYTES+1,arrayBuffer(){fileReadAttempted=true;throw new Error();}}));
+ assert.equal(fileReadAttempted,false,'reject before reading');
  await assert.rejects(()=>edit.readEditorFile({name:'mismatch.csv',size:1,arrayBuffer:async()=>new Uint8Array([65,66]).buffer}));
  await assert.rejects(()=>edit.readEditorFile({name:'failed.csv',size:1,arrayBuffer:async()=>{throw new Error('private local path');}}),e=>!e.message.includes('private local path'));
  const html=read('apps/website/tools.html');

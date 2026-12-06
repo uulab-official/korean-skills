@@ -184,7 +184,10 @@ def section_plan(doc):
 
 
 def inspect(raw):
-    entries = load_package(raw)
+    return inspect_entries(load_package(raw))
+
+
+def inspect_entries(entries):
     sections = sorted(n for n in entries if SECTION.fullmatch(n))
     counts, unsupported = Counter(), Counter()
     for name in sections:
@@ -333,6 +336,49 @@ def batch_records(envelope):
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def preview_fill(raw, fields):
+    """Generate and inspect exactly the same bytes as fill, without writing."""
+    document, summary = fill(raw, fields)
+    return {**summary, "templateSha256": sha256(raw),
+            "documentSha256": sha256(document), "documentBytes": len(document),
+            "outputWritten": False}
+
+
+def verify_filled(raw, expected_sha256=None, template=None, fields=None):
+    """Read-only checks of a completed document and optional original-input replay."""
+    if len(raw) > MAX_PACKAGE:
+        raise Invalid("Package exceeds size limit.")
+    if (template is None) != (fields is None):
+        raise Invalid("Provide both the template and fields for rebuild verification.")
+    digest = sha256(raw)
+    if expected_sha256 is not None and (
+            not is_hash(expected_sha256) or not hmac.compare_digest(digest, expected_sha256)):
+        raise Invalid("Document SHA-256 mismatch.")
+    entries = load_package(raw)
+    summary = inspect_entries(entries)
+    if summary["placeholderCounts"] or summary["unsupportedPlaceholderCounts"]:
+        raise Invalid("Document contains an unfilled section placeholder.")
+    for name, value in entries.items():
+        if name.casefold() == "preview/prvtext.txt":
+            try:
+                preview = value.decode("utf-8")
+            except UnicodeError:
+                raise Invalid("Unsupported preview text encoding.") from None
+            if TOKEN.search(preview):
+                raise Invalid("Document contains an unfilled preview placeholder.")
+    del entries
+    rebuilt = False
+    if template is not None:
+        expected, _ = fill(template, fields)
+        if expected != raw:
+            raise Invalid("Document does not match the supplied original inputs.")
+        rebuilt = True
+    return {**summary, "schemaVersion": 1, "documentBytes": len(raw),
+            "documentSha256": digest,
+            "expectedDocumentSha256Matched": expected_sha256 is not None,
+            "inputRebuildMatched": rebuilt, "authenticityVerified": False}
 
 
 def prepare_batch(raw, envelope):
@@ -548,6 +594,14 @@ def main(argv=None):
     f.add_argument("template")
     f.add_argument("--fields", required=True)
     f.add_argument("--out", required=True)
+    single_preview = sub.add_parser("fill-preview")
+    single_preview.add_argument("template")
+    single_preview.add_argument("--fields", required=True)
+    single_verify = sub.add_parser("fill-verify")
+    single_verify.add_argument("document")
+    single_verify.add_argument("--sha256")
+    single_verify.add_argument("--template")
+    single_verify.add_argument("--fields")
     preview = sub.add_parser("batch-preview")
     preview.add_argument("template")
     preview.add_argument("--records", required=True)
@@ -562,6 +616,15 @@ def main(argv=None):
     verify.add_argument("--records")
     args = parser.parse_args(argv)
     try:
+        if args.action == "fill-verify":
+            if (args.template is None) != (args.fields is None):
+                raise Invalid("Provide both the template and fields for rebuild verification.")
+            document = bounded_read(args.document, MAX_PACKAGE)
+            template = bounded_read(args.template, MAX_PACKAGE) if args.template is not None else None
+            fields = validate_fields(read_json(args.fields, 256 * 1024)) if args.fields is not None else None
+            result = verify_filled(document, args.sha256, template, fields)
+            print(json.dumps(result, ensure_ascii=False))
+            return 0
         if args.action == "batch-verify":
             if (args.template is None) != (args.records is None):
                 raise Invalid("Provide both the template and records for rebuild verification.")
@@ -582,6 +645,8 @@ def main(argv=None):
                 raise Invalid("Output must have .hwpx extension.")
             output, result = fill(raw, read_json(args.fields, 256 * 1024))
             write_new(args.out, output)
+        elif args.action == "fill-preview":
+            result = preview_fill(raw, read_json(args.fields, 256 * 1024))
         elif args.action == "batch-preview":
             _, result = prepare_batch(raw, read_json(args.records, MAX_BATCH_INPUT))
         else:

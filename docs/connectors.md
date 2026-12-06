@@ -37,3 +37,5 @@ node scripts/ks.mjs lookup kr-public-holidays --dry-run < skills/kr-public-holid
 세 공식 조회 어댑터의 CLI 입력을 최대 20,000 UTF-8 바이트 및 공통 JSON 트리 검증으로 제한한다. 원문 오류를 stderr로 전달하지 않는다. NTS 응답도 엄격한 UTF-8을 요구한다. 실제 발급 키의 실호출 검증은 별도다. [실행 경계](runtime-safety.md).
 
 HWPX 일괄 출력은 `batch-verify`에서 내부 무결성, 선택적 신뢰된 ZIP SHA-256, 선택적 원본 템플릿·레코드 재생성 비교를 읽기 전용으로 수행할 수 있다. 내부 해시 일치만으로 진본임을 인증하지 않는다.
+
+단일 HWPX 문서는 `fill-preview`로 파일 작성 전 실제 생성 결과의 크기·해시·치환 개수를 확인하고 `fill-verify`로 읽기 전용 기본 검사, 선택적 신뢰된 SHA-256 및 원본 템플릿·필드 재생성 바이트 대조를 수행할 수 있다. 실제 렌더링과 진본 인증은 하지 않는다.

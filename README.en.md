@@ -125,3 +125,5 @@ The local data editor supports seven simple object arrays across quotation, VAT,
 The offline row editor offers schema-specific, header-only CSV templates and explicit TSV header copying for seven input arrays. Oversized pasted data is rejected atomically rather than silently truncated. No user-entered data is included in templates.
 
 The local editor can load explicitly selected UTF-8 CSV/TSV files into its text preview, with byte and decoded-length limits, strict decoding and stale-read isolation. Existing draft import and apply/cancel gates remain unchanged. XLSX, CP949 and UTF-16 files are not supported directly.
+
+Single HWPX documents now support `fill-preview` (no output file, exact generated digest) and read-only `fill-verify`, including optional trusted SHA-256 and byte-for-byte rebuild from original inputs. This does not certify authenticity or Hancom rendering.

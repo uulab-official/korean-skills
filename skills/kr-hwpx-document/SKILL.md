@@ -69,3 +69,15 @@ python scripts/hwpx.py batch-verify documents.zip --template template.hwpx --rec
 ```
 
 검증은 파일 추출·수정 없이 ZIP 멤버 목록, 크기, 문서별 SHA-256, HWPX 기본 구조 및 미치환 토큰을 확인한다. `manifestIntegrityVerified`는 내부 목록과 문서가 일치했다는 의미이며, 공격자가 문서와 manifest를 함께 바꾸면 이 확인만으로는 진본 여부를 판단할 수 없다. 별도 신뢰 경로의 ZIP SHA-256을 제공하면 전체 파일의 일치를 검사하고, 원본 템플릿과 레코드 JSON을 함께 제공하면 동일 런타임에서 재생성한 개별 HWPX 바이트 및 manifest를 비교한다. 외부 ZIP 메타데이터는 재생성 비교 대상이 아니다. `inputRebuildMatched`가 false이면 원본 대조를 수행하지 않은 상태이다. 어떤 모드도 서명·진본·한컴 렌더링·법적 효력을 인증하지 않는다. 템플릿과 입력 레코드는 로컬에서 안전하게 관리한다.
+
+
+## 단일 문서 생성 미리보기 및 검증
+
+```sh
+python scripts/hwpx.py fill-preview template.hwpx --fields assets/fields.example.json
+python scripts/hwpx.py fill template.hwpx --fields assets/fields.example.json --out result.hwpx
+python scripts/hwpx.py fill-verify result.hwpx --template template.hwpx --fields assets/fields.example.json
+# 별도 신뢰 경로로 받은 SHA-256이 있으면 fill-verify에 --sha256 값 추가
+```
+
+`fill-preview`는 실제 치환과 구조 검사를 메모리에서 수행하고 파일을 생성하지 않는다. 생성 예정 문서의 SHA-256, 크기, 템플릿 해시, 교체 개수와 미검증 상태를 반환한다. 필드 원문은 결과 JSON에 포함하지 않는다. `fill-verify`는 파일 수정 없이 기본 ZIP/XML 구조와 섹션·미리보기 텍스트의 남은 지원 형식 토큰을 검사한다. `--sha256`으로 별도 신뢰된 해시와 비교할 수 있고, `--template`과 `--fields`를 함께 지정하면 동일 Python/zlib 환경에서 재생성한 전체 문서 바이트를 대조한다. 원본 대조를 생략하면 `inputRebuildMatched`는 false이다. 해시 일치는 진본·서명·법적 효력 인증이 아니며 실제 한컴 렌더링 및 전체 OWPML 스키마 검증은 별도다. 입력 필드에 민감한 실데이터 대신 가명 값을 사용하고 생성 파일을 공유하기 전에 검토한다.
