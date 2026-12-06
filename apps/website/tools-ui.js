@@ -84,6 +84,7 @@
   return s.type==='array'&&s.items?.type==='object'&&Object.entries(s.items.properties??{}).length>0&&Object.entries(s.items.properties).every(([key,p])=>Object.hasOwn(rowLabels,key)&&(p.type==='string'||p.type==='integer'||nullableString(p)));
  }
  function parseEditorCell(schema,raw,presence,required,label){
+  if(typeof raw!=='string'||/[\u0000-\u001F\u007F-\u009F\uD800-\uDFFF]/u.test(raw))throw new Error(label+'의 입력 형식을 확인해 주세요.');
   if(nullableString(schema)){
    if(presence==='null')return null;
    if(presence==='omit'){
@@ -109,12 +110,87 @@
   }
   throw new Error('표에서 지원하지 않는 입력 형식입니다.');
  }
+
+ // Explicit delimiter, bounded rows, strict quotes. Never guess columns or
+ // evaluate formulas from spreadsheet data. A blank optional cell is omitted.
+ const MAX_PASTE_CHARS=128000;
+ function parseDelimited(text,separator,limit){
+  if(typeof text!=='string'||text.length>MAX_PASTE_CHARS||!['\t',','].includes(separator)||!Number.isInteger(limit)||limit<1||limit>MAX_EDITOR_ROWS)throw new Error('붙여넣기 형식 또는 크기 제한을 확인해 주세요.');
+  const source=text.replace(/^\uFEFF/u,'');
+  if(!source||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uD800-\uDFFF]/u.test(source))throw new Error('빈 데이터 또는 지원하지 않는 문자가 있습니다.');
+  const rows=[];let row=[],value='',state='start',ended=false;
+  function finishCell(){
+   row.push(value);value='';state='start';
+   if(row.length>16)throw new Error('최대 16개 열까지만 가져올 수 있습니다.');
+  }
+  function finishRow(){
+   finishCell();rows.push(row);row=[];
+   if(rows.length>limit+1)throw new Error('표 편집 행 한도를 초과했습니다.');
+  }
+  for(let i=0;i<source.length;i++){
+   const c=source[i];ended=false;
+   if(state==='quoted'){
+    if(c==='"'){
+     if(source[i+1]==='"'){value+='"';i++;}else state='closed';
+    }else value+=c;
+    continue;
+   }
+   if(c===separator){finishCell();continue;}
+   if(c==='\r'||c==='\n'){
+    if(c==='\r'&&source[i+1]==='\n')i++;
+    finishRow();ended=true;continue;
+   }
+   if(state==='closed')throw new Error('닫는 인용부호 뒤의 문자를 확인해 주세요.');
+   if(c==='"'){
+    if(state!=='start')throw new Error('인용부호 형식을 확인해 주세요.');
+    state='quoted';
+   }else{value+=c;state='plain';}
+  }
+  if(state==='quoted')throw new Error('닫히지 않은 인용부호가 있습니다.');
+  if(!ended)finishRow();
+  if(rows.length<2)throw new Error('열 이름과 한 개 이상의 데이터 행이 필요합니다.');
+  return rows;
+ }
+ function importEditorRows(schema,text,separator,limit){
+  if(!canEditRows(schema))throw new Error('지원하지 않는 표 형식입니다.');
+  const [header,...rows]=parseDelimited(text,separator,limit);
+  const properties=schema.items.properties,required=schema.items.required;
+  const seen=new Set();
+  const keys=header.map(name=>{
+   const normalized=name.trim();
+   const candidates=Object.keys(properties).filter(k=>k===normalized||rowLabels[k]===normalized);
+   if(candidates.length!==1||seen.has(candidates[0]))throw new Error('알 수 없거나 중복된 열 이름이 있습니다. 안내된 열 이름을 사용하세요.');
+   seen.add(candidates[0]);return candidates[0];
+  });
+  if(required.some(k=>!seen.has(k)))throw new Error('필수 열 이름이 누락되었습니다.');
+  return rows.map((row,index)=>{
+   if(row.length!==keys.length)throw new Error((index+2)+'번째 줄의 열 개수가 헤더와 다릅니다.');
+   if(row.every(v=>v===''))throw new Error((index+2)+'번째 줄이 비어 있습니다.');
+   const item={};
+   for(let i=0;i<keys.length;i++){
+    const key=keys[i],prop=properties[key],raw=row[i];
+    // Enum keys or their exact Korean labels; no fuzzy guessing.
+    let value=raw;
+    if(prop.enum&&!prop.enum.includes(raw)){
+     const matches=prop.enum.filter(v=>labelOf(v)===raw);
+     if(matches.length===1)value=matches[0];
+    }
+    // The string "null" is a value, not a null marker. Explicit null can
+    // be selected in the structured editor after import.
+    const presence=nullableString(prop)?(value===''?'omit':'value'):undefined;
+    const parsed=parseEditorCell(prop,value,presence,required.includes(key),(index+2)+'번째 줄 '+rowLabels[key]);
+    if(parsed!==undefined)item[key]=parsed;
+   }
+   return item;
+  });
+ }
+
  function rowEditorError(message,ctrl=null){
   $('row-editor-error').hidden=false;$('row-editor-error').textContent=message;
   if(ctrl){ctrl.setAttribute('aria-invalid','true');ctrl.focus();}
  }
  function clearRowError(){
-  $('row-editor-error').hidden=true;$('row-editor-error').textContent='';
+  $('row-editor-error').hidden=true;$('row-editor-error').textContent='';$('row-editor-paste').removeAttribute('aria-invalid');
   for(const row of rowDraft?.rows??[])for(const c of row.cells.values()){c.input.removeAttribute('aria-invalid');c.presence?.removeAttribute('aria-invalid');}
  }
  function refreshRowEditor(){
@@ -170,6 +246,33 @@
   });
   refreshRowEditor();return row;
  }
+
+ function resetRowImport(){
+  $('row-editor-import').open=false;
+  $('row-editor-paste').value='';
+  $('row-editor-separator').value='tsv';
+  $('row-editor-import-mode').value='append';
+  $('row-editor-import-status').textContent='';
+ }
+ function importRows(){
+  const draft=rowDraft;if(!draft)return;
+  clearRowError();$('row-editor-import-status').textContent='';
+  const paste=$('row-editor-paste'),append=$('row-editor-import-mode').value==='append';
+  const limit=draft.limit-(append?draft.rows.length:0);
+  if(limit<1){rowEditorError('행 한도에 도달했습니다. 행을 삭제하거나 교체 모드를 선택하세요.',paste);return;}
+  let rows;
+  try{
+   rows=importEditorRows(draft.schema,paste.value,$('row-editor-separator').value==='csv'?',':'\t',limit);
+   if(!engine.editableField(draft.tool,draft.key,rows))throw new Error('가져온 행의 스키마를 확인해 주세요.');
+   engine.parseValue(JSON.stringify(rows));
+  }catch(e){rowEditorError(e.message,paste);return;}
+  // Only mutate the draft after every incoming row has passed validation.
+  if(!append){draft.rows=[];$('row-editor-body').replaceChildren();}
+  for(const row of rows)addEditorRow(row);
+  paste.value='';refreshRowEditor();
+  $('row-editor-import-status').textContent=rows.length+'행을 '+(append?'추가':'교체')+'했습니다. 입력에 적용하기 전에는 원래 입력이 유지됩니다.';
+ }
+
  function openRowEditor(key,trigger){
   if(rowDraft||!active)return;
   const entry=controls.get(key),dialog=$('row-editor');
@@ -186,7 +289,8 @@
    if(rows.length&&!engine.editableField(active.name,key,rows))throw new Error('JSON의 필드와 값 형식을 먼저 확인해 주세요. 원본 JSON은 유지됩니다.');
   }catch(e){error(e.message,ctrl);return;}
   rowDraft={key,ctrl,schema:s,limit,rows:[],trigger,tool:active.name};
-  clearError();clearRowError();
+  clearError();clearRowError();resetRowImport();
+  $('row-editor-columns').textContent=Object.keys(s.items.properties).join(' · ');
   $('row-editor-title').textContent=label.replace(/ \(JSON 배열\)$/u,'')+' 편집';
   $('row-editor-head').replaceChildren();$('row-editor-body').replaceChildren();
   const head=el('tr');
@@ -199,7 +303,7 @@
  }
  function closeRowEditor(){
   if(!rowDraft)return;const trigger=rowDraft.trigger;
-  rowDraft=null;$('row-editor-body').replaceChildren();$('row-editor-head').replaceChildren();clearRowError();
+  rowDraft=null;$('row-editor-body').replaceChildren();$('row-editor-head').replaceChildren();resetRowImport();clearRowError();
   if($('row-editor').open)$('row-editor').close();
   if(trigger.isConnected)trigger.focus();
  }
@@ -406,6 +510,8 @@
  $('reset').addEventListener('click',loadExample);$('clear').addEventListener('click',()=>{if(active){applyMode(mode,{});invalidate('입력을 초기화했습니다. 필요한 값을 입력하세요.');}});
  $('copy-result').addEventListener('click',()=>copy(resultText,$('copy-status')));
  $('row-editor-add').addEventListener('click',()=>{const row=addEditorRow();if(row){clearRowError();row.cells.values().next().value.input.focus();}});
+ $('row-editor-import-button').addEventListener('click',importRows);
+ $('row-editor-paste').addEventListener('input',()=>{clearRowError();$('row-editor-import-status').textContent='';});
  $('row-editor-apply').addEventListener('click',applyRowEditor);
  $('row-editor-cancel').addEventListener('click',closeRowEditor);
  $('row-editor').addEventListener('cancel',event=>{event.preventDefault();closeRowEditor();});

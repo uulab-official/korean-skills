@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Fixed the row-editor regression's cross-VM object comparison (prior Node CI failure); added strict bounded TSV/CSV spreadsheet paste with canonical/Korean headers, typed cells, atomic draft append/replace, explicit limits and browser interaction tests. No automatic clipboard reads or storage.
 - Added a compact, local transactional row editor for seven structured input arrays across five browser tools, with bounded DOM rows, add/remove, per-cell validation, apply/cancel, null/omission preservation and JSON fallback. Improved workbench spacing and added focused desktop/mobile browser regression definitions.
 - Expanded browser tools from 13 to 16 using existing settlement reconciliation, business-day and brokerage helpers. Added settlement review table/filter/CSV, localized labels and lossless nullable integer cap editing. Extended golden fixture and browser regression coverage.
 - Fixed a missing closing parenthesis in the PII workflow regression test that caused the previous six Node CI jobs to fail. Added PII access review as a sixth evidence-aware report, with separate policy/case evidence scopes, KST dates, future-scenario markers, summary/cases/mismatch CSV exports and original-input rebuild verification.

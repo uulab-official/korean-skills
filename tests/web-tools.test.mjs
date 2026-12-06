@@ -125,7 +125,7 @@ test('structured row editor supports all seven simple object arrays and preserve
     const parsed=edit.parseEditorCell(prop,value==null?'':String(value),state,s.items.required.includes(name),name);
     if(parsed!==undefined)next[name]=parsed;
    }
-   assert.deepEqual(plain(next),row);
+   assert.deepEqual(plain(next),plain(row));
   }
  }
  assert.equal(count,7);
@@ -139,4 +139,32 @@ test('structured row editor supports all seven simple object arrays and preserve
  assert.equal(edit.parseEditorCell(p,'',undefined,false,'amount'),undefined);
  for(const value of ['','-1','101','1.5','1e2'])assert.throws(()=>edit.parseEditorCell(p,value,undefined,true,'amount'));
  assert.equal(edit.canEditRows({type:'array',items:{type:'object',properties:{unknown:{type:'string'}}}}),false);
+});
+
+test('spreadsheet paste validates headers, quotes, row limits and typed cells atomically',()=>{
+ const ui=read('apps/website/tools-ui.js'),a=ui.indexOf(' const MAX_EDITOR_ROWS='),b=ui.indexOf(' function rowEditorError(',a);
+ const edit=vm.runInNewContext(ui.slice(a,b)+"\n({parseDelimited,importEditorRows});",{
+  integer:(raw,label)=>{if(!/^-?\d+$/.test(raw.trim())||!Number.isSafeInteger(Number(raw)))throw new Error(label);return Number(raw);},
+  labelOf:v=>({sale:'판매',return:'반품',income:'수입',expense:'지출',business:'사업'}[v]??v)
+ });
+ const tools=engine.listTools(),schema=(name,key)=>tools.find(t=>t.name===name).schema.properties[key];
+ const q=schema('kr-quotation','lines'),t=schema('kr-income-tax-prep','records');
+ const rows=edit.importEditorRows(q,'\uFEFF단가 (원)\t구분\t세율 (bps)\t수량\r\n1000\t판매\t1000\t2\r\n500\t반품\t0\t1\r\n','\t',100);
+ assert.deepEqual(plain(rows),[{unitPrice:1000,kind:'sale',taxRateBps:1000,quantity:2},{unitPrice:500,kind:'return',taxRateBps:0,quantity:1}]);
+ assert.equal(engine.execute('kr-quotation',{rounding:'half-up',lines:rows}).total,1700);
+ assert.deepEqual(plain(edit.parseDelimited('a,b\r\n"a,b","a""b"\r\n',',',1)),[['a','b'],['a,b','a"b']]);
+ const records=edit.importEditorRows(t,'ref,date,kind,scope,amountWon,evidenceRef\nR1,2026-01-01,income,business,-100,null\nR2,2026-01-02,expense,business,0,\n',',',100);
+ assert.equal(records[0].evidenceRef,'null');assert.equal(Object.hasOwn(records[1],'evidenceRef'),false);assert.equal(records[1].amountWon,0);
+ const header='kind,quantity,unitPrice,taxRateBps';
+ for(const bad of [
+  '',header,header+'\n',header+'\nsale,1,1',header+'\nsale,1,1,0,extra',
+  'kind,quantity,unitPrice,rate\nsale,1,1,0','kind,quantity,unitPrice,구분\nsale,1,1,sale',
+  header+'\nsale,0,1,0',header+'\nsale,1,=1,0',header+'\nsale,1,1000,10%',
+  header+'\nsale,1,"1"oops,0',header+'\nsale,1,"1,0',header+'\n,,,',
+  header+'\nsale,1,1,0\n\n',header+'\nsale,1,1,0\nsale,1,1,0',
+  header+'\nsale,1,1,0\u0000',header+'\n'+'x'.repeat(128001)
+ ])assert.throws(()=>edit.importEditorRows(q,bad,',',1));
+ assert.throws(()=>edit.importEditorRows(q,header+'\nsale,1,"1\n2",0',',',100));
+ assert.throws(()=>edit.importEditorRows(q,header+'\nsale,1,1,0',',',0));
+ assert.equal(edit.importEditorRows(q,header+'\n'+Array(100).fill('sale,1,1,0').join('\n'),',',100).length,100);
 });
