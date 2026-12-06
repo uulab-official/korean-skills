@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Expanded browser tools from 13 to 16 using existing settlement reconciliation, business-day and brokerage helpers. Added settlement review table/filter/CSV, localized labels and lossless nullable integer cap editing. Extended golden fixture and browser regression coverage.
 - Fixed a missing closing parenthesis in the PII workflow regression test that caused the previous six Node CI jobs to fail. Added PII access review as a sixth evidence-aware report, with separate policy/case evidence scopes, KST dates, future-scenario markers, summary/cases/mismatch CSV exports and original-input rebuild verification.
 - Added `pii-access-review`, a third local review workflow and 41st MCP tool, comparing up to 100 pseudonymous policy scenarios against explicit expected decisions/reasons. Shared schema validation at workflow entry, JSON/Markdown output, scoped-profile isolation, example and extracted-bundle regressions. Previously ignored unknown workflow attributes now fail validation. No production authorization or persisted audit claims.
 - Added read-only HWPX batch verification with strict manifest/member checks, bounded nested package inspection, optional trusted archive SHA-256 and optional original-input rebuild comparison. Added tampering, self-consistent manifest rewrite and CLI regression tests. Does not certify authenticity or rendering.

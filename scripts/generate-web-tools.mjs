@@ -563,6 +563,126 @@ export const browserConfigs=[
     }
   ],
   "note": "수입·지출의 귀속연도 및 가명 참조를 확인하세요. 음수는 조정 기록입니다. 기록 순액은 과세소득·필요경비·납부세액이 아니며 신고하지 않습니다."
+},
+{
+  "name": "kr-settlement-reconcile",
+  "title": "판매 정산 대사",
+  "fields": {
+    "expected": "주문별 기대 정산액 (JSON 배열)",
+    "transactions": "가명 거래별 실제 정산액 (JSON 배열)"
+  },
+  "results": [
+    [
+      "deltaWon",
+      "실정산−기대 차이",
+      "won"
+    ],
+    [
+      "expectedWon",
+      "기대 정산 합계",
+      "won"
+    ],
+    [
+      "actualWon",
+      "입력 실정산 합계",
+      "won"
+    ],
+    [
+      "unmatchedCount",
+      "불일치 주문",
+      "count"
+    ]
+  ],
+  "tables": [
+    {
+      "source": "rows",
+      "title": "주문별 정산 대사",
+      "columns": [
+        [
+          "orderId",
+          "주문 참조",
+          "text"
+        ],
+        [
+          "expectedWon",
+          "기대 금액",
+          "won"
+        ],
+        [
+          "actualWon",
+          "입력 실정산",
+          "won"
+        ],
+        [
+          "deltaWon",
+          "차이",
+          "won"
+        ],
+        [
+          "state",
+          "대사 상태",
+          "status"
+        ]
+      ]
+    }
+  ],
+  "note": "가명 주문·거래 참조와 원화 정수만 사용하세요. 환불·조정은 음수로 입력합니다. 누락 거래와 실제 0원 거래를 구분하며 판매 채널 조회나 회계 승인을 하지 않습니다."
+},
+{
+  "name": "kr-business-days",
+  "title": "영업일·업무일 계산",
+  "fields": {
+    "start": "시작일 (YYYY-MM-DD)",
+    "end": "종료일 (YYYY-MM-DD)",
+    "weekendIsoDays": "휴무 요일 (월=1, 일=7)",
+    "excludedDates": "추가 제외 날짜 (JSON 배열)"
+  },
+  "results": [
+    [
+      "workingDays",
+      "업무일",
+      "days"
+    ],
+    [
+      "inclusiveDays",
+      "시작·종료 포함 전체",
+      "days"
+    ],
+    [
+      "weekendDays",
+      "휴무 요일",
+      "days"
+    ],
+    [
+      "excludedOnWorkingDays",
+      "업무일에 해당하는 제외일",
+      "days"
+    ],
+    [
+      "excludedOnWeekend",
+      "휴무일과 중복된 제외일",
+      "days"
+    ]
+  ],
+  "note": "시작일과 종료일을 포함합니다. 사용자 확인 휴무 요일·날짜만 사용합니다. 공식 공휴일 자동 조회나 법정 마감일 계산은 하지 않습니다."
+},
+{
+  "name": "kr-brokerage-fee",
+  "title": "부동산 중개보수 상한 계산",
+  "fields": {
+    "transactionBase": "확인한 거래 기준액 (원)",
+    "rateBps": "확인한 상한 요율 (bps)",
+    "cap": "확인한 별도 상한액 (원)",
+    "rounding": "금액 반올림"
+  },
+  "results": [
+    [
+      "upperLimitBeforeVat",
+      "입력 기준 부가세 제외 상한",
+      "won"
+    ]
+  ],
+  "note": "거래 종류·지역·시점별 기준액·요율·상한을 직접 확인하세요. 예제는 합성 입력입니다. 실제 합의 보수, 부가세 또는 법정 상한을 자동 결정하지 않습니다."
 }
 ];
 export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,configs,jsonBoundarySource){
@@ -592,7 +712,7 @@ export function generateWebEngine(catalog,fixtures,packs,schemaSource,sources,co
 }
 export function generateFromRepository(){
  const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8');
- const catalog=JSON.parse(read('catalog.json')),fixtures=['helpers','v02','v12'].flatMap(n=>JSON.parse(read('tests/fixtures/'+n+'.json'))),packs=JSON.parse(read('packs.json')).packs;
+ const catalog=JSON.parse(read('catalog.json')),fixtures=['helpers','v02','v07','v12'].flatMap(n=>JSON.parse(read('tests/fixtures/'+n+'.json'))),packs=JSON.parse(read('packs.json')).packs;
  const sources=Object.fromEntries(browserConfigs.map(c=>[c.name,read('skills/'+c.name+'/scripts/run.mjs')]));
  return generateWebEngine(catalog,fixtures,packs,read('scripts/mcp-schemas.mjs'),sources,browserConfigs,read('scripts/json-boundary.mjs'));
 }

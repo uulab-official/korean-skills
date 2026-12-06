@@ -10,7 +10,7 @@
  let active=null,mode='form',controls=new Map(),resultText='';
  const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};
  const roundLabels={'floor':'내림','ceil':'올림','half-up':'반올림'};
- const labels={...roundLabels,'user-confirmed':'사용자 확인','unconfirmed':'미확인','not-applicable':'해당 없음','ordinary':'통상임금','average':'평균임금','income':'수입','expense':'지출','business':'사업','non-business':'사업 외','unclassified':'미분류','missing-evidence':'증빙 누락','negative-adjustment-review':'음수 조정 검토'};
+ const labels={...roundLabels,'user-confirmed':'사용자 확인','unconfirmed':'미확인','not-applicable':'해당 없음','ordinary':'통상임금','average':'평균임금','income':'수입','expense':'지출','business':'사업','non-business':'사업 외','unclassified':'미분류','missing-evidence':'증빙 누락','negative-adjustment-review':'음수 조정 검토','matched':'일치','missing':'실정산 누락','unexpected':'기대 내역 없음','over':'초과 정산','under':'부족 정산'};
  const labelOf=v=>Object.hasOwn(labels,v)?labels[v]:String(v);
  const fmt=n=>new Intl.NumberFormat('ko-KR',{maximumFractionDigits:2}).format(n);
  $('version').textContent='· V'+engine.version+' PREVIEW';
@@ -33,6 +33,7 @@
   if(!/^-?\d+$/.test(raw.trim()))throw new Error(label+'에는 정수만 입력해 주세요.');
   const n=Number(raw.trim());if(!Number.isSafeInteger(n))throw new Error(label+'의 숫자 범위를 확인해 주세요.');return n;
  }
+ const nullableInteger=s=>Array.isArray(s.anyOf)&&s.anyOf.length===2&&s.anyOf.some(x=>x.type==='null')&&s.anyOf.some(x=>x.type==='integer');
  function encodeField(s,v){
   if(v===undefined)return '';
   if(s.type==='array'&&s.items?.type==='integer')return v.length?v.join(', '):'[]';
@@ -49,15 +50,16 @@
    if(s.enum){
     ctrl=el('select');for(const value of s.enum){const option=el('option',labelOf(value));option.value=value;ctrl.append(option);}
     if(!required||data[key]===undefined){const option=el('option','선택하세요');option.value='';ctrl.prepend(option);}
-   }else if(s.type==='integer'){
-    ctrl=el('input');ctrl.type='text';ctrl.inputMode=s.minimum>=0?'numeric':'text';ctrl.placeholder='정수 입력';
-    hint=key.endsWith('Bps')?'100bps = 1%, 1000bps = 10%.':'쉼표 없이 정수로 입력하세요.';
+   }else if(s.type==='integer'||nullableInteger(s)){
+    ctrl=el('input');ctrl.type='text';ctrl.inputMode=nullableInteger(s)?'text':s.minimum>=0?'numeric':'text';ctrl.placeholder=nullableInteger(s)?'정수 또는 null':'정수 입력';
+    hint=nullableInteger(s)?'정수, 명시적 null 또는 빈 입력(누락)을 사용하세요.':key.endsWith('Bps')?'100bps = 1%, 1000bps = 10%.':'쉼표 없이 정수로 입력하세요.';
    }else if(s.type==='string'){
     ctrl=el('input');ctrl.type='text';ctrl.spellcheck=false;
-    ctrl.placeholder=key==='asOf'?'YYYY-MM-DD':'가명 참조값';
-    hint=key==='asOf'?'실제 달력 날짜를 YYYY-MM-DD로 입력하세요.':'개인 식별정보 대신 가명 참조값을 입력하세요.';
+    const dateField=['asOf','start','end'].includes(key);
+    ctrl.placeholder=dateField?'YYYY-MM-DD':'가명 참조값';
+    hint=dateField?'실제 달력 날짜를 YYYY-MM-DD로 입력하세요.':'개인 식별정보 대신 가명 참조값을 입력하세요.';
    }else if(s.type==='array'&&s.items?.type==='integer'){
-    ctrl=el('input');ctrl.type='text';ctrl.placeholder='1000, 2000, 3000';hint='정수 금액은 쉼표로 구분하고 빈 목록은 []로 입력하세요. 천 단위 구분 쉼표는 사용하지 않습니다.';
+    ctrl=el('input');ctrl.type='text';ctrl.placeholder='1000, 2000, 3000';hint=key==='weekendIsoDays'?'월요일=1, 일요일=7. 휴무 요일이 없으면 []를 입력하세요.':'정수 금액은 쉼표로 구분하고 빈 목록은 []로 입력하세요. 천 단위 구분 쉼표는 사용하지 않습니다.';
    }else{
     ctrl=el('textarea');ctrl.rows=6;ctrl.spellcheck=false;row.classList.add('full');hint='예제 형식과 같은 JSON 배열을 입력하세요.';
    }
@@ -77,7 +79,8 @@
    try{
     // Bound the raw text before any conversion or JSON parsing.
     if(raw.length>1000000)throw new Error('입력 크기 제한을 초과했습니다.');
-    if(s.type==='integer')data[key]=integer(raw,label);
+    if(nullableInteger(s))data[key]=raw==='null'?null:integer(raw,label);
+    else if(s.type==='integer')data[key]=integer(raw,label);
     else if(s.enum||s.type==='string')data[key]=raw;
     else if(s.type==='array'&&s.items?.type==='integer'){
      data[key]=/^\[\s*\]$/.test(raw)?[]:raw.split(',').map(v=>integer(v,label));

@@ -7,12 +7,12 @@ const root=new URL('../',import.meta.url),read=p=>readFileSync(new URL(p,root),'
 const source=read('apps/website/tools-engine.js'),context=vm.createContext({});
 vm.runInContext(source,context,{timeout:3000});
 const engine=context.KoreanSkillsWeb,plain=v=>JSON.parse(JSON.stringify(v));
-const fixtures=['helpers','v02','v12'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
+const fixtures=['helpers','v02','v07','v12'].flatMap(n=>json('tests/fixtures/'+n+'.json'));
 const catalog=json('catalog.json');
 test('generated web engine is synchronized with original CLI and schemas',()=>{
  assert.equal(source.replace(/\r\n/g,'\n'),generateFromRepository());
  assert.equal(engine.version,catalog.version);
- assert.equal(engine.listTools().length,13);
+ assert.equal(engine.listTools().length,16);
  assert.equal(engine.listPacks().length,7);
 });
 test('every browser calculator reproduces the existing golden fixture',()=>{
@@ -91,4 +91,20 @@ test('HR and tax browser scenarios preserve legal and evidence limitations',()=>
    for(const row of rows)for(const [key] of spec.columns)assert.ok(Object.hasOwn(row,key),c.name+' '+key);
   }
  }
+});
+
+test('settlement, business days and brokerage retain input distinctions and limitations',()=>{
+ const r=plain(engine.execute('kr-settlement-reconcile',{expected:[{orderId:'A',won:0},{orderId:'B',won:0}],transactions:[{transactionId:'T1',orderId:'A',won:100},{transactionId:'T2',orderId:'A',won:-100}]}));
+ assert.deepEqual(r.rows,[{orderId:'A',expectedWon:0,actualWon:0,deltaWon:0,state:'matched'},{orderId:'B',expectedWon:0,actualWon:null,deltaWon:0,state:'missing'}]);
+ assert.equal(r.unmatchedCount,1);
+ const d=fixtures.find(f=>f.skill==='kr-business-days'),days=engine.execute(d.skill,d.input);
+ assert.equal(days.workingDays,4);assert.equal(days.excludedOnWeekend,1);assert.equal(days.calendarCoverageVerified,false);assert.equal(days.legalDeadlineDetermined,false);
+ assert.throws(()=>engine.execute(d.skill,{...d.input,excludedDates:['2026-01-01','2026-01-01']}));
+ assert.throws(()=>engine.execute(d.skill,{...d.input,weekendIsoDays:[6,6]}));
+ const b=fixtures.find(f=>f.skill==='kr-brokerage-fee'),{cap,...base}=b.input;
+ for(const value of [null,0,1000000])assert.equal(engine.editableField(b.skill,'cap',value),true);
+ assert.equal(engine.editableField(b.skill,'cap','null'),false);
+ assert.equal(engine.execute(b.skill,base).upperLimitBeforeVat,1200000);
+ assert.equal(engine.execute(b.skill,{...base,cap:null}).upperLimitBeforeVat,1200000);
+ assert.equal(engine.execute(b.skill,{...base,cap:0}).upperLimitBeforeVat,0);
 });
