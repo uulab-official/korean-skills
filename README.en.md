@@ -127,3 +127,5 @@ The offline row editor offers schema-specific, header-only CSV templates and exp
 The local editor can load explicitly selected UTF-8 CSV/TSV files into its text preview, with byte and decoded-length limits, strict decoding and stale-read isolation. Existing draft import and apply/cancel gates remain unchanged. XLSX, CP949 and UTF-16 files are not supported directly.
 
 Single HWPX documents now support `fill-preview` (no output file, exact generated digest) and read-only `fill-verify`, including optional trusted SHA-256 and byte-for-byte rebuild from original inputs. This does not certify authenticity or Hancom rendering.
+
+HWPX batch automation supports header-only UTF-8 CSV generation (`batch-template`) and explicit `--records-csv` input for preview, creation and rebuild verification. CSV uses the existing record validation and deterministic output; XLSX and CP949 are not supported directly.

@@ -4,6 +4,7 @@
 No full OWPML schema validation or Hancom rendering is performed.
 """
 import argparse
+import csv
 import io
 import hashlib
 import hmac
@@ -223,8 +224,7 @@ def growth_bound(value, fields):
                    - len(m.group(0))) for m in TOKEN.finditer(value))
 
 
-def fill(raw, fields):
-    fields = validate_fields(fields)
+def editable_entries(raw):
     entries = load_package(raw)
     # This narrow editor deliberately rejects signed or macro/script-bearing templates.
     if any(any(s in n.lower() for s in ("signature", "macros", "scripts/"))
@@ -233,6 +233,14 @@ def fill(raw, fields):
     # A cached image cannot be refreshed here; require a template without one.
     if any(n.lower().startswith("preview/") and n.lower() != "preview/prvtext.txt" for n in entries):
         raise Invalid("Remove cached preview images from an approved blank template before editing.")
+    if any(n.casefold() == "preview/prvtext.txt" and n != "Preview/PrvText.txt" for n in entries):
+        raise Invalid("Unsupported preview text path.")
+    return entries
+
+
+def fill(raw, fields):
+    fields = validate_fields(fields)
+    entries = editable_entries(raw)
     changed = set()
     counts = Counter()
     expanded = sum(map(len, entries.values()))
@@ -332,6 +340,51 @@ def batch_records(envelope):
         seen.add(ref.casefold())
         validated.append((ref, validate_fields(record["fields"])))
     return validated
+
+
+def parse_batch_csv(raw):
+    """Decode bounded UTF-8 CSV into the exact existing batch input schema."""
+    if len(raw) > MAX_BATCH_INPUT:
+        raise Invalid("Batch CSV exceeds size limit.")
+    try:
+        reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+        header = next(reader, [])
+        if not 2 <= len(header) <= 101 or header[0] != "ref":
+            raise Invalid("CSV header must start with ref followed by template field names.")
+        keys = header[1:]
+        if len(set(keys)) != len(keys) or any(not TOKEN.fullmatch("{{" + key + "}}") for key in keys):
+            raise Invalid("Invalid or duplicate CSV field name.")
+        rows = []
+        for row in reader:
+            if len(rows) >= MAX_BATCH_RECORDS:
+                raise Invalid("Expected 1–20 batch records.")
+            if len(row) != len(header):
+                raise Invalid("CSV row does not match the header.")
+            rows.append({"ref": row[0], "fields": dict(zip(keys, row[1:]))})
+        result = {"records": rows}
+        batch_records(result)
+        return result
+    except (UnicodeError, csv.Error):
+        raise Invalid("Invalid UTF-8 CSV input.") from None
+
+
+def batch_template(raw):
+    """Export header names only; never include template text or record values."""
+    entries = editable_entries(raw)
+    summary = inspect_entries(entries)
+    keys = sorted(summary["placeholderCounts"])
+    if summary["unsupportedPlaceholderCounts"] or not 1 <= len(keys) <= 100:
+        raise Invalid("Template must have 1–100 supported fields and no split placeholders.")
+    if "Preview/PrvText.txt" in entries:
+        try:
+            preview = entries["Preview/PrvText.txt"].decode("utf-8")
+        except UnicodeError:
+            raise Invalid("Unsupported preview text encoding.") from None
+        if set(TOKEN.findall(preview)) - set(keys):
+            raise Invalid("Unfilled preview placeholder.")
+    output = io.StringIO(newline="")
+    csv.writer(output, lineterminator="\r\n").writerow(["ref", *keys])
+    return output.getvalue().encode("utf-8-sig")
 
 
 def sha256(data):
@@ -525,9 +578,7 @@ def read_batch(raw, expected_sha256=None):
                     expanded_total += sum(item.file_size for item in inner.infolist())
                 if expanded_total > MAX_BATCH_WORK:
                     raise Invalid("Batch expanded output exceeds work limit.")
-                summary = inspect(document)
-                if summary["placeholderCounts"] or summary["unsupportedPlaceholderCounts"]:
-                    raise Invalid("Batch document contains an unfilled placeholder.")
+                summary = verify_filled(document)
                 if row["changedSections"] > summary["sectionCount"]:
                     raise Invalid("Manifest changed section count exceeds document sections.")
                 documents.append((row["name"], document))
@@ -568,6 +619,14 @@ def read_json(path, limit):
                       object_pairs_hook=unique_fields)
 
 
+def read_batch_input(args):
+    if args.records_csv is not None:
+        return parse_batch_csv(bounded_read(args.records_csv, MAX_BATCH_INPUT))
+    if args.records is not None:
+        return read_json(args.records, MAX_BATCH_INPUT)
+    return None
+
+
 def write_new(path, data):
     # Never open an existing output for writing. The caller must use a
     # trusted local directory. Remove a newly created incomplete file on
@@ -602,18 +661,22 @@ def main(argv=None):
     single_verify.add_argument("--sha256")
     single_verify.add_argument("--template")
     single_verify.add_argument("--fields")
+    csv_template = sub.add_parser("batch-template")
+    csv_template.add_argument("template")
+    csv_template.add_argument("--out", required=True)
     preview = sub.add_parser("batch-preview")
     preview.add_argument("template")
-    preview.add_argument("--records", required=True)
     batch = sub.add_parser("batch")
     batch.add_argument("template")
-    batch.add_argument("--records", required=True)
     batch.add_argument("--out", required=True)
     verify = sub.add_parser("batch-verify")
     verify.add_argument("archive")
     verify.add_argument("--sha256")
     verify.add_argument("--template")
-    verify.add_argument("--records")
+    for command in (preview, batch, verify):
+        source = command.add_mutually_exclusive_group(required=command is not verify)
+        source.add_argument("--records")
+        source.add_argument("--records-csv")
     args = parser.parse_args(argv)
     try:
         if args.action == "fill-verify":
@@ -626,13 +689,14 @@ def main(argv=None):
             print(json.dumps(result, ensure_ascii=False))
             return 0
         if args.action == "batch-verify":
-            if (args.template is None) != (args.records is None):
+            has_records = args.records is not None or args.records_csv is not None
+            if (args.template is not None) != has_records:
                 raise Invalid("Provide both the template and records for rebuild verification.")
             archive = bounded_read(args.archive, MAX_BATCH_ARCHIVE)
             template = bounded_read(args.template, MAX_PACKAGE) if args.template is not None else None
-            records = read_json(args.records, MAX_BATCH_INPUT) if args.records is not None else None
+            records = read_batch_input(args)
             # Explicit JSON null is not an omitted records argument.
-            if args.records is not None:
+            if has_records:
                 batch_records(records)
             result = verify_batch(archive, args.sha256, template, records)
             print(json.dumps(result, ensure_ascii=False))
@@ -647,12 +711,19 @@ def main(argv=None):
             write_new(args.out, output)
         elif args.action == "fill-preview":
             result = preview_fill(raw, read_json(args.fields, 256 * 1024))
+        elif args.action == "batch-template":
+            if Path(args.out).suffix.lower() != ".csv":
+                raise Invalid("Output must have .csv extension.")
+            output = batch_template(raw)
+            write_new(args.out, output)
+            result = {"templateSha256": sha256(raw), "csvSha256": sha256(output),
+                      "csvBytes": len(output), "headerOnly": True}
         elif args.action == "batch-preview":
-            _, result = prepare_batch(raw, read_json(args.records, MAX_BATCH_INPUT))
+            _, result = prepare_batch(raw, read_batch_input(args))
         else:
             if Path(args.out).suffix.lower() != ".zip":
                 raise Invalid("Batch output must have .zip extension.")
-            output, result = build_batch(raw, read_json(args.records, MAX_BATCH_INPUT))
+            output, result = build_batch(raw, read_batch_input(args))
             write_new(args.out, output)
         print(json.dumps(result, ensure_ascii=False))
         return 0

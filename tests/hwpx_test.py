@@ -427,5 +427,103 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(output.read_bytes(), original)
             self.assertEqual(sorted(p.name for p in root.iterdir()), ["fields.json", "result.hwpx", "template.hwpx"])
 
+    def test_csv_batch_template_and_json_equivalence(self):
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP +
+                   '"><hp:p><hp:run><hp:t>{{TITLE}} {{RECIPIENT}}</hp:t></hp:run></hp:p></hs:sec>').encode()
+        template = package(section=section)
+        header = hwpx.batch_template(template)
+        self.assertEqual(header, b"\xef\xbb\xbfref,RECIPIENT,TITLE\r\n")
+        self.assertEqual(hwpx.batch_template(template), header)
+        raw = header + 'Q-001,00123,"한글, ""인용"""\r\nQ-002,,=1+1\r\n'.encode()
+        expected = {"records": [
+            {"ref": "Q-001", "fields": {"RECIPIENT": "00123", "TITLE": '한글, "인용"'}},
+            {"ref": "Q-002", "fields": {"RECIPIENT": "", "TITLE": "=1+1"}},
+        ]}
+        self.assertEqual(hwpx.parse_batch_csv(raw), expected)
+        self.assertEqual(hwpx.build_batch(template, hwpx.parse_batch_csv(raw)),
+                         hwpx.build_batch(template, expected))
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.parse_batch_csv(header)
+        for invalid_template in (package(extra={"Preview/PrvImage.png": b"x"}),
+                                 package(extra={"Preview/PrvText.txt": b"{{UNKNOWN}}"}),
+                                 package(extra={"META-INF/signatures.xml": b"<sig/>"})):
+            with self.assertRaises(hwpx.Invalid):
+                hwpx.batch_template(invalid_template)
+
+    def test_csv_batch_validation_rejects_unsafe_or_ambiguous_rows(self):
+        bad = [
+            b"", b"TITLE,ref\nx,A\n", b"ref,title\nA,x\n",
+            b"ref,TITLE,TITLE\nA,x,x\n", b"ref,TITLE\nA\n",
+            b"ref,TITLE\nA,x,extra\n", b"ref,TITLE\n\n",
+            b"ref,TITLE\nA,x\na,y\n", b"ref,TITLE\n../escape,x\n",
+            b'ref,TITLE\nA,"open\n', b'ref,TITLE\nA,"x"junk\n',
+            b'ref,TITLE\nA,"line\nbreak"\n', b"ref,TITLE\nA,\x00\n",
+            b"ref,TITLE\nA,\xff\n", b"ref,TITLE\nA,{{OTHER}}\n",
+            b"ref,TITLE\nA," + b"x" * 1001,
+            b"ref,TITLE\n" + b"".join(("R" + str(i) + ",x\n").encode() for i in range(21)),
+            b"x" * (hwpx.MAX_BATCH_INPUT + 1),
+        ]
+        for item in bad:
+            with self.subTest(sample=item[:60]), self.assertRaises(hwpx.Invalid):
+                hwpx.parse_batch_csv(item)
+        good = b"ref,TITLE\n" + b"".join(("R" + str(i) + ",x\n").encode() for i in range(20))
+        self.assertEqual(len(hwpx.parse_batch_csv(good)["records"]), 20)
+        # A schema-valid CSV still has to match the actual template.
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.build_batch(package(), hwpx.parse_batch_csv(b"ref,OTHER\nA,x\n"))
+
+    def test_csv_batch_cli_template_preview_create_verify_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, records, out = root / "template.hwpx", root / "records.csv", root / "batch.zip"
+            source = package()
+            template.write_bytes(source)
+            command = [sys.executable, str(SCRIPT)]
+            make_header = command + ["batch-template", str(template), "--out", str(records)]
+            created = subprocess.run(make_header, capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            header = records.read_bytes()
+            self.assertEqual(json.loads(created.stdout)["csvSha256"], hashlib.sha256(header).hexdigest())
+            self.assertNotEqual(subprocess.run(make_header, capture_output=True).returncode, 0)
+            self.assertEqual(records.read_bytes(), header)
+            records.write_bytes(header + "A,예제\r\nB,다른 예제\r\n".encode())
+            args = [str(template), "--records-csv", str(records)]
+            preview = subprocess.run(command + ["batch-preview", *args], capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            self.assertFalse(out.exists())
+            create = command + ["batch", *args, "--out", str(out)]
+            saved = subprocess.run(create, capture_output=True)
+            self.assertEqual(saved.returncode, 0, saved.stderr)
+            self.assertEqual(json.loads(saved.stdout), json.loads(preview.stdout))
+            archive = out.read_bytes()
+            verify = command + ["batch-verify", str(out)]
+            checked = subprocess.run(verify + ["--template", str(template), "--records-csv", str(records)],
+                                     capture_output=True)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["inputRebuildMatched"])
+            self.assertNotEqual(subprocess.run(verify + ["--records-csv", str(records)],
+                                               capture_output=True).returncode, 0)
+            self.assertNotEqual(subprocess.run(command + ["batch-preview", *args, "--records", str(records)],
+                                               capture_output=True).returncode, 0)
+            records.write_bytes(header + b"A,x\nB,\x00\n")
+            fresh = root / "invalid.zip"
+            failed = subprocess.run(command + ["batch", *args, "--out", str(fresh)], capture_output=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertFalse(fresh.exists())
+            self.assertEqual(out.read_bytes(), archive)
+            self.assertEqual(template.read_bytes(), source)
+
+    def test_batch_verify_rejects_rehashed_unfilled_preview(self):
+        raw, _ = hwpx.build_batch(package(), {"records": [{"ref": "A", "fields": {"TITLE": "x"}}]})
+        section = ('<hs:sec xmlns:hs="' + hwpx.HS + '" xmlns:hp="' + hwpx.HP +
+                   '"><hp:p><hp:run><hp:t>완료</hp:t></hp:run></hp:p></hs:sec>').encode()
+        unfinished = package(section=section, extra={"Preview/PrvText.txt": b"{{TITLE}}"})
+        def rewrite(members):
+            manifest = json.loads(members[0][1])
+            manifest["documents"][0].update(bytes=len(unfinished), sha256=hashlib.sha256(unfinished).hexdigest())
+            return [("manifest.json", json.dumps(manifest).encode()), (members[1][0], unfinished)]
+        with self.assertRaises(hwpx.Invalid):
+            hwpx.verify_batch(self.rewrite_batch(raw, rewrite))
+
 if __name__ == "__main__":
     unittest.main()

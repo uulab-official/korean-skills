@@ -39,3 +39,5 @@ node scripts/ks.mjs lookup kr-public-holidays --dry-run < skills/kr-public-holid
 HWPX 일괄 출력은 `batch-verify`에서 내부 무결성, 선택적 신뢰된 ZIP SHA-256, 선택적 원본 템플릿·레코드 재생성 비교를 읽기 전용으로 수행할 수 있다. 내부 해시 일치만으로 진본임을 인증하지 않는다.
 
 단일 HWPX 문서는 `fill-preview`로 파일 작성 전 실제 생성 결과의 크기·해시·치환 개수를 확인하고 `fill-verify`로 읽기 전용 기본 검사, 선택적 신뢰된 SHA-256 및 원본 템플릿·필드 재생성 바이트 대조를 수행할 수 있다. 실제 렌더링과 진본 인증은 하지 않는다.
+
+HWPX 일괄 처리에 `batch-template` 헤더 전용 CSV 생성과 `--records-csv` 입력을 추가했다. Excel CSV UTF-8 자료를 기존 JSON과 동일한 검증·일괄 생성·원본 재대조 경로로 처리한다. 기존 출력은 덮어쓰지 않으며 XLSX와 CP949 직접 입력은 지원하지 않는다.

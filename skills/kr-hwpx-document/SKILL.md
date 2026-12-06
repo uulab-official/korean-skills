@@ -81,3 +81,16 @@ python scripts/hwpx.py fill-verify result.hwpx --template template.hwpx --fields
 ```
 
 `fill-preview`는 실제 치환과 구조 검사를 메모리에서 수행하고 파일을 생성하지 않는다. 생성 예정 문서의 SHA-256, 크기, 템플릿 해시, 교체 개수와 미검증 상태를 반환한다. 필드 원문은 결과 JSON에 포함하지 않는다. `fill-verify`는 파일 수정 없이 기본 ZIP/XML 구조와 섹션·미리보기 텍스트의 남은 지원 형식 토큰을 검사한다. `--sha256`으로 별도 신뢰된 해시와 비교할 수 있고, `--template`과 `--fields`를 함께 지정하면 동일 Python/zlib 환경에서 재생성한 전체 문서 바이트를 대조한다. 원본 대조를 생략하면 `inputRebuildMatched`는 false이다. 해시 일치는 진본·서명·법적 효력 인증이 아니며 실제 한컴 렌더링 및 전체 OWPML 스키마 검증은 별도다. 입력 필드에 민감한 실데이터 대신 가명 값을 사용하고 생성 파일을 공유하기 전에 검토한다.
+
+
+## 엑셀 CSV 기반 문서 일괄 생성
+
+```sh
+python scripts/hwpx.py batch-template template.hwpx --out records.csv
+# Excel에서 records.csv의 헤더를 유지하고 최대 20개 가명 레코드를 입력한 뒤 CSV UTF-8로 저장
+python scripts/hwpx.py batch-preview template.hwpx --records-csv records.csv
+python scripts/hwpx.py batch template.hwpx --records-csv records.csv --out documents.zip
+python scripts/hwpx.py batch-verify documents.zip --template template.hwpx --records-csv records.csv
+```
+
+`batch-template`은 승인된 빈 템플릿에서 지원되는 필드 이름만 추출하여 `ref`와 정렬된 영문 필드 이름으로 UTF-8 BOM/CRLF 헤더 한 줄을 생성한다. 문서 본문과 레코드 값은 내보내지 않는다. 기존 파일을 덮어쓰지 않는다. CSV는 UTF-8(BOM 선택), 쉼표 구분, 첫 열 `ref`, 최대 100개 필드·20개 레코드·512 KiB이며 모든 데이터 행의 열 개수가 헤더와 일치해야 한다. 첫 열의 가명 참조는 기존 일괄 처리 규칙을 따른다. 필드 값은 숫자·날짜·수식으로 해석하지 않고 원문 문자열로 사용하며 빈 값도 빈 문자열로 보존한다. Excel 자체의 날짜·숫자 자동 변환을 피하려면 해당 열을 텍스트로 지정한다. 줄바꿈·제어 문자·미지원 치환 토큰·잘못된 인코딩은 거부한다. `--records` JSON과 `--records-csv` 중 하나만 사용한다. 동일 데이터는 동일한 생성·검증 엔진을 사용한다. XLSX/CP949 직접 입력, 수식 실행, 자동 업로드 및 한컴 실렌더링은 지원하지 않는다.
