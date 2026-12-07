@@ -187,6 +187,8 @@
 
 - [x] Seller goal-profit and break-even inverse calculations for fixed product mixes and bounded price grids, with minimum-solution checks and report exports
 
+- [x] HR payroll-period line-item review, recorded payment reconciliation, evidence scope and verified report exports
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

@@ -90,3 +90,5 @@ node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-acc
 가격·수수료·변동비 변경 시나리오가 있으면 `portfolio-sensitivity.csv`(손익 변화 분해) 및 `portfolio-overrides.csv`(상품별 전후 단위 경제성)를 추가한다. 기존 시나리오 증빙 범위를 사용하며 모든 파일은 동일 manifest와 입력 재생성 검사에 포함한다. 예제: `examples/reports/seller-sensitivity.json`.
 
 목표 손익 역산 입력이 있으면 `portfolio-goals.csv`(목표·해법·최소 묶음·최소 가격·계산 손익)를 추가하고 선택적 증빙 범위 `portfolio:goal:<id>`를 제공한다. 예제: `examples/reports/seller-goals.json`. 계산 불가/상한 초과 상태도 출력하며 실제 가격·판매량 변경은 하지 않는다.
+
+`hr-review`에 선택적 급여 기간과 직원별 급여 자료를 추가하면 `payroll-summary.csv`, `payroll-lines.csv`를 함께 생성한다. 급여 기록과 지급 자료 대사, 항목별 근거 범위 및 전체 제공 자료 합계를 확인하며 법정 명세서 발급·실제 지급 인증은 하지 않는다. [입력 가이드](hr-tax-reports.md).

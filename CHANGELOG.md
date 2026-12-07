@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added optional HR payroll-period review with bounded earning/deduction records, existing payroll arithmetic, recorded payment reconciliation, distinct missing-input and evidence states, supplied-record totals and two verified CSV exports. Added edge-case, CLI and extracted bundle tests. No statutory rate inference, actual payments or legal payslip certification.
 - Added optional seller goal plans for minimum whole-bundle quantities at a fixed SKU mix and exact minimum tick-aligned price for one SKU. Explicit capacity/range bounds, infeasible and missing-input states, existing fee rounding, goal CSV/evidence scopes and brute-force parity tests; no demand forecast or live pricing actions.
 - Added opt-in seller scenario unit-economics overrides, exact volume/price/fee/other-cost profit bridge, before/after assumptions and two manifest-verified CSV exports. Missing baselines remain unknown; no demand prediction or changes to fixed costs. Added matrix, MCP, reviewed execution, report and bundle regressions.
 - Added opt-in seller portfolio scenarios: explicit dedicated and shared fixed costs, missing-input guards, BigInt totals, target and baseline profit variances and up to ten complete SKU volume alternatives. Shared CLI/MCP/schema/report CSV, evidence scopes and manifest checks, preserving existing requests.

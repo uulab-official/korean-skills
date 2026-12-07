@@ -370,3 +370,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 판매량 시나리오에 가격·수수료·변동비·반올림 변경 및 정확한 손익 변화 분해를 추가했다. 명시한 기준과 대안 판매량에서 산술 기여도를 계산하며 예측이나 실현 손익은 아니다. [가이드](docs/workflows.md).
 
 판매 목표 역산을 추가했다. 지정한 SKU 판매 구성에서 최소 정수 판매 묶음과 손익분기 조건을 계산하고, 하나의 SKU 가격 격자에서 목표 손익을 만족하는 최소 가격을 탐색한다. CSV 보고서와 근거 연결을 지원하며 실제 수요나 최적 구성을 예측하지 않는다. [가이드](docs/workflows.md).
+
+인사 보고서에 선택적 급여 기간·직원별 지급 및 공제 항목·지급액 대사를 추가했다. 누락 자료와 실제 입력 0원을 구분하고 제공 자료 합계, 증빙 상태, `payroll-summary.csv` 및 `payroll-lines.csv`를 제공한다. [가이드](docs/hr-tax-reports.md). 법정 급여·세율 자동 산정 및 실제 지급은 지원하지 않는다.

@@ -1,0 +1,248 @@
+{
+  "reportDate": "2026-12-04",
+  "input": {
+    "employees": [
+      {
+        "employeeRef": "EMP-DEMO-01",
+        "leave": {
+          "asOf": "2026-12-04",
+          "events": [
+            {
+              "ref": "E1",
+              "date": "2026-01-01",
+              "kind": "grant",
+              "grantRef": "G1",
+              "minutes": 7200,
+              "evidenceRef": "DOC1"
+            },
+            {
+              "ref": "E2",
+              "date": "2026-03-01",
+              "kind": "use",
+              "grantRef": "G1",
+              "minutes": 480,
+              "evidenceRef": "DOC2"
+            },
+            {
+              "ref": "E3",
+              "date": "2026-10-01",
+              "kind": "expire",
+              "grantRef": "G1",
+              "minutes": 240,
+              "evidenceRef": "DOC3"
+            },
+            {
+              "ref": "E4",
+              "date": "2026-11-01",
+              "kind": "grant",
+              "grantRef": "G2",
+              "minutes": 480,
+              "evidenceRef": "DOC4"
+            }
+          ]
+        },
+        "severance": {
+          "asOf": "2026-12-04",
+          "eligibility": "user-confirmed",
+          "serviceDays": 730,
+          "wageBasisDays": 90,
+          "wageTotalWon": 9000000,
+          "ordinaryDailyWon": 110000,
+          "rounding": "half-up",
+          "basisRef": "DEMO-WAGE-01"
+        },
+        "wageBasisPeriod": {
+          "start": "2026-09-01",
+          "end": "2026-11-30"
+        },
+        "payroll": {
+          "earnings": [
+            {
+              "ref": "BASE-PAY",
+              "amountWon": 2300000,
+              "evidenceRef": "PAY-BASE"
+            },
+            {
+              "ref": "ALLOWANCE",
+              "amountWon": 200000,
+              "evidenceRef": "PAY-ALLOWANCE"
+            }
+          ],
+          "deductions": [
+            {
+              "ref": "DEDUCTION-A",
+              "amountWon": 100000,
+              "evidenceRef": "PAY-DEDUCT"
+            },
+            {
+              "ref": "DEDUCTION-B",
+              "amountWon": 50000
+            }
+          ],
+          "payment": {
+            "paidOn": "2026-12-01",
+            "amountWon": 2340000,
+            "evidenceRef": "PAY-TRANSFER"
+          }
+        }
+      },
+      {
+        "employeeRef": "EMP-DEMO-02",
+        "leave": null,
+        "severance": {
+          "asOf": "2026-12-04",
+          "eligibility": "unconfirmed",
+          "serviceDays": 730,
+          "wageBasisDays": 90,
+          "wageTotalWon": 9000000,
+          "ordinaryDailyWon": 110000,
+          "rounding": "half-up",
+          "basisRef": "DEMO-WAGE-02"
+        },
+        "wageBasisPeriod": {
+          "start": "2026-09-01",
+          "end": "2026-11-30"
+        },
+        "payroll": {
+          "earnings": [
+            {
+              "ref": "BASE-PAY",
+              "amountWon": 1800000
+            }
+          ],
+          "deductions": []
+        }
+      },
+      {
+        "employeeRef": "EMP-DEMO-03",
+        "leave": null,
+        "severance": null
+      }
+    ],
+    "payrollPeriod": {
+      "start": "2026-11-01",
+      "end": "2026-11-30"
+    }
+  },
+  "sources": [
+    {
+      "ref": "DOC1",
+      "title": "합성 연차 발생 기록",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC2",
+      "title": "합성 연차 사용 기록",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC4",
+      "title": "합성 연차 추가 발생 기록",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DEMO-LEAVE-01",
+      "title": "합성 원장 범위 확인",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-12-04",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DEMO-WAGE-01",
+      "title": "합성 임금 산정 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-09-01",
+      "validTo": "2026-11-30"
+    },
+    {
+      "ref": "PAY-BASE",
+      "title": "합성 급여 증빙 PAY-BASE",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "PAY-ALLOWANCE",
+      "title": "합성 급여 증빙 PAY-ALLOWANCE",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "PAY-DEDUCT",
+      "title": "합성 급여 증빙 PAY-DEDUCT",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "PAY-TRANSFER",
+      "title": "합성 급여 증빙 PAY-TRANSFER",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "PAY-PERIOD",
+      "title": "합성 급여 증빙 PAY-PERIOD",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "PAY-RECORD",
+      "title": "합성 급여 증빙 PAY-RECORD",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-12-04"
+    }
+  ],
+  "bindings": [
+    {
+      "scope": "employee:EMP-DEMO-01:leave",
+      "sourceRefs": [
+        "DEMO-LEAVE-01"
+      ]
+    },
+    {
+      "scope": "payroll-period",
+      "sourceRefs": [
+        "PAY-PERIOD"
+      ]
+    },
+    {
+      "scope": "employee:EMP-DEMO-01:payroll",
+      "sourceRefs": [
+        "PAY-RECORD"
+      ]
+    }
+  ]
+}

@@ -49,3 +49,16 @@ CSV는 UTF-8 BOM, CRLF, 인용 및 수식 선두문자 완화 처리를 적용�
 공통 report/workflow CLI의 표준입력은 최대 1,000,000바이트까지 읽으며 잘못된 UTF-8을 거부한다. 별도 실행 도구의 제한은 각 가이드를 따른다.
 
 [기존 보고서 규격](reports.md) · [개별 인사·세무 도구](hr-tax-tools.md)
+
+## 급여 기간별 지급·공제 기록과 지급액 대사 (선택)
+
+기존 `hr-review`의 `input.payrollPeriod`에 start/end(포함, 최대 366일, 종료일은 reportDate 이하)를 제공하면 급여 검토를 추가한다. 각 직원의 선택적 `payroll`은 `earnings`(1~100행), `deductions`(0~100행), 선택적 `payment` 객체를 가진다. 지급·공제 행은 가명 `ref`(영문 시작, 40자 이하 영숫자/점/하이픈/밑줄), 명시적 비음수 정수 `amountWon`, 선택적 `evidenceRef`다. 같은 직원 내 항목 참조는 대소문자 무시 중복을 금지하고 전체 최대 1,000행이다. `payment`가 있으면 `paidOn`(급여 시작일~보고일), `amountWon`, 선택적 `evidenceRef`를 제공한다. 급여 기간 없이 payroll을 지정하면 거부한다. 누락된 payroll 또는 payment는 미입력으로 남기고 명시적 0과 구분한다.
+
+```sh
+node scripts/ks.mjs report hr-review < examples/reports/hr-payroll-review.json
+node scripts/ks.mjs report hr-review --out ../payroll-review < examples/reports/hr-payroll-review.json
+```
+
+기존 급여 helper의 총지급액-공제액 산술을 재사용하고 공제가 총지급액을 초과하는 입력을 거부한다. 기록 지급액과 계산 차인지급액의 차이(기록-계산)를 직원별로 표시한다. 합계는 제공된 급여 기록만 포함하며 지급 대사 합계는 지급 자료가 있는 직원만 대상으로 한다. 불일치·지급 미입력·증빙 부족을 구분한다. 급여 전체 기간은 `payroll-period`, 직원 급여 기록은 `employee:<ref>:payroll`, 지급/공제 항목은 `employee:<ref>:payroll:line:<itemRef>`, 지급 기록은 `employee:<ref>:payroll:payment` 범위에 근거를 연결한다. 지급 근거는 지급일, 나머지는 급여 기간 기준이다. 금액 일치나 사용자 근거 기록은 실제 이체 또는 법적 적합성 인증이 아니다.
+
+선택적 결과물 `payroll-summary.csv`, `payroll-lines.csv`는 기존 JSON/Markdown/HTML/manifest에 포함되고 입력 재생성 검증을 지원한다. 실제 명세서 발급, 세금/사회보험 요율 추정, 지급 실행이나 근로기준법상 기재사항 적합성 판단은 하지 않는다. 기존 연차·퇴직금 결과는 별도 유지한다. 합성 예제만 제공한다.
