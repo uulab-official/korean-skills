@@ -1,0 +1,17 @@
+{
+  "recipe": "seller-operations",
+  "inputs": [
+    {
+      "stepId": "margin",
+      "input": {
+        "price": 20000,
+        "costs": [
+          10000,
+          1500
+        ],
+        "feeRateBps": 500,
+        "rounding": "floor"
+      }
+    }
+  ]
+}

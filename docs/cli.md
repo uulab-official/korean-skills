@@ -76,3 +76,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## 에이전트 실행 계약과 사전 입력 검증
 
 `contract <skill|workflow:id>` 및 `check-input <skill|workflow:id> < input.json`으로 실행 가능 범위와 입력 스키마 오류를 확인한다. [실행 계약 가이드](skill-contracts.md).
+
+## 복합 업무 계획
+
+`plan-workflow [--pack ID] < plan.json`으로 레시피 또는 명시적인 단계의 입력·의존 관계를 검토한다. [업무 계획 가이드](workflow-planner.md).

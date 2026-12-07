@@ -1,0 +1,21 @@
+{
+  "steps": [
+    {
+      "id": "amount",
+      "target": "kr-korean-currency",
+      "input": {
+        "won": 12500
+      }
+    },
+    {
+      "id": "csv",
+      "target": "kr-korean-csv",
+      "dependsOn": [
+        "amount"
+      ],
+      "input": {
+        "text": "ref,amount\nA,12500\n"
+      }
+    }
+  ]
+}

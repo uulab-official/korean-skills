@@ -26,7 +26,7 @@ function exchange(messages,{raw=false}={}){
 test('all shipped helpers and workflows have explicit schemas and unique MCP names',()=>{
  const helpers=catalog.skills.filter(s=>s.status==='helper-preview').map(s=>s.name).sort();
  assert.deepEqual(Object.keys(skillSchemas).sort(),helpers);
- assert.equal(toolDefinitions.length,helpers.length+Object.keys(workflowSchemas).length+6);
+ assert.equal(toolDefinitions.length,helpers.length+Object.keys(workflowSchemas).length+7);
  assert.equal(new Set(toolDefinitions.map(t=>t.name)).size,toolDefinitions.length);
  assert.equal(version,catalog.version);
  for(const t of toolDefinitions){assert.equal(t.inputSchema.type,'object');assert.equal(t.inputSchema.additionalProperties,false);assert.equal(t.annotations.readOnlyHint,true);assert.equal(t.annotations.openWorldHint,false);}

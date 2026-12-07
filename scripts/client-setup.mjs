@@ -74,8 +74,10 @@ export function checkLocal(packId=null){
     make(13,'tools/call',callParams('kr_validate_input',{target:inside,input:{}})));
   if(scoped)messages.push(make(14,'tools/call',callParams('kr_skill_contract',{target:outside})),
     make(15,'tools/call',callParams('kr_validate_input',{target:outside,input:{}})));
+  messages.push(make(16,'tools/call',callParams('kr_plan_workflow',{steps:[{id:'check',target:inside}]})));
+  if(scoped)messages.push(make(17,'tools/call',callParams('kr_plan_workflow',{steps:[{id:'check',target:outside}]})));
   const rows=exchange(command,args,messages);
-  if(rows.size!==(scoped?15:9))fail('Unexpected MCP response count');
+  if(rows.size!==(scoped?17:10))fail('Unexpected MCP response count');
   const hello=requireResult(rows,1),identity=modern?hello._meta?.[prefix+'serverInfo']:hello.serverInfo;
   if(identity?.name!==profile.name||identity?.version!==version||(!modern&&hello.protocolVersion!==protocol)||(modern&&!hello.supportedVersions?.includes(protocol)))fail('MCP identity or protocol mismatch');
   const listed=requireResult(rows,2).tools;
@@ -89,7 +91,10 @@ export function checkLocal(packId=null){
   const contract=toolResult(rows,12,protocol),validated=toolResult(rows,13,protocol);
   if(contract.target!==inside||validated.target!==inside||validated.executionPerformed!==false||
      contract.profile!==profile.id||validated.profile!==profile.id)fail('MCP input contract check failed');
+  const planned=toolResult(rows,16,protocol);
+  if(planned.steps?.[0]?.target!==inside||planned.profile!==profile.id||planned.executionPerformed!==false)fail('MCP workflow planning check failed');
   if(scoped){
+   if(requireResult(rows,17).isError!==true)fail('Hidden MCP workflow plan accessible');
    if(requireResult(rows,14).isError!==true||requireResult(rows,15).isError!==true)fail('Hidden MCP contract accessible');
    if(requireResult(rows,8).isError!==true||rows.get(9)?.error?.code!==-32602)fail('Hidden MCP capability accessible');
    if(toolResult(rows,10,protocol).skills.some(s=>!profile.skills.includes(s.name))||toolResult(rows,11,protocol).suggestions.some(s=>!profile.skills.includes(s.skill)))fail('MCP discovery scope leak');

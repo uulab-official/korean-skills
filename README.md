@@ -230,7 +230,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**43개 MCP 도구**: 34개 로컬 계산·검토 도구, 3개 복합 업무, 6개 검색·추천·가이드·팩·실행 계약·입력 검증 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**44개 MCP 도구**: 34개 로컬 계산·검토 도구, 3개 복합 업무, 7개 탐색·입력 검증·업무 계획 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs
@@ -338,3 +338,7 @@ HWPX 생성·정규화·미리보기·재검증에 `--check-tables`를 적용해
 node scripts/ks.mjs contract kr-quotation
 node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/example.json
 ```
+
+## 복합 업무 계획 엔진
+
+7개 한국형 업무 레시피와 최대 20개 명시적 스킬 단계의 의존성, 입력 준비 상태를 검토한다. `kr_plan_workflow` 또는 `node scripts/ks.mjs plan-workflow < examples/plans/explicit.json`을 사용한다. 자동 실행이나 데이터 연결은 하지 않는다. [업무 계획 가이드](docs/workflow-planner.md).

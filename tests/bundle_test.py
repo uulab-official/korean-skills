@@ -133,7 +133,7 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             responses = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(responses), 3)
-            self.assertEqual(len(responses[1]["result"]["tools"]), 43)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 44)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
             contract = subprocess.run(["node", "scripts/ks.mjs", "contract", "kr-korean-currency"],
                                       cwd=runtime, capture_output=True, timeout=20)
@@ -143,6 +143,12 @@ class BundleTests(unittest.TestCase):
                                      cwd=runtime, input=b'{"won":10000}', capture_output=True, timeout=20)
             self.assertEqual(checked.returncode, 0, checked.stderr)
             self.assertTrue(json.loads(checked.stdout)["schemaMatches"])
+            planned = subprocess.run(["node", "scripts/ks.mjs", "plan-workflow"],
+                                     cwd=runtime, input=(runtime / "examples/plans/explicit.json").read_bytes(),
+                                     capture_output=True, timeout=20)
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            self.assertEqual(json.loads(planned.stdout)["state"], "prepared-for-review")
+            self.assertFalse(json.loads(planned.stdout)["executionPerformed"])
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

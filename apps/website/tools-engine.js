@@ -82,7 +82,11 @@ const workflowSchemas={
  'pii-access-review':obj({policyRef:identifier,allowedReasons:piiPolicy.allowedReasons,permissions:piiPolicy.permissions,cases:arr(piiCase,100,1)})
 };
 const contractTarget={type:'string',maxLength:80,pattern:'^(?:kr-[a-z0-9]+(?:-[a-z0-9]+)*|workflow:[a-z0-9]+(?:-[a-z0-9]+)*)$'};
+const planStepId={type:'string',minLength:1,maxLength:32,pattern:'^[a-z][a-z0-9-]{0,31}$',description:'Short pseudonymous step identifier.'};
+const planInput={type:'object',properties:{},required:[],additionalProperties:true};
+const planStep=obj({id:planStepId,target:contractTarget,dependsOn:arr(planStepId,19),input:planInput},['id','target']);
 const discoverySchemas={
+ kr_plan_workflow:obj({recipe:planStepId,steps:arr(planStep,20,1),inputs:arr(obj({stepId:planStepId,input:planInput}),20)},[]),
  kr_skill_contract:obj({target:contractTarget}),
  kr_validate_input:obj({target:contractTarget,input:{type:'object',properties:{},required:[],additionalProperties:true}}),
  kr_search_skills:obj({query:str(300),helpersOnly:bool,limit:integer(1,30)},['query']),

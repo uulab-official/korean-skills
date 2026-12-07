@@ -161,6 +161,8 @@
 
 - [x] Shared read-only capability contracts for 74 skills and three workflows; bounded schema diagnostics in CLI/MCP, scoped profile and extracted runtime coverage
 
+- [x] Seven curated task recipes and explicit bounded dependency-graph planning with input readiness and scoped discovery (no automatic execution)
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
