@@ -3,22 +3,24 @@ import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {fail,exact,keyValue,noKeyEcho,requestJson,transportDiagnostic} from './transport.mjs';
+import {validateReferences} from './references.mjs';
 
 const ENDPOINT='https://api.odcloud.kr/api/nts-businessman/v1/status';
 const SOURCE='https://www.data.go.kr/data/15081808/openapi.do';
 export function prepare(input){
- exact(input,['businessNumbers']);
+ exact(input,['businessNumbers','references']);
  if(!Array.isArray(input.businessNumbers)||input.businessNumbers.length<1||input.businessNumbers.length>100)fail('Provide 1–100 business numbers.');
  const numbers=input.businessNumbers.map(value=>{
   if(typeof value!=='string'||! /^(?:[0-9]{10}|[0-9]{3}-[0-9]{2}-[0-9]{5})$/.test(value.trim()))fail('Invalid business number format.');
   return value.trim().replace(/-/g,'');
  });
  if(new Set(numbers).size!==numbers.length)fail('Duplicate business numbers.');
+ if(Object.hasOwn(input,'references'))validateReferences(input.references,numbers.length);
  return numbers;
 }
 function safeCode(value){return typeof value==='string'&&/^[0-9]{1,8}$/.test(value)?value:null;}
 function safeDate(value){
- if(typeof value!=='string'||!/^[0-9]{8}$/.test(value))return null;
+ if(typeof value!=='string'||!/^[0-9]{8}$/.test(value)||value.startsWith('0000'))return null;
  const s=value.slice(0,4)+'-'+value.slice(4,6)+'-'+value.slice(6);const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s?s:null;
 }
 export function normalize(payload,numbers){
@@ -38,11 +40,15 @@ export function normalize(payload,numbers){
 }
 export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date()}={}){
  const numbers=prepare(input);
- if(!live)return {mode:'dry-run',host:'api.odcloud.kr',count:numbers.length,networkCalled:false,source:SOURCE};
+ const references=Object.hasOwn(input,'references')?validateReferences(input.references,numbers.length):null;
+ if(!live)return {mode:'dry-run',host:'api.odcloud.kr',count:numbers.length,networkCalled:false,source:SOURCE,
+  ...(references?{referencesProvided:true}: {})};
  const credential=keyValue(key,'NTS_SERVICE_KEY');
  const url=new URL(ENDPOINT);url.searchParams.set('serviceKey',credential);url.searchParams.set('returnType','JSON');
  const payload=await requestJson(url,{fetcher,method:'POST',body:JSON.stringify({b_no:numbers}),maxBytes:1000000});
- return noKeyEcho({mode:'live',source:SOURCE,checkedAt:clock().toISOString(),records:normalize(payload,numbers),identityVerified:false},credential);
+ const records=normalize(payload,numbers).map(row=>references?{...row,reference:references[row.index]}:row);
+ return noKeyEcho({mode:'live',source:SOURCE,checkedAt:clock().toISOString(),records,identityVerified:false,
+  ...(references?{referenceBinding:'caller-supplied',referenceIdentityVerified:false}:{})},credential);
 }
 if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.

@@ -197,6 +197,14 @@ class BundleTests(unittest.TestCase):
             law_data = json.loads(law_review.stdout)
             self.assertEqual(law_data["summary"]["recordCount"], 4)
             self.assertFalse(law_data["legalApplicabilityVerified"])
+            business_review = subprocess.run(["node", "scripts/ks.mjs", "review-business-status"], cwd=runtime,
+                                            input=(runtime / "examples/business/status-review.json").read_bytes(),
+                                            capture_output=True, timeout=20)
+            self.assertEqual(business_review.returncode, 0, business_review.stderr)
+            business_data = json.loads(business_review.stdout)
+            self.assertEqual(business_data["comparisonSummary"]["metadataChanged"], 1)
+            self.assertEqual(business_data["comparisonSummary"]["reviewRequired"], 1)
+            self.assertFalse(business_data["referenceIdentityVerified"])
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

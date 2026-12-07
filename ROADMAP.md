@@ -179,6 +179,8 @@
 
 - [x] Bounded law-list pagination and offline metadata/date review with grouped versions, incomplete-result visibility and optional digest comparison
 
+- [x] Pseudonymous business status snapshot review and comparison, reordered input support, missing-result separation and optional trusted digests
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

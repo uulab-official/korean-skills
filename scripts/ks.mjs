@@ -14,7 +14,7 @@ import {writeReport,verifyReport,verifyReportInput} from './report-io.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
 const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs review-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs run-workflow --expect-sha256 HASH [--pack ID] < plan.json\n  node scripts/ks.mjs verify-workflow-result [--sha256 HASH] [--review-sha256 HASH] < result.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs holiday-business-days [--sha256 HASH] < input.json\n  node scripts/ks.mjs review-law-search [--sha256 HASH] < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs review-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs run-workflow --expect-sha256 HASH [--pack ID] < plan.json\n  node scripts/ks.mjs verify-workflow-result [--sha256 HASH] [--review-sha256 HASH] < result.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs holiday-business-days [--sha256 HASH] < input.json\n  node scripts/ks.mjs review-law-search [--sha256 HASH] < input.json\n  node scripts/ks.mjs review-business-status [--sha256 HASH] [--previous-sha256 HASH] < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
@@ -102,6 +102,20 @@ async function run(){
  if(cmd==='verify-report'){
   if(args.length!==1||args[0].startsWith('-')){error('Usage: verify-report <directory>');return;}
   output(verifyReport(args[0]));return;
+ }
+ if(cmd==='review-business-status'){
+  let expectedSha256=null,expectedPreviousSha256=null;
+  for(let i=0;i<args.length;i+=2){
+   const flag=args[i],value=args[i+1];
+   if(!value||! /^[0-9a-f]{64}$/.test(value)){error('Provide a lowercase SHA-256.');return;}
+   if(flag==='--sha256'&&expectedSha256===null)expectedSha256=value;
+   else if(flag==='--previous-sha256'&&expectedPreviousSha256===null)expectedPreviousSha256=value;
+   else {error('Unknown or duplicate snapshot option');return;}
+  }
+  const {reviewBusinessStatus}=await import('./business-status-review.mjs');
+  try{output(reviewBusinessStatus(readInput(),{expectedSha256,expectedPreviousSha256}));}
+  catch(e){error(e instanceof Error&&/^(?:KS_INPUT_|KS_INVALID_)/.test(e.message)?e.message:'Invalid business status snapshot or digest mismatch.');}
+  return;
  }
  if(cmd==='review-law-search'){
   if(args.length!==0&&!(args.length===2&&args[0]==='--sha256'&&/^[0-9a-f]{64}$/.test(args[1]))){error('Usage: review-law-search [--sha256 HASH] < input.json');return;}

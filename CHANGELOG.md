@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added optional local-only pseudonymous references to the NTS adapter and offline review-business-status for normalized snapshot comparison by label, explicit missing/unavailable/new/absent states, opaque field changes and independent snapshot digest checks. Preserved unlabeled lookup output and added mock, CLI and extracted-runtime regressions; no identity or registration verdict.
 - Added bounded law-list pagination (up to five pages), sequential fail-fast lookup with count and version checks, and offline review-law-search for normalized single/range snapshots, as-of date classification, law-version grouping and optional digest comparison. Added mock, CLI and extracted-runtime tests. No actual legal applicability or source authentication claims.
 - Added offline holiday-business-days CLI: required month planning, strict normalized holiday snapshot checks, record/date reconciliation, custom exclusion union, monthly arithmetic using the existing helper and optional trusted snapshot digest. Added mock adapter integration, edge-case, CLI and extracted bundle regressions; no external retrieval or legal deadline claims.
 - Unified three standalone official transports with full request/body timeout, bounded response and JSON tree, safe HTTP/rate-limit diagnostics, fixed endpoints and no automatic retries. Added explicit inclusive 1–12 month holiday-range dry-run and sequential live lookup, fail-fast semantics, stricter NTS input and transport/mock/CLI regressions.

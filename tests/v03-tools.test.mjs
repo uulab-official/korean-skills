@@ -20,3 +20,26 @@ test('NTS explicit live requires key',async()=>{await assert.rejects(lookup({bus
 test('NTS fixed host, POST, encoding, response normalization, no secret output',async()=>{const r=await lookup({businessNumbers:['000-00-00000','1111111111']},{live:true,key:'test+key=',clock:()=>new Date('2026-12-04T00:00:00Z'),fetcher:async(url,options)=>{assert.equal(url.origin,'https://api.odcloud.kr');assert.equal(url.pathname,'/api/nts-businessman/v1/status');assert.equal(url.searchParams.get('serviceKey'),'test+key=');assert.equal(options.method,'POST');assert.equal(options.redirect,'error');assert.deepEqual(JSON.parse(options.body),{b_no:['0000000000','1111111111']});return new Response(JSON.stringify({status_code:'OK',data:[{b_no:'0000000000',b_stt_cd:'01',tax_type_cd:'01'}]}));}});assert.equal(r.records[0].statusCode,'01');assert.equal(r.records[1].lookup,'missing-response');assert.ok(!JSON.stringify(r).includes('0000000000'));assert.ok(!JSON.stringify(r).includes('test+key'));});
 test('NTS duplicate and malformed response fail closed',()=>{assert.throws(()=>prepare({businessNumbers:['000-00-00000','0000000000']}));assert.throws(()=>normalize({status_code:'OK',data:[{b_no:'9999999999'}]},['0000000000']));});
 test('NTS network errors do not propagate credentials',async()=>{await assert.rejects(lookup({businessNumbers:['0000000000']},{live:true,key:'secret-key',fetcher:()=>{throw new Error('secret-key');}}),e=>!e.message.includes('secret-key'));});
+
+test('NTS optional pseudonymous references stay local and preserve input order even if response order differs',async()=>{
+ const q={businessNumbers:['000-00-00000','1111111111','2222222222'],references:['DEMO-A','DEMO-B','DEMO-C']};
+ const dry=await lookup(q,{fetcher:()=>assert.fail('must not call')});
+ assert.equal(dry.count,3);assert.equal(dry.referencesProvided,true);assert.ok(!JSON.stringify(dry).includes('DEMO-A'));
+ const r=await lookup(q,{live:true,key:'SYNTHETIC-KEY',clock:()=>new Date('2026-12-04T00:00:00Z'),fetcher:async(url,options)=>{
+  assert.deepEqual(JSON.parse(options.body),{b_no:['0000000000','1111111111','2222222222']});
+  assert.ok(!url.href.includes('DEMO-A'));assert.ok(!options.body.includes('DEMO-A'));
+  return new Response(JSON.stringify({status_code:'OK',data:[
+   {b_no:'1111111111',b_stt_cd:'02',tax_type_cd:'01',end_dt:'00000101'},
+   {b_no:'0000000000',b_stt_cd:'01',tax_type_cd:'01'}
+  ]}));
+ }});
+ assert.equal(r.referenceBinding,'caller-supplied');assert.equal(r.referenceIdentityVerified,false);
+ assert.deepEqual(r.records.map(x=>[x.reference,x.lookup,x.statusCode]),[
+  ['DEMO-A','status-returned','01'],['DEMO-B','status-returned','02'],['DEMO-C','missing-response',null]
+ ]);
+ assert.equal(r.records[1].closedOn,null);
+ assert.ok(!JSON.stringify(r).includes('1111111111'));
+ for(const references of [['DEMO-A'],['DEMO-A','demo-a','DEMO-C'],['R-000-00-00000','DEMO-B','DEMO-C'],
+  ['PRIVATE NAME','DEMO-B','DEMO-C'],['123','DEMO-B','DEMO-C'],null])
+  assert.throws(()=>prepare({...q,references}));
+});

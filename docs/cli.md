@@ -90,3 +90,5 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 `holiday-business-days [--sha256 HASH] < input.json`으로 조회 월 범위를 준비하거나 제공된 정규화 결과를 기존 영업일 계산기에 연결한다. [사용 안내](holiday-business-days.md).
 
 `review-law-search [--sha256 HASH] < input.json`으로 제공된 법령 목록의 기준일별 날짜 분류 및 버전 그룹을 확인한다. [가이드](law-search-review.md).
+
+`review-business-status [--sha256 HASH] [--previous-sha256 HASH] < input.json`으로 가명 참조가 포함된 정규화 상태 자료를 검토하거나 두 시점의 기록을 비교한다. [가이드](business-status-review.md).

@@ -1,0 +1,86 @@
+{
+  "previous": {
+    "mode": "live",
+    "source": "https://www.data.go.kr/data/15081808/openapi.do",
+    "checkedAt": "2026-11-01T00:00:00.000Z",
+    "records": [
+      {
+        "index": 0,
+        "reference": "DEMO-A",
+        "lookup": "status-returned",
+        "statusCode": "01",
+        "taxTypeCode": "01",
+        "closedOn": null
+      },
+      {
+        "index": 1,
+        "reference": "DEMO-B",
+        "lookup": "status-returned",
+        "statusCode": "01",
+        "taxTypeCode": "01",
+        "closedOn": null
+      },
+      {
+        "index": 2,
+        "reference": "DEMO-C",
+        "lookup": "missing-response",
+        "statusCode": null,
+        "taxTypeCode": null,
+        "closedOn": null
+      },
+      {
+        "index": 3,
+        "reference": "DEMO-D",
+        "lookup": "status-returned",
+        "statusCode": "01",
+        "taxTypeCode": "01",
+        "closedOn": null
+      }
+    ],
+    "identityVerified": false,
+    "referenceBinding": "caller-supplied",
+    "referenceIdentityVerified": false
+  },
+  "current": {
+    "mode": "live",
+    "source": "https://www.data.go.kr/data/15081808/openapi.do",
+    "checkedAt": "2026-12-01T00:00:00.000Z",
+    "records": [
+      {
+        "index": 0,
+        "reference": "DEMO-B",
+        "lookup": "status-returned",
+        "statusCode": "01",
+        "taxTypeCode": "01",
+        "closedOn": null
+      },
+      {
+        "index": 1,
+        "reference": "DEMO-A",
+        "lookup": "status-returned",
+        "statusCode": "02",
+        "taxTypeCode": "01",
+        "closedOn": null
+      },
+      {
+        "index": 2,
+        "reference": "DEMO-C",
+        "lookup": "status-unavailable",
+        "statusCode": null,
+        "taxTypeCode": "01",
+        "closedOn": null
+      },
+      {
+        "index": 3,
+        "reference": "DEMO-E",
+        "lookup": "status-returned",
+        "statusCode": "01",
+        "taxTypeCode": "01",
+        "closedOn": null
+      }
+    ],
+    "identityVerified": false,
+    "referenceBinding": "caller-supplied",
+    "referenceIdentityVerified": false
+  }
+}

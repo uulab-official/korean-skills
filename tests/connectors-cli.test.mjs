@@ -27,3 +27,10 @@ test('law range dry-run works through the root CLI without credentials',()=>{
  assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);
  assert.deepEqual(r.pages,[2,3,4]);assert.equal(r.maxRequestCount,3);assert.equal(r.networkCalled,false);
 });
+
+test('business status optional references remain local in CLI dry-run',()=>{
+ const p=call(['lookup','kr-business-status','--dry-run'],JSON.stringify({businessNumbers:['0000000000'],references:['DEMO-A']}));
+ assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);
+ assert.equal(r.referencesProvided,true);assert.equal(r.networkCalled,false);
+ assert.ok(!p.stdout.includes('DEMO-A'));assert.ok(!p.stdout.includes('0000000000'));
+});
