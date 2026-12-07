@@ -151,3 +151,5 @@ Explicit same-unit scalar bindings connect declared helper result ports to revie
 The built static site includes a responsive workflow editor at `workflow.html`: scoped recipes, explicit steps, typed bindings, input JSON, shared planner diagnostics and manual plan export. It never runs helpers or persists input; execution remains in the reviewed local CLI.
 
 The workflow studio now visualizes actual dependency waves and typed edges, supports keyboard node selection and step reordering, prevents cyclic dependency selection, and prints scope-specific CLI commands. The map is structural preview, not execution status.
+
+Inspect local run receipts in the workflow studio or with `verify-workflow-result`. Shared checks cover result hashes, recorded binding lineage, scope, dependency order and status totals. Optional trusted digest comparison is not execution authentication or replay. No upload or persistent storage.

@@ -14,7 +14,7 @@ import {writeReport,verifyReport,verifyReportInput} from './report-io.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
 const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs review-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs run-workflow --expect-sha256 HASH [--pack ID] < plan.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs review-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs run-workflow --expect-sha256 HASH [--pack ID] < plan.json\n  node scripts/ks.mjs verify-workflow-result [--sha256 HASH] [--review-sha256 HASH] < result.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
@@ -66,6 +66,21 @@ async function run(){
   // multiplying it with indentation.
   if(cmd==='run-workflow')console.log(JSON.stringify(result));else output(result);
   if(!['review-ready','completed'].includes(result.state))process.exitCode=1;
+  return;
+ }
+ if(cmd==='verify-workflow-result'){
+  let expectedReceiptSha256=null,expectedReviewSha256=null;
+  for(let i=0;i<args.length;i+=2){
+   const flag=args[i],value=args[i+1];
+   if(!value||! /^[0-9a-f]{64}$/.test(value)){error('Provide a lowercase SHA-256.');return;}
+   if(flag==='--sha256'&&expectedReceiptSha256===null)expectedReceiptSha256=value;
+   else if(flag==='--review-sha256'&&expectedReviewSha256===null)expectedReviewSha256=value;
+   else {error('Unknown or duplicate receipt option');return;}
+  }
+  const {verifyWorkflowReceipt}=await import('./workflow-receipt.mjs');
+  const {createHash}=await import('node:crypto');
+  output(await verifyWorkflowReceipt(readInput(),{expectedReceiptSha256,expectedReviewSha256,
+   sha256:text=>createHash('sha256').update(text,'utf8').digest('hex')}));
   return;
  }
  if(cmd==='reports'){

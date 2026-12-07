@@ -12,6 +12,7 @@
  <script defer src="workflow-engine.js"></script>
  <script defer src="workflow-graph.js"></script>
  <script defer src="workflow-ui.js"></script>
+ <script defer src="workflow-receipt-ui.js"></script>
 </head>
 <body>
  <a class="skip" href="#workflow-main">편집기로 이동</a>
@@ -64,6 +65,31 @@
     <details><summary>로컬에서 실행하는 방법</summary><pre><code id="wf-cli">node scripts/ks.mjs review-workflow &lt; plan.json
 node scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256 &lt; plan.json</code></pre><p class="muted">현재 업무 범위에 맞춘 명령입니다. 계획 JSON은 실행 권한을 포함하지 않으므로 표시된 팩 옵션을 유지하세요. CLI에서 입력값과 해시를 다시 검토합니다.</p><p><a href="https://github.com/uulab-official/korean-skills/blob/main/docs/reviewed-workflow.md">실행 가이드 ↗</a></p></details>
    </section>
+  </section>
+  <section class="paper workflow-receipts" id="workflow-results" aria-label="실행 결과 대시보드">
+   <div class="workflow-heading"><div><p class="kicker">04 / LOCAL RUN RESULTS</p><h2>실행 결과 대시보드</h2></div><span class="muted">읽기 전용 · 재실행 없음</span></div>
+   <p class="muted">로컬 CLI의 run-workflow 결과 JSON을 가져와 단계별 상태와 연결 기록을 확인하세요. 입력은 현재 페이지의 메모리에서만 처리됩니다.</p>
+   <p class="notice">내부 해시와 구조 일치는 실행 사실의 인증이나 법적 승인과 다릅니다. 독립적으로 보관한 결과 해시가 있다면 아래에 입력하세요.</p>
+   <div class="workflow-receipt-grid">
+    <div class="workflow-receipt-input">
+     <label for="wr-file">로컬 결과 파일 선택 (최대 1,000,000바이트)</label><input id="wr-file" type="file" accept=".json,application/json">
+     <label for="wr-input">또는 결과 JSON 붙여넣기</label><textarea id="wr-input" rows="7" spellcheck="false" autocomplete="off" placeholder="run-workflow 결과 JSON"></textarea>
+     <label for="wr-hash">신뢰할 수 있는 결과 SHA-256 (선택)</label><input id="wr-hash" type="text" maxlength="64" spellcheck="false" autocomplete="off" placeholder="64자리 소문자 SHA-256">
+     <label for="wr-review-hash">기존 검토 SHA-256 (선택)</label><input id="wr-review-hash" type="text" maxlength="64" spellcheck="false" autocomplete="off" placeholder="reviewSha256">
+     <div class="workflow-actions"><button class="primary" type="button" id="wr-verify">결과 검증</button><button class="secondary" type="button" id="wr-clear">지우기</button></div>
+     <p id="wr-status" class="muted" role="status">결과 입력 대기</p><p id="wr-error" class="workflow-error" role="alert" hidden></p>
+    </div>
+    <div class="workflow-receipt-output">
+     <div id="wr-empty" class="muted">검증 후 실행 결과 요약과 단계별 기록이 표시됩니다.</div>
+     <div id="wr-output" hidden>
+      <p id="wr-scope" class="muted"></p><h3 id="wr-state"></h3><div id="wr-summary" class="workflow-summary"></div>
+      <div id="wr-progress" class="receipt-progress" role="img" aria-label="실행 결과 상태 비율"></div>
+      <p id="wr-trust" class="muted"></p>
+      <label for="wr-digest">검사한 결과 객체의 SHA-256</label><textarea id="wr-digest" rows="2" readonly spellcheck="false"></textarea>
+      <div id="wr-steps" class="workflow-step-list"></div>
+     </div>
+    </div>
+   </div>
   </section>
  </main>
  <footer class="footer"><div class="wrap"><span>UULAB OPEN SOURCE · Local-first</span><a href="https://github.com/uulab-official/korean-skills">GitHub 원본 ↗</a></div></footer>

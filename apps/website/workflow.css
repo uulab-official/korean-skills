@@ -65,3 +65,23 @@
 .workflow-map-scroll .map-node .node-title{fill:var(--ink);font-size:13px;font-weight:750}
 .workflow-map-scroll .map-node .node-label{fill:var(--muted);font-size:11px}
 @media(max-width:620px){.workflow-map{padding:14px}.workflow-map-scroll{max-height:290px}}
+
+.workflow-receipts{margin:0 0 40px;min-width:0}
+.workflow-receipt-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.workflow-receipt-grid label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+.workflow-receipt-grid input,.workflow-receipt-grid textarea{display:block;width:100%;max-width:100%;min-width:0;margin:5px 0 10px;border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--surface);color:var(--ink);font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.workflow-receipt-grid textarea{resize:vertical}
+.workflow-receipt-grid textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.workflow-receipt-output{min-width:0}
+.workflow-receipt-output h3{font-size:20px}
+.receipt-progress{display:flex;gap:3px;margin:8px 0 12px}
+.receipt-progress span{flex:1;min-width:0;height:8px;border-radius:4px;background:var(--line)}
+.receipt-progress [data-status=completed]{background:var(--green)}
+.receipt-progress [data-status=failed]{background:#c07925}
+.receipt-row{border:1px solid var(--line);border-radius:9px;padding:10px;overflow-wrap:anywhere}
+.receipt-row summary{cursor:pointer;font-size:13px;font-weight:700}
+.receipt-row p{font-size:12px;color:var(--muted);margin:5px 0}
+.receipt-row pre{max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:6px;padding:10px;font-size:11px}
+.receipt-row[data-status=completed] summary{color:var(--green)}
+.receipt-row[data-status=failed] summary{color:var(--ink)}
+@media(max-width:740px){.workflow-receipt-grid{grid-template-columns:minmax(0,1fr);gap:12px}.workflow-receipts{padding:14px}}

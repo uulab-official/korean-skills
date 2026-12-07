@@ -175,6 +175,13 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(bound["steps"][1]["result"]["won"], 2200)
             self.assertTrue(bound["automaticDataBinding"])
             self.assertEqual(bound["summary"]["bindingAppliedCount"], 1)
+            checked = subprocess.run(["node", "scripts/ks.mjs", "verify-workflow-result"],
+                                     cwd=runtime, input=executed.stdout, capture_output=True, timeout=20)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            receipt = json.loads(checked.stdout)
+            self.assertTrue(receipt["stepHashesVerified"])
+            self.assertFalse(receipt["executionAuthenticated"])
+            self.assertEqual(receipt["summary"]["bindingAppliedCount"], 1)
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

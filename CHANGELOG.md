@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added a shared read-only workflow receipt verifier, CLI digest comparisons and local browser results dashboard with status, recorded binding lineage, hash checks and explicit result details. Bounded UTF-8 file/paste import and stale async result isolation; no replay or execution authentication. Added tampering, CLI/browser parity and extracted bundle tests.
 - Fixed the static-site canonical redirect probe test after adding the workflow route (four redirects and correct request count). Added a bounded interactive workflow dependency map with typed edges, keyboard selection, cycle prevention, step reordering and profile-specific CLI instructions. Added geometry, scope and browser regressions.
 - Added a responsive static workflow editor with scoped recipes, editable stages, dependency and typed-port binding controls, explicit JSON import/export and shared read-only planner diagnostics. Generated browser projection reuses CLI/MCP contracts and planner, never executes helpers, and has parity, desktop/mobile interaction and static site integrity regressions.
 - Added explicit same-unit helper result bindings in reviewed CLI workflows (KRW, days, units, date). Scoped contract ports, deferred literal-input diagnostics, runtime full schema validation and result/input hash lineage; no arbitrary paths, coercion or MCP execution. Added golden-port, failure, CLI and extracted-runtime regressions.

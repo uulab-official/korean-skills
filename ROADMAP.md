@@ -171,6 +171,8 @@
 
 - [x] Interactive dependency map, cycle prevention in the editor, stable step reordering and scope-specific CLI guidance; redirect probe regression corrected
 
+- [x] Shared workflow receipt consistency checks and offline execution-results dashboard, optional trusted digest comparisons and bounded local import
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
