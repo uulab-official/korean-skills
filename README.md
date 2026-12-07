@@ -374,3 +374,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 인사 보고서에 선택적 급여 기간·직원별 지급 및 공제 항목·지급액 대사를 추가했다. 누락 자료와 실제 입력 0원을 구분하고 제공 자료 합계, 증빙 상태, `payroll-summary.csv` 및 `payroll-lines.csv`를 제공한다. [가이드](docs/hr-tax-reports.md). 법정 급여·세율 자동 산정 및 실제 지급은 지원하지 않는다.
 
 인사 보고서에 선택적 일별 근태와 시간 기반 급여 대사를 추가했다. 사용자 지정 규칙과 중복 없는 분 배분, 지급 항목 연결, 금액 불일치 및 증빙 상태를 검토하고 두 CSV를 내보낸다. 실제 법정 근로시간 분류나 지급 의무는 판단하지 않는다. [가이드](docs/hr-tax-reports.md).
+
+세무 보고서에 선택적 부가세 매입·매출 자료 대사를 추가했다. 명시 세율, 증감 자료, 사용자 공제 분류, 기록 세액·장부 차이, 월별 집계와 증빙 검토를 지원하며 두 CSV를 내보낸다. 공제 분류 미확인 시 산술 차액을 보류한다. [가이드](docs/hr-tax-reports.md).

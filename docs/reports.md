@@ -94,3 +94,5 @@ node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-acc
 `hr-review`에 선택적 급여 기간과 직원별 급여 자료를 추가하면 `payroll-summary.csv`, `payroll-lines.csv`를 함께 생성한다. 급여 기록과 지급 자료 대사, 항목별 근거 범위 및 전체 제공 자료 합계를 확인하며 법정 명세서 발급·실제 지급 인증은 하지 않는다. [입력 가이드](hr-tax-reports.md).
 
 `hr-review`의 선택적 근태 연동은 일별 배분과 사용자 지정 시간당 단가·배율을 검토해 `attendance-days.csv`, `attendance-pay.csv`를 추가한다. 급여 기록과 시간 기반 산술 금액의 대사이며 실제 급여 수정이나 법정 수당 계산은 하지 않는다. [가이드](hr-tax-reports.md).
+
+`tax-prep-review`의 선택적 `vatReview`는 매입·매출 자료의 명시 세율, 사용자 공제 분류, 기록 세액과 장부 연결을 검토하며 `vat-documents.csv`, `vat-monthly.csv`를 추가한다. 공제 분류 미확인 자료가 있으면 산술 차액을 보류하고 기존 소득세 장부는 변경하지 않는다. [사용 가이드](hr-tax-reports.md).

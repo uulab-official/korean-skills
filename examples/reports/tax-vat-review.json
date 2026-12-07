@@ -1,0 +1,179 @@
+{
+  "reportDate": "2026-12-04",
+  "input": {
+    "taxYear": 2026,
+    "records": [
+      {
+        "ref": "R1",
+        "date": "2026-01-02",
+        "kind": "income",
+        "scope": "business",
+        "amountWon": 1000000,
+        "evidenceRef": "DOC1"
+      },
+      {
+        "ref": "R2",
+        "date": "2026-01-03",
+        "kind": "expense",
+        "scope": "business",
+        "amountWon": 250000,
+        "evidenceRef": "DOC2"
+      },
+      {
+        "ref": "R3",
+        "date": "2026-01-04",
+        "kind": "expense",
+        "scope": "unclassified",
+        "amountWon": 30000
+      },
+      {
+        "ref": "R4",
+        "date": "2026-01-05",
+        "kind": "expense",
+        "scope": "non-business",
+        "amountWon": 50000,
+        "evidenceRef": "DOC3"
+      },
+      {
+        "ref": "R5",
+        "date": "2026-01-06",
+        "kind": "income",
+        "scope": "business",
+        "amountWon": -100000,
+        "evidenceRef": "DOC1"
+      }
+    ],
+    "vatReview": {
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-03-31"
+      },
+      "rounding": "half-up",
+      "documents": [
+        {
+          "ref": "SALE-A",
+          "date": "2026-01-02",
+          "kind": "sale",
+          "effect": "add",
+          "supplyWon": 1000000,
+          "rateBps": 1000,
+          "recordedTaxWon": 100000,
+          "ledgerLink": {
+            "recordRef": "R1",
+            "basis": "supply"
+          },
+          "evidenceRef": "DOC1"
+        },
+        {
+          "ref": "BUY-A",
+          "date": "2026-01-03",
+          "kind": "purchase",
+          "effect": "add",
+          "supplyWon": 250000,
+          "rateBps": 1000,
+          "recordedTaxWon": 24000,
+          "deduction": "included",
+          "ledgerLink": {
+            "recordRef": "R2",
+            "basis": "supply"
+          },
+          "evidenceRef": "DOC2"
+        },
+        {
+          "ref": "BUY-B",
+          "date": "2026-01-04",
+          "kind": "purchase",
+          "effect": "add",
+          "supplyWon": 30000,
+          "rateBps": 1000,
+          "deduction": "unreviewed",
+          "ledgerLink": {
+            "recordRef": "R3",
+            "basis": "supply"
+          }
+        },
+        {
+          "ref": "BUY-C",
+          "date": "2026-01-05",
+          "kind": "purchase",
+          "effect": "add",
+          "supplyWon": 50000,
+          "rateBps": 1000,
+          "recordedTaxWon": 5000,
+          "deduction": "excluded",
+          "ledgerLink": {
+            "recordRef": "R4",
+            "basis": "supply"
+          },
+          "evidenceRef": "DOC3"
+        },
+        {
+          "ref": "SALE-ADJ",
+          "date": "2026-01-06",
+          "kind": "sale",
+          "effect": "subtract",
+          "supplyWon": 100000,
+          "rateBps": 1000,
+          "recordedTaxWon": 10000,
+          "ledgerLink": {
+            "recordRef": "R5",
+            "basis": "supply"
+          },
+          "evidenceRef": "DOC1"
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "ref": "DOC1",
+      "title": "합성 수입 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC2",
+      "title": "합성 지출 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC3",
+      "title": "합성 개인 지출 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "YEAR-DEMO",
+      "title": "합성 자료 수집 범위",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    }
+  ],
+  "bindings": [
+    {
+      "scope": "tax-year-coverage",
+      "sourceRefs": [
+        "YEAR-DEMO"
+      ]
+    },
+    {
+      "scope": "vat-period",
+      "sourceRefs": [
+        "YEAR-DEMO"
+      ]
+    }
+  ]
+}

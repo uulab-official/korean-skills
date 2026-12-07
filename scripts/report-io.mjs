@@ -18,12 +18,12 @@ function expected(type,r){
  else if(type==='launch-review'){names.push('checklist.csv');if(r.result?.privacy)names.push('privacy-hints.csv');}
  else if(type==='calendar-review')names.push('schedule.csv','schedule.ics');
  else if(type==='hr-review'){names.push("hr-summary.csv","leave-grants.csv","leave-events.csv","severance-estimates.csv");if(r.result?.payrollReview)names.push("payroll-summary.csv","payroll-lines.csv");if(r.result?.attendanceReview)names.push("attendance-days.csv","attendance-pay.csv");}
- else if(type==='tax-prep-review')names.push("tax-summary.csv","tax-monthly.csv","tax-records.csv","tax-shared-evidence.csv");
+ else if(type==='tax-prep-review'){names.push("tax-summary.csv","tax-monthly.csv","tax-records.csv","tax-shared-evidence.csv");if(r.result?.vatReview)names.push("vat-monthly.csv","vat-documents.csv");}
  else if(type==='pii-access-review')names.push("access-summary.csv","access-cases.csv","access-mismatches.csv");
  else fail('Unknown report type');
  return names.sort();
 }
-const allowed=new Set(['report.json','report.md','report.html','evidence.csv','sources.csv','products.csv','settlement.csv','portfolio.csv','portfolio-goals.csv','portfolio-sensitivity.csv','portfolio-overrides.csv','checklist.csv','privacy-hints.csv','schedule.csv','schedule.ics','manifest.json',"hr-summary.csv","leave-grants.csv","leave-events.csv","severance-estimates.csv","payroll-summary.csv","payroll-lines.csv","attendance-days.csv","attendance-pay.csv","tax-summary.csv","tax-monthly.csv","tax-records.csv","tax-shared-evidence.csv","access-summary.csv","access-cases.csv","access-mismatches.csv"]);
+const allowed=new Set(['report.json','report.md','report.html','evidence.csv','sources.csv','products.csv','settlement.csv','portfolio.csv','portfolio-goals.csv','portfolio-sensitivity.csv','portfolio-overrides.csv','checklist.csv','privacy-hints.csv','schedule.csv','schedule.ics','manifest.json',"hr-summary.csv","leave-grants.csv","leave-events.csv","severance-estimates.csv","payroll-summary.csv","payroll-lines.csv","attendance-days.csv","attendance-pay.csv","tax-summary.csv","tax-monthly.csv","tax-records.csv","tax-shared-evidence.csv","vat-monthly.csv","vat-documents.csv","access-summary.csv","access-cases.csv","access-mismatches.csv"]);
 export function writeReport(destination,files){
  if(typeof destination!=='string'||!destination.trim())fail('Explicit output directory required');
  const full=resolve(destination),parent=directory(dirname(full)),target=join(parent,basename(full)),repository=realpathSync(root);

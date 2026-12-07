@@ -171,3 +171,5 @@ Optional seller goal plans solve minimum whole bundles for a supplied product mi
 Optional HR payroll review adds bounded pay-period line items, recorded-payment reconciliation, missing-input states, separate evidence scopes, supplied-record totals and two verified CSV exports. Existing leave/severance reports are retained; no statutory rates, payment execution or legal payslip certification.
 
 Optional attendance review links user-classified, mutually exclusive daily minutes to explicit hourly-rate rules and recorded earning lines, with exact rounding, mismatch and evidence checks, and two manifest-verified CSV exports. No statutory work-time classification, wage entitlement or payment execution.
+
+Optional VAT document review links explicit rates, signed adjustments, user-supplied purchase classifications, recorded tax and ledger evidence to monthly review and two verified CSV exports. Unreviewed purchase classifications prevent a net scenario amount; no verified tax liability, refund, deduction or filing.

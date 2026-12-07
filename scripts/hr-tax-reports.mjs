@@ -6,6 +6,7 @@ import {run as tax} from '../skills/kr-income-tax-prep/scripts/run.mjs';
 import {skillSchemas,matches} from './mcp-schemas.mjs';
 import {preparePayrollReview,finalizePayrollReview,payrollTables} from './payroll-review.mjs';
 import {prepareAttendanceReview,finalizeAttendanceReview,attendanceTables} from './attendance-review.mjs';
+import {prepareVatDocumentReview,finalizeVatDocumentReview,vatDocumentTables} from './vat-document-review.mjs';
 
 const fail=m=>{throw new Error(m);};
 function exact(v,keys,label){
@@ -69,8 +70,10 @@ export function prepareHrTaxReport(type,input,reportDate){
   return {scopes,result:{schemaVersion:1,workflow:'hr-review',asOf:reportDate,employees,...(payrollReview?{payrollReview}:{}),...(attendanceReview?{attendanceReview}:{}),summary:{employees:employees.length,leaveRecordsSupplied:employees.filter(e=>e.leave!==null).length,severanceInputsSupplied:employees.filter(e=>e.severance!==null).length,estimateScenarios:employees.filter(e=>e.severance?.estimateBeforeTaxWon!=null).length,leaveEvents:eventCount},reviewRequired:true,statutoryEntitlementDetermined:false,actualPaymentDetermined:false,networkCalled:false}};
  }
  if(type==='tax-prep-review'){
-  if(!matches(skillSchemas['kr-income-tax-prep'],input))fail('Invalid tax preparation input');
-  const ledger=tax(input),year=String(ledger.taxYear).padStart(4,'0'),start=year+'-01-01',end=year+'-12-31';
+  exact(input,['taxYear','records','vatReview'],'tax preparation input');
+  const {vatReview:vatInput,...ledgerInput}=input;
+  if(!matches(skillSchemas['kr-income-tax-prep'],ledgerInput))fail('Invalid tax preparation input');
+  const ledger=tax(ledgerInput),year=String(ledger.taxYear).padStart(4,'0'),start=year+'-01-01',end=year+'-12-31';
   if(reportDate<start)fail('Tax year starts after report date');
   const reviewThrough=reportDate<end?reportDate:end;
   if(ledger.records.some(r=>r.date>reviewThrough))fail('Tax record after report cutoff');
@@ -86,7 +89,8 @@ export function prepareHrTaxReport(type,input,reportDate){
   }
   const shared=new Set(ledger.repeatedEvidence.flatMap(e=>e.recordRefs));
   const records=ledger.records.map(r=>({...r,reviewFlags:[...r.reviewFlags,...(shared.has(r.ref)?['shared-evidence-review']:[])],evidenceScope:scope('record:'+r.ref,r.date,r.date,r.evidenceRef?[r.evidenceRef]:[])}));
-  return {scopes,result:{schemaVersion:1,workflow:'tax-prep-review',reportDate,period:{start,reviewThrough,calendarYearEnd:end,isYearToDate:reviewThrough<end},...ledger,records,monthly,reviewRequired:true,recordsCompletenessVerified:false,networkCalled:false}};
+  const vatReview=Object.hasOwn(input,'vatReview')?prepareVatDocumentReview(vatInput,ledger,reviewThrough,scope):null;
+  return {scopes,result:{schemaVersion:1,workflow:'tax-prep-review',reportDate,period:{start,reviewThrough,calendarYearEnd:end,isYearToDate:reviewThrough<end},...ledger,records,monthly,...(vatReview?{vatReview}:{}),reviewRequired:true,recordsCompletenessVerified:false,networkCalled:false}};
  }
  fail('Unknown HR/tax report type');
 }
@@ -111,6 +115,7 @@ export function finalizeHrTaxReport(result,evidence){
  }
  result.coverageState=state('tax-year-coverage');
  result.recordsNeedingReview=result.records.filter(r=>r.reviewFlags.length>0).length;
+ if(result.vatReview)finalizeVatDocumentReview(result.vatReview,evidence);
 }
 function section(title,file,headers,rows){return {title,file,rows:[headers,...rows]};}
 export function hrTaxTables(r){
@@ -131,6 +136,7 @@ export function hrTaxTables(r){
   section('귀속연도 입력 자료 요약','tax-summary.csv',['귀속연도','검토 시작','검토 종료','거래 기록 수','사업 기록 차액(원)','증빙 누락 건','미분류 건','검토 신호 거래 수','자료 범위 증빙 상태'],[[v.taxYear,v.period.start,v.period.reviewThrough,v.recordCount,v.businessRecordedNetWon,v.missingEvidenceRefs.length,v.unclassifiedRefs.length,v.recordsNeedingReview,v.coverageState]]),
   section('월별 수입·지출 기록','tax-monthly.csv',['월','거래 수','사업 수입(원)','비사업 수입(원)','미분류 수입(원)','사업 지출(원)','비사업 지출(원)','미분류 지출(원)','사업 기록 차액(원)','자료 상태'],v.monthly.map(m=>[m.month,m.recordCount,...kinds.map(k=>m.totals.income[k]),...kinds.map(k=>m.totals.expense[k]),m.businessRecordedNetWon,m.recordStatus])),
   section('거래별 자료 및 검토 신호','tax-records.csv',['거래 참조','일자','종류','사용자 분류','금액(원)','증빙 참조','증빙 상태','검토 신호'],v.records.map(x=>[x.ref,x.date,x.kind,x.scope,x.amountWon,x.evidenceRef,x.evidenceState,x.reviewFlags.join('; ')])),
-  section('반복 증빙 참조','tax-shared-evidence.csv',['증빙 참조','연결 거래 참조'],v.repeatedEvidence.map(x=>[x.evidenceRef,x.recordRefs.join('; ')]))
+  section('반복 증빙 참조','tax-shared-evidence.csv',['증빙 참조','연결 거래 참조'],v.repeatedEvidence.map(x=>[x.evidenceRef,x.recordRefs.join('; ')])),
+  ...(v.vatReview?vatDocumentTables(v.vatReview):[])
  ];
 }

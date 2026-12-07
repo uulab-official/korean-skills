@@ -52,3 +52,5 @@ node scripts/run.mjs < assets/example.json
 예제 출력: `{"outputTax":10000,"deductibleInputTax":4000,"netEstimate":6000,"scope":"explicit-rate scenario, not a tax return"}`
 
 실제 개인정보·비밀값을 명령행 인자나 저장소에 기록하지 않는다. 입력의 적용 근거와 반올림 정책은 공식 자료 확인 후 별도로 기록한다.
+
+전체 저장소의 소득세 자료 검토 보고서는 선택적 부가세 자료 및 장부 대사를 지원한다. `examples/reports/tax-vat-review.json`은 합성 예제이며 명시 세율·사용자 공제 분류·행별 반올림·기록 세액과 장부 차이를 검토한다. 실제 공제 가능성·납부·환급·신고액은 판단하지 않는다.

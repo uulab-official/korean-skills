@@ -272,6 +272,17 @@ class BundleTests(unittest.TestCase):
             report = json.loads((attendance_out / "report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["result"]["attendanceReview"]["summary"]["differenceWon"], 20000)
             self.assertTrue((attendance_out / "attendance-pay.csv").is_file())
+            vat_out = temp / "report-vat"
+            vat_input = (runtime / "examples/reports/tax-vat-review.json").read_bytes()
+            result = subprocess.run(["node", "scripts/ks.mjs", "report", "tax-prep-review", "--out", str(vat_out)],
+                                    cwd=runtime, input=vat_input, capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(result.stdout)["integrityVerified"])
+            report = json.loads((vat_out / "report.json").read_text(encoding="utf-8"))
+            vat_data = report["result"]["vatReview"]["summary"]
+            self.assertEqual(vat_data["outputTaxWon"], 90000)
+            self.assertIsNone(vat_data["netScenarioWon"])
+            self.assertTrue((vat_out / "vat-documents.csv").is_file())
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted evaluation tools")
     def test_extracted_evaluation_kit(self):

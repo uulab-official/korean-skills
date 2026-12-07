@@ -77,3 +77,18 @@ node scripts/ks.mjs report hr-review --out ../attendance-review < examples/repor
 ```
 
 `attendance-days.csv`, `attendance-pay.csv`를 선택적으로 내보내며 기존 보고서 무결성 및 입력 재생성 검증에 포함한다. 합성 예제는 사용법 검증용이며 법정 수당, 실제 근로시간의 완전성, 지급 의무나 실제 지급을 인증하지 않는다. 해당 사업장의 적용 기준 및 급여 지급 항목 포함 여부는 별도 검토한다.
+
+## 부가세 자료·장부 연결 검토 (선택)
+
+`tax-prep-review` 입력에 `vatReview` 객체를 선택적으로 추가한다. `period.start/end`는 동일 귀속연도의 보고서 검토 종료일 이내이며, `rounding`은 floor/ceil/half-up이다. `documents`는 최대 1,000건. 각 행에는 가명 `ref`, `date`, `kind`(sale/purchase), `effect`(add/subtract), 비음수 정수 `supplyWon`, 사용자가 확인한 `rateBps`(0~10000)를 지정한다. 선택적 `recordedTaxWon`은 기록 세액의 비음수 크기이며 생략/null은 자료 미입력이다. subtract는 공급가액과 산술·기록 세액의 부호를 함께 반전한다. 실제 수정세금계산서 발행 또는 적법성 판단은 하지 않는다. purchase는 사용자 지정 `deduction`(included/excluded/unreviewed)이 필수이며 sale에는 지정하지 않는다. 공제 검토 미확인 자료가 하나라도 있으면 전체 산술 차액을 보류한다. 금액이 명시적으로 0인 자료와 누락은 구분한다.
+
+기존 부가세 helper의 행별 반올림을 재사용한다. 전체와 월별 공급가액·산술 세액·사용자 공제 분류 및 세액 불일치를 별도로 집계하고, 자료 없는 달의 금액은 null이다. 해당 월의 명시 분류에 따른 산술 차액이 있어도 실제 세액이나 해당 기간의 완전성을 증명하지 않는다. 세액 차이는 기록-산술이며 절대 차이 합계로 상쇄를 구분한다.
+
+선택적 `ledgerLink`는 기존 소득세 자료의 `recordRef`와 `basis`(supply/gross-recorded-tax)를 명시한다. 장부 항목 하나는 한 자료에만 연결한다. gross-recorded-tax는 기록 세액을 사용하므로 기록 세액이 없으면 대사하지 않는다. 장부의 수입·지출 방향과 사업 분류가 맞지 않으면 검토 대상으로 표시하며, 금액·일자 차이는 각각 표시한다. 자동 거래 매칭, 분할 정산 또는 세무 분류 변경을 하지 않는다. 각 자료의 선택적 `evidenceRef`를 `vat:document:<ref>`(자료 일자), 기간 근거를 `vat-period`에 연결한다. 연결 장부의 기존 증빙도 독립적으로 검토한다.
+
+```sh
+node scripts/ks.mjs report tax-prep-review < examples/reports/tax-vat-review.json
+node scripts/ks.mjs report tax-prep-review --out ../vat-review < examples/reports/tax-vat-review.json
+```
+
+`vat-documents.csv`, `vat-monthly.csv`를 기존 보고서와 함께 내보내며 해시 및 입력 재생성 검사를 적용한다. 예제는 합성 자료로 실제 세율/공제 기준을 제공하지 않는다. 홈택스 조회·신고, 세금계산서 발행, 실제 납부·환급액 산정은 하지 않는다. 적용 기간·세율·공제 가능성·신고 요건은 별도로 확인한다.

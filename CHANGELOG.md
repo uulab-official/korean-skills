@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added optional VAT document review to tax-prep reports: explicit per-line rates and rounding, signed adjustments, user-supplied deduction classifications, recorded tax and one-to-one ledger reconciliation, monthly and evidence checks, and two manifest-verified CSV exports. Unknown classifications block net scenario amounts; no tax-return or deduction determination.
 - Added optional HR attendance-to-payroll reconciliation using bounded daily minute allocations, user-provided hourly rates and multipliers, exact per-rule rounding, unique earning targets, separate mismatch/evidence states and two verified CSV exports. Preserved existing payroll totals; no statutory overtime inference or payment execution.
 - Added optional HR payroll-period review with bounded earning/deduction records, existing payroll arithmetic, recorded payment reconciliation, distinct missing-input and evidence states, supplied-record totals and two verified CSV exports. Added edge-case, CLI and extracted bundle tests. No statutory rate inference, actual payments or legal payslip certification.
 - Added optional seller goal plans for minimum whole-bundle quantities at a fixed SKU mix and exact minimum tick-aligned price for one SKU. Explicit capacity/range bounds, infeasible and missing-input states, existing fee rounding, goal CSV/evidence scopes and brute-force parity tests; no demand forecast or live pricing actions.
