@@ -38,3 +38,5 @@ review-tax-csv는 CSV 원문 SHA-256, 행 수, 헤더 언어, 변환된 compact 
 ledger: kind는 income/expense, scope는 business/non-business/unclassified. vat: kind는 sale/purchase, effect는 add/subtract; purchase의 deduction은 included/excluded/unreviewed를 명시한다. ledgerRef와 ledgerBasis(supply/gross-recorded-tax)는 함께 입력하거나 모두 비운다. cash: direction은 in/out, classification은 ledger/internal-transfer/unallocated. 내부이체는 transferRef가 필요하며 장부 배분을 하지 않는다. allocations는 ledger 분류 거래에만 연결한다. 금액 필수 칸의 빈 값은 0이 아니다. 선택적 세액·잔액·증빙 및 연결 칸은 비워 둘 수 있다. 구체적인 대사 규칙은 [인사·세무 보고서](hr-tax-reports.md)를 따른다.
 
 모든 참조 칸은 영문 시작 40자 이하 ASCII 가명 라벨만 허용하고 10자리 연속 숫자(구분자 제거 후)를 거부한다. 이는 개인정보 탐지 또는 익명성 보장이 아니므로 원본의 실명·계좌번호·주민등록번호 등은 먼저 제거한다. 수식 평가, 파일 업로드, 네트워크 호출, 자동 거래 매칭 및 세율·공제 자격 검증은 하지 않는다. 출력은 민감 자료일 수 있으므로 안전한 로컬 저장 위치를 사용한다. 리다이렉션으로 기존 파일을 덮어쓰지 않도록 주의한다.
+
+장부 거래 금액 0원 행은 기존 소득세 자료 helper와 동일하게 거부한다. 0원 잔액·세액 등 다른 표의 명시적 0은 각 표의 규칙을 따른다. 음수 장부 조정은 허용하며 증빙 누락은 기존 검토 신호로 표시한다.

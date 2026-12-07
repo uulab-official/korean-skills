@@ -36,6 +36,7 @@ const tables={
  ledger:{english:['ref','date','kind','scope','amountWon','evidenceRef'],korean:['거래참조','일자','구분','분류','금액','증빙참조'],max:1000,
   row:([ref,date,kind,scope,won,evidence])=>{
    const r={ref:label(ref),date:day(date),kind:choice(kind,['income','expense']),scope:choice(scope,['business','non-business','unclassified']),amountWon:number(won,true)};
+   if(r.amountWon===0)fail('Zero amount ledger record');
    optional(r,'evidenceRef',evidence,label);return r;
   }},
  vat:{english:['ref','date','kind','effect','supplyWon','rateBps','recordedTaxWon','deduction','ledgerRef','ledgerBasis','evidenceRef'],

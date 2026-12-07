@@ -48,13 +48,15 @@ test('Korean and English headers, UTF-8 BOM and quoted canonical fields are acce
   assert.ok(Object.values(t).every(v=>v.endsWith('\r\n')));
  }
 });
-test('minimal ledger import and explicit negative or zero integer values are preserved',()=>{
+test('minimal ledger import preserves signed adjustments and rejects zero ledger records',()=>{
  const q={reportDate:'2026-12-04',taxYear:2026,ledgerCsv:taxCsvTemplates().ledger+
-  'REF-A,2026-01-01,income,business,-100,\r\nREF-B,2026-01-02,expense,unclassified,0,\r\n'};
+  'REF-A,2026-01-01,income,business,-100,\r\nREF-B,2026-01-02,expense,unclassified,1,\r\n'};
  const p=prepare(q);
- assert.deepEqual(p.envelope.input.records.map(r=>r.amountWon),[-100,0]);
+ assert.deepEqual(p.envelope.input.records.map(r=>r.amountWon),[-100,1]);
  assert.equal(p.review.vatDocuments,null);assert.equal(p.review.cashTransactions,null);
  assert.ok(!Object.hasOwn(p.envelope.input.records[0],'evidenceRef'));
+ const zero=structuredClone(q);zero.ledgerCsv=zero.ledgerCsv.replace('unclassified,1,','unclassified,0,');
+ assert.throws(()=>prepare(zero),/Invalid ledger CSV record 3/);
  q.ledgerCsv=taxCsvTemplates().ledger;
  assert.equal(prepare(q).review.ledgerRecords,0);
 });
