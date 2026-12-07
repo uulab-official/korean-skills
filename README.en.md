@@ -137,3 +137,5 @@ HWPX `field-map` provides read-only paragraph/run and nested table/cell location
 HWPX `normalize-preview` and reviewed-digest `normalize-template` can repair split tokens across adjacent plain runs with identical explicit character styles and attributes. Existing fill stays strict; mixed controls/styles, unresolved tokens and overwrites are rejected. Rendering remains unverified.
 
 HWPX `table-check` reviews declared table dimensions, cell coordinates, merged spans, overlaps and gaps, with independent nested tables, bounded grid work and optional strict exit status. It does not modify documents or certify OWPML validity or rendering.
+
+Optional `--check-tables` gates HWPX previews, normalization, creation and verification on bounded declared grid review of each actual document. Invalid or incomplete reviews fail before writing; table-free documents remain allowed. Unguarded behavior and embedded manifests are unchanged.

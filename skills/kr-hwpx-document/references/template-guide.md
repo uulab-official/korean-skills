@@ -118,3 +118,19 @@ python scripts/hwpx.py table-check template.hwpx --strict
 표당 최대 100,000 격자 칸, 200,000 격자·범위 방문 작업 및 문서당 1,000,000 작업 한도를 적용한다. 표 요약과 상세 이슈는 각각 최대 1,000개이며 전체 건수와 잘림 상태를 별도로 반환한다. 본문, 치환값 또는 임의 속성 문자열을 출력하지 않는다. 기본 모드는 보고서를 출력하고, `--strict`는 표가 하나 이상 있고 모든 선언 격자 검사가 통과한 경우에만 종료 코드 0을 반환한다. 검토할 표가 없거나 이슈가 있으면 종료 코드 1을 반환하되 JSON 보고서는 유지한다. 잘못된 패키지 자체는 기존 오류 경계를 따른다.
 
 이 검사는 직접 `hp:tr`/`hp:tc`와 주소·병합 선언을 대상으로 한 제한적 검토이며 완전한 OWPML 스키마, 화면상 셀 크기·페이지 넘침, 서식 및 실제 한컴 렌더링을 인증하지 않는다. 문서나 표를 자동 수정하지 않으며 기존 생성 명령의 동작은 변경하지 않는다.
+
+
+## 문서 생성·검증의 표 구조 품질 게이트
+
+```sh
+python scripts/hwpx.py fill-preview template.hwpx --fields fields.json --check-tables
+python scripts/hwpx.py fill template.hwpx --fields fields.json --out result.hwpx --check-tables --expect-sha256 REVIEWED_DOCUMENT_SHA256
+python scripts/hwpx.py batch-plan template.hwpx --records-csv records.csv --check-tables
+python scripts/hwpx.py batch template.hwpx --records-csv records.csv --out documents.zip --check-tables --expect-sha256 REVIEWED_ARCHIVE_SHA256
+python scripts/hwpx.py fill-verify result.hwpx --check-tables
+python scripts/hwpx.py batch-verify documents.zip --check-tables
+```
+
+선택적 `--check-tables`는 단일/일괄 생성과 미리보기, 정규화 및 결과물 재검증에 적용한다. 실제 생성하거나 읽은 HWPX 바이트의 모든 표를 기존 제한된 선언 격자 검토로 검사한다. 겹침·누락·범위 오류 또는 작업량 제한으로 검토를 완료하지 못한 표가 하나라도 있으면 종료 코드 1을 반환하며 새 출력은 쓰지 않는다. 일괄 검증은 각 HWPX 멤버를 검사하므로 ZIP과 내부 manifest의 해시가 일치하더라도 잘못된 표를 통과시키지 않는다. 실패 시 `table-check`의 상세 결과로 원인을 확인한다. 표가 없는 문서는 이 게이트에서 허용한다. 표가 반드시 필요하면 별도로 `table-check --strict`를 사용한다.
+
+옵션을 사용한 단일 성공 결과는 `tableGate`에 표 개수·검토 상태(passed 또는 not-applicable)와 검사한 문서 해시를 반환한다. 일괄 성공은 정책 통과와 검사한 문서 수를 반환한다. 기존 문서 바이트, 일괄 ZIP 내부 manifest 및 옵션을 생략한 명령의 결과는 바꾸지 않는다. 예제 해시 이름은 검토한 미리보기 값으로 대체한다. 이 게이트는 전체 OWPML 스키마, 서식과 화면 배치, 전자서명 또는 한컴 실렌더링을 인증하지 않는다.

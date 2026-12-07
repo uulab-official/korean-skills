@@ -947,5 +947,150 @@ class HWPXTests(unittest.TestCase):
             self.assertEqual(source.read_bytes(), bad)
             self.assertEqual(list(root.iterdir()), [source])
 
+    def table_gate_fixture(self, valid):
+        cell = self.grid_cell
+        rows = [[cell(0, 0, 1, 2, "{{TITLE}}")], [cell(1, 0, 1, 2 if valid else 1)]]
+        return self.grid_fixture(rows)
+
+    def test_table_gate_single_bytes_and_no_table_compatibility(self):
+        fields = {"TITLE": "가명 예제"}
+        raw = self.table_gate_fixture(True)
+        before, default = hwpx.fill(raw, fields)
+        after, gated = hwpx.fill(raw, fields, check_tables=True)
+        self.assertEqual(before, after)
+        self.assertNotIn("tableGate", default)
+        expected = {"status": "passed", "tableCount": 1, "passedTableCount": 1,
+                    "documentSha256": hashlib.sha256(after).hexdigest()}
+        self.assertEqual(gated["tableGate"], expected)
+        self.assertEqual(hwpx.preview_fill(raw, fields, check_tables=True)["tableGate"], expected)
+        self.assertEqual(hwpx.verify_filled(after, template=raw, fields=fields,
+                                           check_tables=True)["tableGate"], expected)
+        self.assertNotIn(fields["TITLE"], json.dumps(gated, ensure_ascii=False))
+        no_table, summary = hwpx.fill(package(), fields, check_tables=True)
+        self.assertEqual(summary["tableGate"]["status"], "not-applicable")
+        self.assertEqual(summary["tableGate"]["tableCount"], 0)
+        self.assertEqual(hwpx.verify_filled(no_table, check_tables=True)["tableGate"]["status"],
+                         "not-applicable")
+        self.assertFalse(hwpx.table_check(no_table)["declaredGridChecksPassed"])
+
+    def test_table_gate_fails_closed_on_invalid_geometry_and_work_limits(self):
+        fields = {"TITLE": "가명 예제"}
+        raw = self.table_gate_fixture(False)
+        legacy, _ = hwpx.fill(raw, fields)
+        for call in (lambda: hwpx.fill(raw, fields, check_tables=True),
+                     lambda: hwpx.preview_fill(raw, fields, check_tables=True),
+                     lambda: hwpx.verify_filled(legacy, check_tables=True),
+                     lambda: hwpx.verify_filled(legacy, template=raw, fields=fields, check_tables=True)):
+            with self.assertRaises(hwpx.TableGateFailure):
+                call()
+        with patch.object(hwpx, "MAX_DOCUMENT_GRID_WORK", 1):
+            with self.assertRaises(hwpx.TableGateFailure):
+                hwpx.fill(self.table_gate_fixture(True), fields, check_tables=True)
+
+    def test_table_gate_batch_keeps_archive_and_manifest_and_checks_each_member(self):
+        records = {"records": [{"ref": "A", "fields": {"TITLE": "one"}},
+                               {"ref": "B", "fields": {"TITLE": "two"}}]}
+        source = self.table_gate_fixture(True)
+        archive, manifest = hwpx.build_batch(source, records)
+        checked_archive, checked_manifest = hwpx.build_batch(source, records, check_tables=True)
+        self.assertEqual((archive, manifest), (checked_archive, checked_manifest))
+        expected = {"status": "passed", "checkedDocumentCount": 2,
+                    "tableFreeDocumentsAllowed": True}
+        self.assertEqual(hwpx.plan_batch(source, records, check_tables=True)["tableGate"], expected)
+        self.assertEqual(hwpx.verify_batch(archive, template=source, envelope=records,
+                                           check_tables=True)["tableGate"], expected)
+        self.assertNotIn("tableGate", manifest)
+        bad_template = self.table_gate_fixture(False)
+        bad_archive, _ = hwpx.build_batch(bad_template, records)
+        with self.assertRaises(hwpx.TableGateFailure):
+            hwpx.build_batch(bad_template, records, check_tables=True)
+        with self.assertRaises(hwpx.TableGateFailure):
+            hwpx.plan_batch(bad_template, records, check_tables=True)
+        with self.assertRaises(hwpx.TableGateFailure):
+            hwpx.verify_batch(bad_archive, check_tables=True)
+        # Valid hashes alone are insufficient, even when only the last member
+        # contains invalid geometry and the manifest is self-consistent.
+        bad_document, _ = hwpx.fill(bad_template, records["records"][1]["fields"])
+        def rewrite(members):
+            metadata = json.loads(members[0][1])
+            metadata["documents"][1].update(bytes=len(bad_document), sha256=hashlib.sha256(bad_document).hexdigest())
+            return [("manifest.json", json.dumps(metadata).encode()), members[1],
+                    (members[2][0], bad_document)]
+        mixed = self.rewrite_batch(archive, rewrite)
+        self.assertTrue(hwpx.verify_batch(mixed)["manifestIntegrityVerified"])
+        with self.assertRaises(hwpx.TableGateFailure):
+            hwpx.verify_batch(mixed, check_tables=True)
+
+    def test_table_gate_normalization_preserves_optional_policy(self):
+        for valid in (True, False):
+            # Add a separate section with a table to the split-token fixture.
+            split = hwpx.load_package(self.split_fixture())["Contents/section0.xml"]
+            table = hwpx.load_package(self.table_gate_fixture(valid))["Contents/section0.xml"]
+            table = table.replace(b"{{TITLE}}", b"static")
+            source = package(section=split, extra={"Contents/section1.xml": table})
+            normalized, _ = hwpx.normalize_template(source)
+            if valid:
+                checked, result = hwpx.normalize_template(source, check_tables=True)
+                self.assertEqual(checked, normalized)
+                self.assertEqual(result["tableGate"]["status"], "passed")
+            else:
+                with self.assertRaises(hwpx.TableGateFailure):
+                    hwpx.normalize_template(source, check_tables=True)
+
+    def test_table_gate_cli_prevents_output_and_retains_legacy_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template, fields, records = root / "template.hwpx", root / "fields.json", root / "records.csv"
+            out, archive = root / "out.hwpx", root / "out.zip"
+            bad = self.table_gate_fixture(False)
+            template.write_bytes(bad)
+            fields.write_text('{"TITLE":"example"}', encoding="utf-8")
+            records.write_bytes(b"ref,TITLE\r\nA,one\r\nB,two\r\n")
+            command = [sys.executable, str(SCRIPT)]
+            single = [str(template), "--fields", str(fields)]
+            batch = [str(template), "--records-csv", str(records)]
+            for args in (["fill-preview", *single], ["fill", *single, "--out", str(out)],
+                         ["batch-preview", *batch], ["batch-plan", *batch],
+                         ["batch", *batch, "--out", str(archive)]):
+                failed = subprocess.run(command + args + ["--check-tables"], capture_output=True)
+                self.assertEqual(failed.returncode, 1, failed.stderr)
+                self.assertIn(b"table grid review failed", failed.stderr)
+                self.assertEqual(failed.stdout, b"")
+                self.assertFalse(out.exists())
+                self.assertFalse(archive.exists())
+            self.assertEqual(template.read_bytes(), bad)
+            for args in (["fill", *single, "--out", str(out)], ["batch", *batch, "--out", str(archive)]):
+                legacy = subprocess.run(command + args, capture_output=True)
+                self.assertEqual(legacy.returncode, 0, legacy.stderr)
+                self.assertNotIn("tableGate", json.loads(legacy.stdout))
+            for action, path in (("fill-verify", out), ("batch-verify", archive)):
+                failed = subprocess.run(command + [action, str(path), "--check-tables"], capture_output=True)
+                self.assertEqual(failed.returncode, 1)
+                self.assertIn(b"table grid review failed", failed.stderr)
+            out.unlink()
+            archive.unlink()
+            valid = self.table_gate_fixture(True)
+            template.write_bytes(valid)
+            preview = subprocess.run(command + ["fill-preview", *single, "--check-tables"], capture_output=True)
+            self.assertEqual(preview.returncode, 0, preview.stderr)
+            digest = json.loads(preview.stdout)["documentSha256"]
+            created = subprocess.run(command + ["fill", *single, "--out", str(out),
+                                                "--check-tables", "--expect-sha256", digest], capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            self.assertEqual(json.loads(created.stdout)["tableGate"]["documentSha256"], digest)
+            planned = subprocess.run(command + ["batch-plan", *batch, "--check-tables"], capture_output=True)
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            digest = json.loads(planned.stdout)["archiveSha256"]
+            created = subprocess.run(command + ["batch", *batch, "--out", str(archive),
+                                                "--check-tables", "--expect-sha256", digest], capture_output=True)
+            self.assertEqual(created.returncode, 0, created.stderr)
+            self.assertEqual(json.loads(created.stdout)["tableGate"]["checkedDocumentCount"], 2)
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), digest)
+            for action, path in (("fill-verify", out), ("batch-verify", archive)):
+                verified = subprocess.run(command + [action, str(path), "--check-tables"], capture_output=True)
+                self.assertEqual(verified.returncode, 0, verified.stderr)
+                self.assertEqual(json.loads(verified.stdout)["tableGate"]["status"], "passed")
+            self.assertEqual(template.read_bytes(), valid)
+
 if __name__ == "__main__":
     unittest.main()

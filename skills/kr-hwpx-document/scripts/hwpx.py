@@ -447,6 +447,31 @@ def table_check(raw):
             "renderingVerified": False, "outputWritten": False}
 
 
+class TableGateFailure(Invalid):
+    """At least one declared table grid failed or could not be reviewed."""
+
+
+def enforce_table_gate(raw):
+    """Review actual document bytes; no-table documents need no grid checks."""
+    report = table_check(raw)
+    if report["tableCount"] and not report["declaredGridChecksPassed"]:
+        raise TableGateFailure("Declared table grid review failed.")
+    return {"status": "passed" if report["tableCount"] else "not-applicable",
+            "tableCount": report["tableCount"],
+            "passedTableCount": report["passedTableCount"],
+            "documentSha256": report["documentSha256"]}
+
+
+def with_batch_gate_summary(result, checked, count):
+    # Report policy success outside the embedded manifest; no new archive
+    # metadata or claim that every document contained a table.
+    if not checked:
+        return result
+    return {**result, "tableGate": {"status": "passed",
+                                    "checkedDocumentCount": count,
+                                    "tableFreeDocumentsAllowed": True}}
+
+
 def validate_fields(fields):
     if not isinstance(fields, dict) or not fields or len(fields) > 100:
         raise Invalid("Expected 1–100 template fields.")
@@ -577,7 +602,7 @@ def normalize_plain_group(doc, nodes):
     return fixed
 
 
-def normalize_template(raw):
+def normalize_template(raw, *, check_tables=False):
     """Explicitly repair narrowly supported same-style split tokens in a copy."""
     entries = editable_entries(raw)
     fixed = Counter()
@@ -628,12 +653,14 @@ def normalize_template(raw):
     summary = inspect(output)
     if summary["unsupportedPlaceholderCounts"] or summary["placeholderCounts"] != dict(expected):
         raise Invalid("Normalized template inventory changed unexpectedly.")
+    if check_tables:
+        summary["tableGate"] = enforce_table_gate(output)
     return output, {**summary, "normalizedPlaceholderCounts": dict(fixed),
                     "changedSections": changed_sections, "sourceSha256": sha256(raw),
                     "normalizedSha256": sha256(output), "normalizedBytes": len(output)}
 
 
-def fill(raw, fields):
+def fill(raw, fields, *, check_tables=False):
     fields = validate_fields(fields)
     entries = editable_entries(raw)
     changed = set()
@@ -696,6 +723,8 @@ def fill(raw, fields):
         raise Invalid("Output contains an unfilled placeholder.")
     summary["replacements"] = dict(counts)
     summary["changedSections"] = len(changed)
+    if check_tables:
+        summary["tableGate"] = enforce_table_gate(result)
     return result, summary
 
 
@@ -775,15 +804,15 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def preview_fill(raw, fields):
+def preview_fill(raw, fields, *, check_tables=False):
     """Generate and inspect exactly the same bytes as fill, without writing."""
-    document, summary = fill(raw, fields)
+    document, summary = fill(raw, fields, check_tables=check_tables)
     return {**summary, "templateSha256": sha256(raw),
             "documentSha256": sha256(document), "documentBytes": len(document),
             "outputWritten": False}
 
 
-def verify_filled(raw, expected_sha256=None, template=None, fields=None):
+def verify_filled(raw, expected_sha256=None, template=None, fields=None, *, check_tables=False):
     """Read-only checks of a completed document and optional original-input replay."""
     if len(raw) > MAX_PACKAGE:
         raise Invalid("Package exceeds size limit.")
@@ -812,13 +841,15 @@ def verify_filled(raw, expected_sha256=None, template=None, fields=None):
         if expected != raw:
             raise Invalid("Document does not match the supplied original inputs.")
         rebuilt = True
+    if check_tables:
+        summary["tableGate"] = enforce_table_gate(raw)
     return {**summary, "schemaVersion": 1, "documentBytes": len(raw),
             "documentSha256": digest,
             "expectedDocumentSha256Matched": expected_sha256 is not None,
             "inputRebuildMatched": rebuilt, "authenticityVerified": False}
 
 
-def prepare_batch(raw, envelope):
+def prepare_batch(raw, envelope, *, check_tables=False):
     records = batch_records(envelope)
     entries = load_package(raw)
     if sum(map(len, entries.values())) * len(records) > MAX_BATCH_WORK:
@@ -831,7 +862,7 @@ def prepare_batch(raw, envelope):
     total = 0
     expanded_total = 0
     for ref, fields in records:
-        document, summary = fill(raw, fields)
+        document, summary = fill(raw, fields, check_tables=check_tables)
         total += len(document)
         with zipfile.ZipFile(io.BytesIO(document)) as archive:
             expanded_total += sum(info.file_size for info in archive.infolist())
@@ -848,8 +879,8 @@ def prepare_batch(raw, envelope):
     return documents, manifest
 
 
-def build_batch(raw, envelope):
-    documents, manifest = prepare_batch(raw, envelope)
+def build_batch(raw, envelope, *, check_tables=False):
+    documents, manifest = prepare_batch(raw, envelope, check_tables=check_tables)
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
@@ -883,12 +914,13 @@ def check_expected_output(data, expected):
     return actual
 
 
-def plan_batch(raw, envelope):
+def plan_batch(raw, envelope, *, check_tables=False):
     """Build the exact final ZIP in memory, including its outer metadata."""
-    archive, manifest = build_batch(raw, envelope)
-    return {"schemaVersion": 1, "archiveSha256": sha256(archive),
-            "archiveBytes": len(archive), "manifest": manifest,
-            "outputWritten": False}
+    archive, manifest = build_batch(raw, envelope, check_tables=check_tables)
+    result = {"schemaVersion": 1, "archiveSha256": sha256(archive),
+              "archiveBytes": len(archive), "manifest": manifest,
+              "outputWritten": False}
+    return with_batch_gate_summary(result, check_tables, manifest["recordCount"])
 
 
 def positive_int(value, maximum):
@@ -932,7 +964,7 @@ def validate_batch_manifest(manifest):
         raise Invalid("Batch document output exceeds size limit.")
 
 
-def read_batch(raw, expected_sha256=None):
+def read_batch(raw, expected_sha256=None, *, check_tables=False):
     """Read a bounded generated batch without extracting any ZIP member."""
     if len(raw) > MAX_BATCH_ARCHIVE:
         raise Invalid("Batch archive exceeds size limit.")
@@ -985,7 +1017,7 @@ def read_batch(raw, expected_sha256=None):
                     expanded_total += sum(item.file_size for item in inner.infolist())
                 if expanded_total > MAX_BATCH_WORK:
                     raise Invalid("Batch expanded output exceeds work limit.")
-                summary = verify_filled(document)
+                summary = verify_filled(document, check_tables=check_tables)
                 if row["changedSections"] > summary["sectionCount"]:
                     raise Invalid("Manifest changed section count exceeds document sections.")
                 documents.append((row["name"], document))
@@ -997,8 +1029,8 @@ def read_batch(raw, expected_sha256=None):
         raise Invalid("Invalid or unsupported batch archive.") from None
 
 
-def verify_batch(raw, expected_sha256=None, template=None, envelope=None):
-    manifest, documents, digest = read_batch(raw, expected_sha256)
+def verify_batch(raw, expected_sha256=None, template=None, envelope=None, *, check_tables=False):
+    manifest, documents, digest = read_batch(raw, expected_sha256, check_tables=check_tables)
     if (template is None) != (envelope is None):
         raise Invalid("Provide both the template and records for rebuild verification.")
     rebuilt = False
@@ -1011,14 +1043,15 @@ def verify_batch(raw, expected_sha256=None, template=None, envelope=None):
         if expected_manifest != manifest or expected_docs != documents:
             raise Invalid("Batch does not match the supplied original inputs.")
         rebuilt = True
-    return {"schemaVersion": 1, "archiveSha256": digest,
-            "expectedArchiveSha256Matched": expected_sha256 is not None,
-            "recordCount": manifest["recordCount"],
-            "manifestIntegrityVerified": True,
-            "basicPackageChecksPassed": True,
-            "inputRebuildMatched": rebuilt,
-            "authenticityVerified": False,
-            "schemaValidated": False, "renderingVerified": False}
+    result = {"schemaVersion": 1, "archiveSha256": digest,
+              "expectedArchiveSha256Matched": expected_sha256 is not None,
+              "recordCount": manifest["recordCount"],
+              "manifestIntegrityVerified": True,
+              "basicPackageChecksPassed": True,
+              "inputRebuildMatched": rebuilt,
+              "authenticityVerified": False,
+              "schemaValidated": False, "renderingVerified": False}
+    return with_batch_gate_summary(result, check_tables, manifest["recordCount"])
 
 
 def read_json(path, limit):
@@ -1099,6 +1132,10 @@ def main(argv=None):
         source = command.add_mutually_exclusive_group(required=command is not verify)
         source.add_argument("--records")
         source.add_argument("--records-csv")
+    for command in (normalize_preview, normalize, f, single_preview, single_verify,
+                    preview, plan, batch, verify):
+        command.add_argument("--check-tables", action="store_true",
+                             help="Reject output if any declared table grid fails bounded review")
     args = parser.parse_args(argv)
     try:
         if args.action in ("fill", "batch", "normalize-template") and args.expect_sha256 is not None and not is_hash(args.expect_sha256):
@@ -1109,7 +1146,7 @@ def main(argv=None):
             document = bounded_read(args.document, MAX_PACKAGE)
             template = bounded_read(args.template, MAX_PACKAGE) if args.template is not None else None
             fields = validate_fields(read_json(args.fields, 256 * 1024)) if args.fields is not None else None
-            result = verify_filled(document, args.sha256, template, fields)
+            result = verify_filled(document, args.sha256, template, fields, check_tables=args.check_tables)
             print(json.dumps(result, ensure_ascii=False))
             return 0
         if args.action == "batch-verify":
@@ -1122,7 +1159,7 @@ def main(argv=None):
             # Explicit JSON null is not an omitted records argument.
             if has_records:
                 batch_records(records)
-            result = verify_batch(archive, args.sha256, template, records)
+            result = verify_batch(archive, args.sha256, template, records, check_tables=args.check_tables)
             print(json.dumps(result, ensure_ascii=False))
             return 0
         raw = bounded_read(args.template, MAX_PACKAGE)
@@ -1137,7 +1174,7 @@ def main(argv=None):
         elif args.action in ("normalize-preview", "normalize-template"):
             if args.action == "normalize-template" and Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")
-            output, result = normalize_template(raw)
+            output, result = normalize_template(raw, check_tables=args.check_tables)
             result["outputWritten"] = False
             if args.action == "normalize-template":
                 check_expected_output(output, args.expect_sha256)
@@ -1147,13 +1184,13 @@ def main(argv=None):
         elif args.action == "fill":
             if Path(args.out).suffix.lower() != ".hwpx":
                 raise Invalid("Output must have .hwpx extension.")
-            output, result = fill(raw, read_json(args.fields, 256 * 1024))
+            output, result = fill(raw, read_json(args.fields, 256 * 1024), check_tables=args.check_tables)
             digest = check_expected_output(output, args.expect_sha256)
             write_new(args.out, output)
             if digest is not None:
                 result = {**result, "documentSha256": digest, "expectedOutputSha256Matched": True}
         elif args.action == "fill-preview":
-            result = preview_fill(raw, read_json(args.fields, 256 * 1024))
+            result = preview_fill(raw, read_json(args.fields, 256 * 1024), check_tables=args.check_tables)
         elif args.action == "batch-template":
             if Path(args.out).suffix.lower() != ".csv":
                 raise Invalid("Output must have .csv extension.")
@@ -1162,13 +1199,15 @@ def main(argv=None):
             result = {"templateSha256": sha256(raw), "csvSha256": sha256(output),
                       "csvBytes": len(output), "headerOnly": True}
         elif args.action == "batch-preview":
-            _, result = prepare_batch(raw, read_batch_input(args))
+            _, result = prepare_batch(raw, read_batch_input(args), check_tables=args.check_tables)
+            result = with_batch_gate_summary(result, args.check_tables, result["recordCount"])
         elif args.action == "batch-plan":
-            result = plan_batch(raw, read_batch_input(args))
+            result = plan_batch(raw, read_batch_input(args), check_tables=args.check_tables)
         elif args.action == "batch":
             if Path(args.out).suffix.lower() != ".zip":
                 raise Invalid("Batch output must have .zip extension.")
-            output, result = build_batch(raw, read_batch_input(args))
+            output, result = build_batch(raw, read_batch_input(args), check_tables=args.check_tables)
+            result = with_batch_gate_summary(result, args.check_tables, result["recordCount"])
             digest = check_expected_output(output, args.expect_sha256)
             write_new(args.out, output)
             if digest is not None:
@@ -1178,6 +1217,9 @@ def main(argv=None):
             raise Invalid("Unsupported action.")
         print(json.dumps(result, ensure_ascii=False))
         return 0
+    except TableGateFailure:
+        print("HWPX table grid review failed. Run table-check on the document or template before continuing.", file=sys.stderr)
+        return 1
     except PreviewMismatch:
         print("HWPX output differs from the reviewed SHA-256. Generate a new preview and review it before writing.", file=sys.stderr)
         return 1
