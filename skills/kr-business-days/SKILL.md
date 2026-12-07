@@ -45,3 +45,5 @@ node scripts/run.mjs < assets/example.json
 시작·종료 포함, ISO 요일(월=1~일=7), 사용자 확인 제외일을 입력한다. 주말과 제외일 중복을 한 번만 제외한다. 1~3660일의 범위. 공식 공휴일 커버리지와 법정 마감일을 검증하지 않는다.
 
 합성 예제 및 기대 결과: assets/example.json, assets/expected.json. 실개인정보와 원문 세무자료 대신 가명 참조를 사용한다.
+
+전체 저장소 또는 전체 ZIP에서는 `node scripts/ks.mjs holiday-business-days < examples/calendar/holiday-business-days.json`으로 합성 공휴일 자료와 월별 영업일 계산 연결을 확인할 수 있다. 실제 일정은 승인된 공식 조회 결과로 교체하고 적용 달력을 검토한다. 독립 helper의 입력 규격과 동작은 그대로다.

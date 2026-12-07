@@ -358,3 +358,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 업무 플래너에 로컬 실행 결과 대시보드와 `verify-workflow-result` CLI를 추가했다. 완료·실패·건너뜀, 단계별 결과 해시, 데이터 연결 출처를 검토하고 선택적으로 신뢰할 수 있는 결과 해시와 대조한다. 실행 인증 및 업무상 검증은 별도다.
 
 공공데이터 어댑터 3종의 공통 전송 제한과 안전한 오류 진단을 통일했다. 공휴일 조회는 최대 12개월 연속 범위의 명시적 dry-run/live 입력을 지원한다. 실제 발급 키 호출은 별도 검증한다.
+
+공휴일 조회 자료를 영업일 계산에 연결하는 `holiday-business-days` CLI를 추가했다. 필요한 조회 월 준비, 제공 자료의 월별 누락·날짜 집계 확인, 중복 제외일 제거, 월별 업무일수, 선택적 스냅샷 해시 대조를 지원한다. [사용 안내](docs/holiday-business-days.md). 예제는 합성 자료이며 실제 달력 확인은 별도다.

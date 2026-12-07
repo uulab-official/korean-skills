@@ -1,0 +1,91 @@
+{
+  "start": "2026-12-24",
+  "end": "2027-01-04",
+  "weekendIsoDays": [
+    6,
+    7
+  ],
+  "additionalExcludedDates": [
+    "2026-12-25",
+    "2027-01-04"
+  ],
+  "holidayResponse": {
+    "mode": "live",
+    "operation": "public-holidays-range",
+    "source": "https://www.data.go.kr/data/15012690/openapi.do",
+    "checkedAt": "2027-01-01T00:00:00.000Z",
+    "startMonth": "2026-12",
+    "endMonth": "2027-01",
+    "requestCount": 2,
+    "months": [
+      {
+        "year": 2026,
+        "month": 12,
+        "checkedAt": "2027-01-01T00:00:00.000Z",
+        "totalCount": 3,
+        "records": [
+          {
+            "date": "2026-12-25",
+            "name": "합성 휴일 A",
+            "sequence": "1",
+            "kind": "01",
+            "isPublicHoliday": true
+          },
+          {
+            "date": "2026-12-25",
+            "name": "합성 휴일 B",
+            "sequence": "2",
+            "kind": "01",
+            "isPublicHoliday": true
+          },
+          {
+            "date": "2026-12-26",
+            "name": "합성 주말 휴일",
+            "sequence": "1",
+            "kind": "01",
+            "isPublicHoliday": true
+          }
+        ],
+        "publicHolidayDates": [
+          "2026-12-25",
+          "2026-12-26"
+        ],
+        "responseComplete": true
+      },
+      {
+        "year": 2027,
+        "month": 1,
+        "checkedAt": "2027-01-01T00:00:00.000Z",
+        "totalCount": 2,
+        "records": [
+          {
+            "date": "2027-01-01",
+            "name": "합성 휴일 C",
+            "sequence": "1",
+            "kind": "01",
+            "isPublicHoliday": true
+          },
+          {
+            "date": "2027-01-02",
+            "name": "합성 비휴일",
+            "sequence": "1",
+            "kind": "01",
+            "isPublicHoliday": false
+          }
+        ],
+        "publicHolidayDates": [
+          "2027-01-01"
+        ],
+        "responseComplete": true
+      }
+    ],
+    "publicHolidayDates": [
+      "2026-12-25",
+      "2026-12-26",
+      "2027-01-01"
+    ],
+    "responseComplete": true,
+    "calendarCoverageVerified": false,
+    "legalDeadlineDetermined": false
+  }
+}

@@ -182,6 +182,14 @@ class BundleTests(unittest.TestCase):
             self.assertTrue(receipt["stepHashesVerified"])
             self.assertFalse(receipt["executionAuthenticated"])
             self.assertEqual(receipt["summary"]["bindingAppliedCount"], 1)
+            calendar = subprocess.run(["node", "scripts/ks.mjs", "holiday-business-days"], cwd=runtime,
+                                      input=(runtime / "examples/calendar/holiday-business-days.json").read_bytes(),
+                                      capture_output=True, timeout=20)
+            self.assertEqual(calendar.returncode, 0, calendar.stderr)
+            reviewed_calendar = json.loads(calendar.stdout)
+            self.assertEqual(reviewed_calendar["result"]["workingDays"], 5)
+            self.assertFalse(reviewed_calendar["networkCalled"])
+            self.assertFalse(reviewed_calendar["calendarCoverageVerified"])
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

@@ -155,3 +155,5 @@ The workflow studio now visualizes actual dependency waves and typed edges, supp
 Inspect local run receipts in the workflow studio or with `verify-workflow-result`. Shared checks cover result hashes, recorded binding lineage, scope, dependency order and status totals. Optional trusted digest comparison is not execution authentication or replay. No upload or persistent storage.
 
 All three official adapters use synchronized bounded transport, safe rate-limit/access/timeout diagnostics and no automatic retries. The holiday adapter accepts explicit inclusive month ranges (up to 12 months), with dry-run scope and sequential approved live requests. Authenticated live API compatibility remains unverified.
+
+Offline `holiday-business-days` bridges supplied normalized holiday lookup snapshots into the existing business-day helper. It plans the required month range, checks recorded month coverage and holiday aggregation, deduplicates custom exclusions, returns monthly arithmetic and optionally compares a trusted snapshot digest. Synthetic examples are not official calendars; authenticity and legal deadlines remain unverified. [Guide](docs/holiday-business-days.md).

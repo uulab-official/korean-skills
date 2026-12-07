@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added offline holiday-business-days CLI: required month planning, strict normalized holiday snapshot checks, record/date reconciliation, custom exclusion union, monthly arithmetic using the existing helper and optional trusted snapshot digest. Added mock adapter integration, edge-case, CLI and extracted bundle regressions; no external retrieval or legal deadline claims.
 - Unified three standalone official transports with full request/body timeout, bounded response and JSON tree, safe HTTP/rate-limit diagnostics, fixed endpoints and no automatic retries. Added explicit inclusive 1–12 month holiday-range dry-run and sequential live lookup, fail-fast semantics, stricter NTS input and transport/mock/CLI regressions.
 - Added a shared read-only workflow receipt verifier, CLI digest comparisons and local browser results dashboard with status, recorded binding lineage, hash checks and explicit result details. Bounded UTF-8 file/paste import and stale async result isolation; no replay or execution authentication. Added tampering, CLI/browser parity and extracted bundle tests.
 - Fixed the static-site canonical redirect probe test after adding the workflow route (four redirects and correct request count). Added a bounded interactive workflow dependency map with typed edges, keyboard selection, cycle prevention, step reordering and profile-specific CLI instructions. Added geometry, scope and browser regressions.

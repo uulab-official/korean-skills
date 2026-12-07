@@ -84,3 +84,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## 검토 기반 로컬 실행
 
 `review-workflow [--pack ID] < plan.json` 및 `run-workflow --expect-sha256 HASH [--pack ID] < plan.json`을 사용한다. [실행 가이드](reviewed-workflow.md).
+
+## 공휴일 자료 연결형 영업일 검토
+
+`holiday-business-days [--sha256 HASH] < input.json`으로 조회 월 범위를 준비하거나 제공된 정규화 결과를 기존 영업일 계산기에 연결한다. [사용 안내](holiday-business-days.md).
