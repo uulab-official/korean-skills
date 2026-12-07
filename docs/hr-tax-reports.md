@@ -92,3 +92,18 @@ node scripts/ks.mjs report tax-prep-review --out ../vat-review < examples/report
 ```
 
 `vat-documents.csv`, `vat-monthly.csv`를 기존 보고서와 함께 내보내며 해시 및 입력 재생성 검사를 적용한다. 예제는 합성 자료로 실제 세율/공제 기준을 제공하지 않는다. 홈택스 조회·신고, 세금계산서 발행, 실제 납부·환급액 산정은 하지 않는다. 적용 기간·세율·공제 가능성·신고 요건은 별도로 확인한다.
+
+## 입출금 자료와 장부 대사 (선택)
+
+`tax-prep-review`의 선택적 `cashReview`는 `period`(같은 귀속연도 및 보고서 검토 종료일 이내), `accounts`(1~30개), `transactions`(최대 1000건)를 받는다. 계좌는 가명 `ref`와 선택적 `openingBalanceWon`, `closingBalanceWon`, `evidenceRef`만 입력한다. 실제 계좌번호, 이름, 은행 인증키를 제공하지 않는다. 잔액은 안전 정수 원 단위이며 음수도 명시할 수 있다. 거래는 고유 가명 ref, accountRef, date, direction(in/out), 양의 정수 amountWon, classification 및 선택적 evidenceRef를 가진다.
+
+`ledger` 분류는 명시적 `allocations`(recordRef, 양의 amountWon, 거래당 최대 30개, 전체 최대 4000개)를 제공한다. 여러 거래에서 하나의 사업 장부 항목으로 나눠 배분하거나 한 거래를 여러 사업 장부 항목에 배분할 수 있다. 같은 거래 내 중복 링크와 거래액 초과 배분을 거부하며 기간 내 사업 분류·부호가 일치해야 한다. 수입 음수 조정은 출금 방향, 지출 음수 조정은 입금 방향이다. 입출금 시점 차이를 허용하되 동일 검토 기간 내 기록만 연결한다. 배분액과 장부 금액 차이는 기록의 크기 기준으로 미배분, 부분 배분, 일치, 초과 배분을 구분한다. 전체 거래 합계와 장부 금액을 자동 일치시키거나 과세소득으로 바꾸지 않는다.
+
+`internal-transfer` 분류는 `transferRef`를 명시하고 장부 배분을 하지 않는다. 같은 참조에 서로 다른 계좌의 입금·출금이 같은 금액으로 존재하면 기록상 짝 일치, 그렇지 않으면 검토 필요다. 한 그룹은 최대 두 거래이며 이체일이 다를 수 있다. 사용자 지정 분류를 제외한 순이동액은 실제 외부 현금흐름 또는 사업소득이 아니다. `unallocated` 분류는 링크를 허용하지 않는다. 계좌별 시작 잔액과 제공 거래 순이동으로 종료 잔액을 대조하되 거래 없는 계좌, 시작/종료 잔액 미입력은 일치로 표시하지 않는다. 누락 거래나 실제 은행 잔액을 인증하지 않는다.
+
+```sh
+node scripts/ks.mjs report tax-prep-review < examples/reports/tax-cash-review.json
+node scripts/ks.mjs report tax-prep-review --out ../cash-review < examples/reports/tax-cash-review.json
+```
+
+`cash-period`, `cash:account:<ref>`, `cash:transaction:<ref>`의 증빙과 연결 장부의 기존 `record:<ref>` 증빙을 별도로 검사한다. `cash-accounts.csv`, `cash-transactions.csv`, `cash-ledger.csv`, `cash-transfers.csv`를 선택적으로 생성하며 부가세 자료 검토와 함께 사용할 수 있다. 합성 예제는 실제 금융 자료가 아니다. 은행 연결, 자동 매칭, 이체, 지급, 세무 신고를 하지 않는다.

@@ -283,6 +283,17 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(vat_data["outputTaxWon"], 90000)
             self.assertIsNone(vat_data["netScenarioWon"])
             self.assertTrue((vat_out / "vat-documents.csv").is_file())
+            cash_out = temp / "report-cash"
+            cash_input = (runtime / "examples/reports/tax-cash-review.json").read_bytes()
+            result = subprocess.run(["node", "scripts/ks.mjs", "report", "tax-prep-review", "--out", str(cash_out)],
+                                    cwd=runtime, input=cash_input, capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(result.stdout)["integrityVerified"])
+            report = json.loads((cash_out / "report.json").read_text(encoding="utf-8"))
+            cash = report["result"]["cashReview"]["summary"]
+            self.assertEqual(cash["netMovementWon"], 800000)
+            self.assertEqual(cash["unallocatedWon"], 150000)
+            self.assertTrue((cash_out / "cash-ledger.csv").is_file())
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted evaluation tools")
     def test_extracted_evaluation_kit(self):

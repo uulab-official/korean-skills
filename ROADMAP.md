@@ -193,6 +193,8 @@
 
 - [x] VAT document and ledger reconciliation with explicit classifications, signed adjustments, monthly review and verified exports
 
+- [x] Offline cash statement and ledger reconciliation, explicit allocations, transfer-pair and balance checks, verified exports
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

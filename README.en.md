@@ -173,3 +173,5 @@ Optional HR payroll review adds bounded pay-period line items, recorded-payment 
 Optional attendance review links user-classified, mutually exclusive daily minutes to explicit hourly-rate rules and recorded earning lines, with exact rounding, mismatch and evidence checks, and two manifest-verified CSV exports. No statutory work-time classification, wage entitlement or payment execution.
 
 Optional VAT document review links explicit rates, signed adjustments, user-supplied purchase classifications, recorded tax and ledger evidence to monthly review and two verified CSV exports. Unreviewed purchase classifications prevent a net scenario amount; no verified tax liability, refund, deduction or filing.
+
+Optional cash ledger review adds pseudonymous statement records, explicit split allocations, transfer-pair and balance arithmetic, separate evidence checks and four verified CSV exports alongside VAT review. No bank connection, automated matching, payment or tax-income determination.
