@@ -10,6 +10,7 @@
  <link rel="stylesheet" href="directory.css">
  <link rel="stylesheet" href="workflow.css">
  <script defer src="workflow-engine.js"></script>
+ <script defer src="workflow-graph.js"></script>
  <script defer src="workflow-ui.js"></script>
 </head>
 <body>
@@ -23,6 +24,12 @@
    <div class="workflow-field"><label for="wf-pack">업무 범위</label><select id="wf-pack"></select><button class="secondary" type="button" id="wf-apply-pack">범위 적용 · 초기화</button></div>
    <div class="workflow-field"><label for="wf-recipe">업무 레시피</label><select id="wf-recipe"></select><button class="secondary" type="button" id="wf-load-recipe">레시피로 교체</button></div>
    <div class="workflow-actions"><button type="button" class="secondary" id="wf-example">견적 연결 예제</button><button type="button" class="secondary" id="wf-clear">새 계획</button></div>
+  </section>
+  <section class="paper workflow-map" aria-label="업무 연결 지도">
+   <div class="workflow-heading"><div><p class="kicker">WORKFLOW MAP</p><h2>업무 연결 지도</h2></div><p class="muted">노드를 선택하여 설정을 편집하세요.</p></div>
+   <div class="workflow-legend"><span><i class="legend-dependency"></i> 선행 관계</span><span><i class="legend-binding"></i> 데이터 연결</span><span>실행 상태가 아닌 구조 미리보기</span></div>
+   <p id="wf-map-empty" class="muted">단계를 추가하면 검토 순서가 표시됩니다.</p>
+   <div id="wf-map-scroll" class="workflow-map-scroll" tabindex="0" role="region" aria-label="스크롤 가능한 업무 연결 지도" hidden><div id="wf-map"></div></div>
   </section>
   <section class="workflow-layout" aria-label="업무 편집기">
    <section class="paper workflow-steps"><div class="workflow-heading"><div><p class="kicker">01 / BUILD</p><h2>업무 단계</h2></div><span id="wf-count" class="muted" role="status"></span></div>
@@ -43,7 +50,8 @@
       <div class="workflow-field"><label for="wf-to">대상 입력 필드</label><select id="wf-to"></select></div>
       <button class="secondary" type="button" id="wf-bind">연결 추가</button><div id="wf-bindings"></div>
      </fieldset>
-     <button type="button" class="secondary" id="wf-delete">단계 및 관련 연결 삭제</button>
+     <div class="workflow-actions"><button type="button" class="secondary" id="wf-up">위로 이동</button><button type="button" class="secondary" id="wf-down">아래로 이동</button><button type="button" class="secondary" id="wf-delete">단계 및 관련 연결 삭제</button></div>
+     <p class="muted">이동은 독립 단계의 검토 순서에만 영향을 줍니다. 선행 관계가 항상 우선입니다.</p>
     </div>
    </section>
    <section class="paper workflow-review"><div class="workflow-heading"><div><p class="kicker">03 / REVIEW</p><h2>계획 검토</h2></div><button type="button" class="primary" id="wf-validate">계획 검증</button></div>
@@ -53,8 +61,8 @@
     <div class="workflow-actions"><button type="button" class="secondary" id="wf-download" disabled>JSON 다운로드</button><button type="button" class="secondary" id="wf-copy" disabled>JSON 복사</button></div>
     <p id="wf-copy-status" class="muted" role="status"></p>
     <details><summary>기존 계획 불러오기</summary><label for="wf-import">명시적 steps 형식 JSON</label><textarea id="wf-import" rows="5" spellcheck="false" autocomplete="off"></textarea><button type="button" id="wf-import-apply" class="secondary">검사 후 계획 교체</button></details>
-    <details><summary>로컬에서 실행하는 방법</summary><pre><code>node scripts/ks.mjs review-workflow &lt; plan.json
-node scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256 &lt; plan.json</code></pre><p class="muted">팩 범위를 선택했다면 두 명령에 동일한 --pack ID를 지정하세요. CLI에서 입력값과 해시를 다시 검토합니다.</p><p><a href="https://github.com/uulab-official/korean-skills/blob/main/docs/reviewed-workflow.md">실행 가이드 ↗</a></p></details>
+    <details><summary>로컬에서 실행하는 방법</summary><pre><code id="wf-cli">node scripts/ks.mjs review-workflow &lt; plan.json
+node scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256 &lt; plan.json</code></pre><p class="muted">현재 업무 범위에 맞춘 명령입니다. 계획 JSON은 실행 권한을 포함하지 않으므로 표시된 팩 옵션을 유지하세요. CLI에서 입력값과 해시를 다시 검토합니다.</p><p><a href="https://github.com/uulab-official/korean-skills/blob/main/docs/reviewed-workflow.md">실행 가이드 ↗</a></p></details>
    </section>
   </section>
  </main>

@@ -47,3 +47,31 @@ test('browser planning rejects invalid graphs and unsafe input without exposing 
  assert.doesNotMatch(script,/\b(?:innerHTML|outerHTML|insertAdjacentHTML|fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|eval)\b/);
  assert.doesNotMatch(files.get('workflow-engine.js'),/\b(?:runReviewedWorkflow|spawnSync|readFileSync|localStorage|sessionStorage|indexedDB)\b/);
 });
+
+test('visual graph layout uses actual dependency order and typed edges without exposing input values',()=>{
+ const context=vm.createContext({});
+ vm.runInContext(files.get('workflow-graph.js'),context,{timeout:3000});
+ const graph=context.KoreanSkillsWorkflowGraph,request=read('examples/plans/bound-quotation.json');
+ const plan=planWorkflow(request),bindings=Object.fromEntries(request.steps.map(s=>[s.id,s.bindings??[]]));
+ const layout=plain(graph.layout(plan.steps,bindings));
+ assert.deepEqual(layout.nodes.map(n=>[n.id,n.wave]),[['quote',1],['display',2]]);
+ assert.deepEqual(layout.edges.map(e=>[e.from,e.to,e.bindingCount]),[['quote','display',1]]);
+ assert.ok(layout.nodes[0].x+layout.nodes[0].width<layout.nodes[1].x);
+ assert.ok(layout.nodes.every(n=>n.x+n.width<=layout.width&&n.y+n.height<=layout.height));
+ assert.equal(graph.canAddDependency(request.steps,'quote','display'),false);
+ assert.equal(graph.canAddDependency(request.steps,'display','quote'),true);
+ assert.equal(graph.canAddDependency(request.steps,'quote','quote'),false);
+ assert.equal(graph.canAddDependency(request.steps,'quote','unknown'),false);
+ const chain=Array.from({length:20},(_,i)=>({id:'s'+i,target:'kr-korean-currency',dependsOn:i?['s'+(i-1)]:[],input:{won:i}}));
+ const long=plain(graph.layout(planWorkflow({steps:chain}).steps));
+ assert.equal(long.nodes.length,20);assert.equal(long.edges.length,19);assert.equal(long.waves.length,20);
+ assert.equal(graph.canAddDependency(chain,'s0','s19'),false);
+ assert.ok(long.width<5000);
+ const independent=chain.map(s=>({...s,dependsOn:[]}));
+ const wide=plain(graph.layout(planWorkflow({steps:independent}).steps));
+ assert.equal(wide.waves.length,1);assert.equal(wide.edges.length,0);assert.ok(wide.height<2000);
+ assert.ok(wide.nodes.every(n=>n.y+n.height<=wide.height));
+ assert.deepEqual(plain(graph.layout(plan.steps,bindings)),layout);
+ assert.throws(()=>graph.layout([{id:'a',wave:1,dependsOn:['missing']}]));
+ assert.ok(files.get('workflow.html').includes('workflow-graph.js'));
+});

@@ -352,3 +352,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 ## 웹 업무 플래너 (정적 빌드)
 
 `node scripts/build-site.mjs --out site-dist` 후 `site-dist/workflow.html`에서 스킬 선택, 레시피, 선행 관계, 동일 단위 데이터 연결 및 검증한 계획 JSON 내보내기를 사용할 수 있다. 실제 실행은 기존 로컬 CLI에서만 가능하다. [업무 계획 가이드](docs/workflow-planner.md).
+
+업무 플래너의 연결 지도는 실제 단계와 의존 관계를 시각화하고 데이터 연결을 구분한다. 키보드 노드 선택, 순환 관계 사전 차단, 단계 순서 편집, 팩별 CLI 안내를 지원한다. 지도는 실행 상태가 아닌 구조 미리보기이다.

@@ -169,6 +169,8 @@
 
 - [x] Static visual workflow editor with shared planner, scoped recipes, typed binding controls, dependency review and explicit JSON import/export; browser and static integrity regression definitions
 
+- [x] Interactive dependency map, cycle prevention in the editor, stable step reordering and scope-specific CLI guidance; redirect probe regression corrected
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

@@ -149,3 +149,5 @@ Reviewed local workflow execution is available through CLI-only `review-workflow
 Explicit same-unit scalar bindings connect declared helper result ports to reviewed local CLI inputs, with deferred preflight, runtime schema checks and input/result hash lineage. No arbitrary expressions, nested paths, coercion, or MCP executor. See the bound quotation example and [execution guide](docs/reviewed-workflow.md).
 
 The built static site includes a responsive workflow editor at `workflow.html`: scoped recipes, explicit steps, typed bindings, input JSON, shared planner diagnostics and manual plan export. It never runs helpers or persists input; execution remains in the reviewed local CLI.
+
+The workflow studio now visualizes actual dependency waves and typed edges, supports keyboard node selection and step reordering, prevents cyclic dependency selection, and prints scope-specific CLI commands. The map is structural preview, not execution status.

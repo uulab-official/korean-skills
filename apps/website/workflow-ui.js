@@ -2,7 +2,7 @@
 // In-memory editor. Export is explicit; the browser never executes a skill.
 (function(){
  'use strict';
- const engine=globalThis.KoreanSkillsWorkflow,$=id=>document.getElementById(id);
+ const engine=globalThis.KoreanSkillsWorkflow,graph=globalThis.KoreanSkillsWorkflowGraph,$=id=>document.getElementById(id);
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const option=(value,text)=>{const n=el('option',text);n.value=value;return n;};
  const copy=value=>JSON.parse(JSON.stringify(value));
@@ -32,6 +32,8 @@
   }
   $('wf-target').replaceChildren(...groups.values());
   $('wf-example').disabled=pack!==null;
+  const scope=pack?' --pack '+pack:'';
+  $('wf-cli').textContent='node scripts/ks.mjs review-workflow'+scope+' < plan.json\nnode scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256'+scope+' < plan.json';
  }
  function replacePlan(request){
   // Require a structurally valid explicit graph before replacing any editor state.
@@ -56,6 +58,39 @@
    if(s.bindings.length)b.append(el('small','결과 연결 '+s.bindings.length+'개'));
    b.addEventListener('click',()=>{selected=s.id;render();});return b;
   }));
+ }
+ function renderGraph(){
+  const host=$('wf-map'),scroll=$('wf-map-scroll'),left=scroll.scrollLeft,top=scroll.scrollTop;
+  host.replaceChildren();scroll.hidden=steps.length===0;$('wf-map-empty').hidden=steps.length!==0;
+  if(!steps.length)return;
+  // Graph structure remains available while a user is editing invalid JSON.
+  // Never feed draft inputs into the layout or imply they have been checked.
+  const shape=engine.plan({steps:steps.map(s=>({id:s.id,target:s.target,dependsOn:[...s.dependsOn]}))},pack);
+  const model=graph.layout(shape.steps,Object.fromEntries(steps.map(s=>[s.id,s.bindings])));
+  const make=(tag,attrs={},value)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [key,v] of Object.entries(attrs))n.setAttribute(key,String(v));
+   if(value!==undefined)n.textContent=value;return n;};
+  const shorten=(value,max)=>{const chars=Array.from(value);return chars.length>max?chars.slice(0,max-1).join('')+'…':value;};
+  const svg=make('svg',{width:model.width,height:model.height,viewBox:'0 0 '+model.width+' '+model.height,role:'group','aria-label':'업무 검토 순서와 연결 관계'});
+  for(const w of model.waves)svg.append(make('text',{x:w.x,y:24,class:'map-wave'},'WAVE '+String(w.number).padStart(2,'0')));
+  for(const edge of model.edges){
+   const cls=edge.bindingCount?' binding':'',line=make('path',{d:edge.path,class:'map-edge'+cls,'data-from':edge.from,'data-to':edge.to});
+   line.append(make('title',{},edge.from+' → '+edge.to+(edge.bindingCount?' · 데이터 연결 '+edge.bindingCount+'개':' · 선행 관계')));
+   svg.append(line,make('path',{d:edge.arrow,class:'map-arrow'+cls,'aria-hidden':'true'}));
+  }
+  for(const node of model.nodes){
+   const g=make('g',{class:'map-node',tabindex:0,role:'button','aria-pressed':node.id===selected,
+    'aria-label':node.title+' · '+node.id,'data-graph-step':node.id});
+   g.append(make('title',{},node.title+' · '+node.id),
+    make('rect',{x:node.x,y:node.y,width:node.width,height:node.height,rx:9}),
+    make('text',{x:node.x+11,y:node.y+19,class:'node-label'},shorten(node.id,24)),
+    make('text',{x:node.x+11,y:node.y+42,class:'node-title'},shorten(node.title,13)));
+   const activate=()=>{selected=node.id;render();[...host.querySelectorAll('[data-graph-step]')].find(n=>n.dataset.graphStep===selected)?.focus({preventScroll:true});};
+   g.addEventListener('click',activate);
+   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
+   svg.append(g);
+  }
+  host.append(svg);scroll.scrollLeft=left;scroll.scrollTop=top;
  }
  function renderBindingOptions(){
   const s=current();sourceChoices=[];$('wf-from').replaceChildren();$('wf-to').replaceChildren();
@@ -94,18 +129,30 @@
   $('wf-clear-input').disabled=!c.schemaAvailable;
   $('wf-deps').replaceChildren(...steps.filter(row=>row.id!==s.id).map(row=>{
    const label=el('label'),check=el('input');check.type='checkbox';check.value=row.id;check.checked=s.dependsOn.includes(row.id);
-   // A binding's source must remain a direct dependency until removed.
-   check.disabled=s.bindings.some(b=>b.fromStep===row.id);
-   check.addEventListener('change',()=>{s.dependsOn=check.checked?[...s.dependsOn,row.id]:s.dependsOn.filter(d=>d!==row.id);invalidate();render();});
-   label.append(check,el('span',row.id+' · '+title(row.target)));return label;
+   // Preserve direct bindings and prevent cycles before the graph is changed.
+   const cycle=!check.checked&&!graph.canAddDependency(steps,s.id,row.id);
+   check.disabled=cycle||s.bindings.some(b=>b.fromStep===row.id);
+   check.addEventListener('change',()=>{
+    if(check.checked&&!graph.canAddDependency(steps,s.id,row.id)){check.checked=false;error('순환 선행 관계는 추가할 수 없습니다.');return;}
+    s.dependsOn=check.checked?[...s.dependsOn,row.id]:s.dependsOn.filter(d=>d!==row.id);invalidate();render();
+   });
+   label.append(check,el('span',row.id+' · '+title(row.target)+(cycle?' · 순환 관계 제한':'')));return label;
   }));
   if(steps.length===1)$('wf-deps').append(el('p','다른 단계를 추가하면 연결할 수 있습니다.','muted'));
   $('wf-bindings').replaceChildren(...s.bindings.map((b,i)=>{
    const row=el('div',undefined,'workflow-binding');row.append(el('span',b.fromStep+'.'+b.fromField+' → '+b.toField),btn('연결 해제',()=>{s.bindings.splice(i,1);invalidate();render();}));return row;
   }));
+  const index=steps.indexOf(s);$('wf-up').disabled=index===0;$('wf-down').disabled=index===steps.length-1;
   renderBindingOptions();
  }
- function render(){renderSteps();renderInspector();}
+ function render(){renderSteps();renderInspector();renderGraph();}
+ function moveSelected(delta){
+  const i=steps.findIndex(s=>s.id===selected),j=i+delta;
+  if(i<0||j<0||j>=steps.length)return;
+  [steps[i],steps[j]]=[steps[j],steps[i]];invalidate();render();
+ }
+ $('wf-up').addEventListener('click',()=>moveSelected(-1));
+ $('wf-down').addEventListener('click',()=>moveSelected(1));
  function validate(){
   invalidate();
   let q,p;

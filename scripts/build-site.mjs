@@ -122,7 +122,7 @@ export function createSite({baseUrl}={}){
  const workflow=read('apps/website/workflow.html').replace('</head>',metadata('업무 플래너 | Korean Skills','한국형 복합 업무 단계와 데이터 연결을 구성하는 읽기 전용 로컬 계획 편집기.',base,'workflow.html')+'</head>');
  files.set('workflow.html',workflow);pages.push('workflow.html');
  files.set('workflow-engine.js',buildWorkflowWeb(read,cat,packs));
- for(const name of ['workflow.css','workflow-ui.js'])files.set(name,read('apps/website/'+name));
+ for(const name of ['workflow.css','workflow-graph.js','workflow-ui.js'])files.set(name,read('apps/website/'+name));
  // A real not-found page disables the Pages SPA fallback for absent static assets.
  addPage('404.html','페이지를 찾을 수 없어요 | Korean Skills','요청한 페이지가 없거나 주소가 변경되었습니다.','<section class="hero"><p class="kicker">404 / PAGE NOT FOUND</p><h1>페이지를 찾을 수 없어요.</h1><p class="lead">주소를 확인하거나 전체 스킬과 업무별 도구를 다시 찾아보세요.</p><div class="hero-actions"><a class="primary" href="'+(base?esc(base):'index.html')+'">홈으로 이동</a><a class="secondary" href="'+(base?esc(new URL('tools',base).href):'tools.html')+'">계산기 보기</a></div></section>',[]);
  for(const name of ['tools.css','tools-engine.js','tools-ui.js','directory.css','directory-ui.js'])files.set(name,read('apps/website/'+name));

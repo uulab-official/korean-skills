@@ -27,10 +27,11 @@ function fixture(mutate=()=>{}){
 test('all public files, canonical routes and a true 404 match the trusted source',async()=>{
  const {site,calls,fetcher}=fixture();const result=await verifyLiveSite(base,{fetcher});
  assert.equal(result.pagesVerified,91);assert.equal(result.publicFilesVerified,site.files.size-2);
- assert.equal(result.canonicalRedirects.length,3);assert.equal(result.missingRouteStatus,404);assert.equal(result.liveDeploymentVerified,true);
+ assert.deepEqual(result.canonicalRedirects.map(r=>[r.from,r.to]),['index.html','tools.html','workflow.html','skills/kr-korean-currency/index.html'].map(path=>[new URL(path,base).href,new URL(publicPath(path),base).href]));
+ assert.equal(result.missingRouteStatus,404);assert.equal(result.liveDeploymentVerified,true);
  assert.equal(result.publisherAuthenticated,false);assert.equal(result.browserInteractionVerified,false);
  assert.equal(calls[0],new URL('site-manifest.json',base).href);assert.equal(calls.at(-1),calls[0]);
- assert.equal(calls.length,result.publicFilesVerified+5);
+ assert.equal(calls.length,result.publicFilesVerified+result.canonicalRedirects.length+2);
 });
 test('stale manifest fails before other pages are requested',async()=>{
  const {calls,fetcher}=fixture(row=>{if(row.path==='site-manifest.json')row.body='stale';});
