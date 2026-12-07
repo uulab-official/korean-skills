@@ -2,12 +2,13 @@
 import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {fail,exact,keyValue,noKeyEcho,requestJson,transportDiagnostic} from './transport.mjs';
 
 const ENDPOINT='https://api.odcloud.kr/api/nts-businessman/v1/status';
 const SOURCE='https://www.data.go.kr/data/15081808/openapi.do';
-function fail(message){throw new Error(message);}
 export function prepare(input){
- if(!input||!Array.isArray(input.businessNumbers)||input.businessNumbers.length<1||input.businessNumbers.length>100)fail('Provide 1–100 business numbers.');
+ exact(input,['businessNumbers']);
+ if(!Array.isArray(input.businessNumbers)||input.businessNumbers.length<1||input.businessNumbers.length>100)fail('Provide 1–100 business numbers.');
  const numbers=input.businessNumbers.map(value=>{
   if(typeof value!=='string'||! /^(?:[0-9]{10}|[0-9]{3}-[0-9]{2}-[0-9]{5})$/.test(value.trim()))fail('Invalid business number format.');
   return value.trim().replace(/-/g,'');
@@ -35,21 +36,13 @@ export function normalize(payload,numbers){
   return {index,lookup:statusCode?'status-returned':'status-unavailable',statusCode,taxTypeCode,closedOn:safeDate(r.end_dt)};
  });
 }
-async function readLimited(response){
- const reader=response.body?.getReader();if(!reader)fail('Missing response body.');
- const chunks=[];let size=0;try{for(;;){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>1000000){await reader.cancel();fail('Response exceeds limit.');}chunks.push(value);}}finally{reader.releaseLock();}
- try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));}catch{fail('Invalid JSON response.');}
-}
 export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date()}={}){
  const numbers=prepare(input);
  if(!live)return {mode:'dry-run',host:'api.odcloud.kr',count:numbers.length,networkCalled:false,source:SOURCE};
- if(typeof key!=='string'||!key.trim()||key.length>2048)fail('Set NTS_SERVICE_KEY to your approved decoded API key.');
- const url=new URL(ENDPOINT);url.searchParams.set('serviceKey',key);url.searchParams.set('returnType','JSON');
- let response;
- try{response=await fetcher(url,{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({b_no:numbers}),redirect:'error',signal:AbortSignal.timeout(10000)});}catch{fail('Official API request failed or timed out.');}
- if(!response.ok)fail('Official API returned HTTP '+Number(response.status)+'.');
- let payload;try{payload=await readLimited(response);}catch{fail('Official API response invalid or exceeds size limit.');}
- return {mode:'live',source:SOURCE,checkedAt:clock().toISOString(),records:normalize(payload,numbers),identityVerified:false};
+ const credential=keyValue(key,'NTS_SERVICE_KEY');
+ const url=new URL(ENDPOINT);url.searchParams.set('serviceKey',credential);url.searchParams.set('returnType','JSON');
+ const payload=await requestJson(url,{fetcher,method:'POST',body:JSON.stringify({b_no:numbers}),maxBytes:1000000});
+ return noKeyEcho({mode:'live',source:SOURCE,checkedAt:clock().toISOString(),records:normalize(payload,numbers),identityVerified:false},credential);
 }
 if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.
@@ -72,5 +65,5 @@ if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(pro
   const output=JSON.stringify(result,null,2)+'\n';
   if(Buffer.byteLength(output,'utf8')>8388608)stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');
   process.stdout.write(output);
- }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
+ }catch(e){console.error(errors.has(e)?e.message:transportDiagnostic(e)??'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
 }

@@ -153,3 +153,5 @@ The built static site includes a responsive workflow editor at `workflow.html`: 
 The workflow studio now visualizes actual dependency waves and typed edges, supports keyboard node selection and step reordering, prevents cyclic dependency selection, and prints scope-specific CLI commands. The map is structural preview, not execution status.
 
 Inspect local run receipts in the workflow studio or with `verify-workflow-result`. Shared checks cover result hashes, recorded binding lineage, scope, dependency order and status totals. Optional trusted digest comparison is not execution authentication or replay. No upload or persistent storage.
+
+All three official adapters use synchronized bounded transport, safe rate-limit/access/timeout diagnostics and no automatic retries. The holiday adapter accepts explicit inclusive month ranges (up to 12 months), with dry-run scope and sequential approved live requests. Authenticated live API compatibility remains unverified.

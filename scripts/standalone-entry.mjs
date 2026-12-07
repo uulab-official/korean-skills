@@ -32,7 +32,7 @@ export function renderEntry({keyEnv=null}={}){
  "  const output=JSON.stringify(result,null,2)+'\\n';\n"+
  "  if(Buffer.byteLength(output,'utf8')>"+OUTPUT_BYTES+")stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');\n"+
  "  process.stdout.write(output);\n"+
- " }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}\n"+
+ " }catch(e){console.error(errors.has(e)?e.message:"+(keyEnv?"transportDiagnostic(e)??":"")+"'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}\n"+
  "}\n";
 }
 export function synchronize(source,options={}){

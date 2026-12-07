@@ -173,6 +173,8 @@
 
 - [x] Shared workflow receipt consistency checks and offline execution-results dashboard, optional trusted digest comparisons and bounded local import
 
+- [x] Synchronized official adapter transport, bounded request lifecycle and safe rate-limit diagnostics; explicit 1–12 month holiday range lookup with mock coverage
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

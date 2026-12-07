@@ -2,14 +2,32 @@
 import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {fail,object,exact,count,string,digits,date,array,requestJson,keyValue,noKeyEcho} from './transport.mjs';
+import {fail,object,exact,count,string,digits,date,array,requestJson,keyValue,noKeyEcho,transportDiagnostic} from './transport.mjs';
 
 const ENDPOINT='https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo';
 const SOURCE='https://www.data.go.kr/data/15012690/openapi.do';
-export function prepare(input){
- exact(input,['year','month']);const {year,month}=input;
+function monthParams(year,month){
  if(!Number.isSafeInteger(year)||year<1900||year>2100||!Number.isSafeInteger(month)||month<1||month>12)fail('Specify year 1900–2100 and month 1–12');
  return {year,month,yearMonth:String(year)+'-'+String(month).padStart(2,'0')};
+}
+function monthIndex(value){
+ if(typeof value!=='string'||! /^\d{4}-(?:0[1-9]|1[0-2])$/.test(value))fail('Expected YYYY-MM');
+ const [year,month]=value.split('-').map(Number);
+ monthParams(year,month);
+ return year*12+month-1;
+}
+export function prepare(input){
+ exact(input,['year','month','startMonth','endMonth']);
+ if(Object.hasOwn(input,'startMonth')||Object.hasOwn(input,'endMonth')){
+  if(Object.hasOwn(input,'year')||Object.hasOwn(input,'month'))fail('Choose a single month or a month range');
+  const start=monthIndex(input.startMonth),end=monthIndex(input.endMonth);
+  if(end<start||end-start>=12)fail('Month range must include 1–12 months');
+  const months=Array.from({length:end-start+1},(_,i)=>{
+   const n=start+i;return monthParams(Math.floor(n/12),n%12+1);
+  });
+  return {startMonth:input.startMonth,endMonth:input.endMonth,months};
+ }
+ return monthParams(input.year,input.month);
 }
 export function normalize(payload,params){
  const response=object(object(payload).response),header=object(response.header);
@@ -30,13 +48,34 @@ export function normalize(payload,params){
  const publicHolidayDates=[...new Set(records.filter(r=>r.isPublicHoliday).map(r=>r.date))];
  return {year:params.year,month:params.month,totalCount:total,records,publicHolidayDates,responseComplete:true,calendarCoverageVerified:false};
 }
-export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date()}={}){
- const params=prepare(input);
- if(!live)return {mode:'dry-run',host:'apis.data.go.kr',operation:'public-holidays',year:params.year,month:params.month,networkCalled:false,source:SOURCE};
- const credential=keyValue(key,'KASI_SERVICE_KEY'),url=new URL(ENDPOINT);
+async function lookupMonth(params,credential,fetcher,clock){
+ const url=new URL(ENDPOINT);
  for(const [k,v] of Object.entries({serviceKey:credential,solYear:String(params.year),solMonth:String(params.month).padStart(2,'0'),pageNo:'1',numOfRows:'100',_type:'json'}))url.searchParams.set(k,v);
  const result=normalize(await requestJson(url,{fetcher}),params);
  return noKeyEcho({mode:'live',source:SOURCE,checkedAt:clock().toISOString(),...result,legalDeadlineDetermined:false},credential);
+}
+export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date(),
+ pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ const params=prepare(input);
+ if(!params.months){
+  if(!live)return {mode:'dry-run',host:'apis.data.go.kr',operation:'public-holidays',year:params.year,month:params.month,networkCalled:false,source:SOURCE};
+  return lookupMonth(params,keyValue(key,'KASI_SERVICE_KEY'),fetcher,clock);
+ }
+ const scope={startMonth:params.startMonth,endMonth:params.endMonth,requestCount:params.months.length};
+ if(!live)return {mode:'dry-run',host:'apis.data.go.kr',operation:'public-holidays-range',...scope,
+  months:params.months.map(m=>m.yearMonth),networkCalled:false,source:SOURCE};
+ const credential=keyValue(key,'KASI_SERVICE_KEY'),months=[];
+ // One sequential request per approved month; stop at the first failure.
+ // No partial success response, retries, or automatic extension of the range.
+ for(const month of params.months){
+  if(months.length)await pause(250);
+  const result=await lookupMonth(month,credential,fetcher,clock);
+  months.push({year:result.year,month:result.month,checkedAt:result.checkedAt,totalCount:result.totalCount,
+   records:result.records,publicHolidayDates:result.publicHolidayDates,responseComplete:result.responseComplete});
+ }
+ return noKeyEcho({mode:'live',operation:'public-holidays-range',source:SOURCE,checkedAt:clock().toISOString(),
+  ...scope,months,publicHolidayDates:[...new Set(months.flatMap(m=>m.publicHolidayDates))].sort(),
+  responseComplete:true,calendarCoverageVerified:false,legalDeadlineDetermined:false},credential);
 }
 if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.
@@ -59,5 +98,5 @@ if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(pro
   const output=JSON.stringify(result,null,2)+'\n';
   if(Buffer.byteLength(output,'utf8')>8388608)stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');
   process.stdout.write(output);
- }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
+ }catch(e){console.error(errors.has(e)?e.message:transportDiagnostic(e)??'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
 }

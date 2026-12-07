@@ -15,3 +15,9 @@ test('dry-run works for every official adapter and no mode or arbitrary path fai
  assert.notEqual(call(['lookup','../../secret','--dry-run'],'{}').status,0);
  assert.notEqual(call(['lookup','kr-korean-currency','--live'],'{}').status,0);
 });
+
+test('public holiday range dry-run works through the root CLI',()=>{
+ const p=call(['lookup','kr-public-holidays','--dry-run'],JSON.stringify({startMonth:'2026-12',endMonth:'2027-02'}));
+ assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);
+ assert.equal(r.networkCalled,false);assert.equal(r.requestCount,3);assert.deepEqual(r.months,['2026-12','2027-01','2027-02']);
+});

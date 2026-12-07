@@ -2,7 +2,7 @@
 import {readSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {fail,object,exact,count,string,digits,date,array,requestJson,keyValue,noKeyEcho} from './transport.mjs';
+import {fail,object,exact,count,string,digits,date,array,requestJson,keyValue,noKeyEcho,transportDiagnostic} from './transport.mjs';
 
 const ENDPOINT='https://www.law.go.kr/DRF/lawSearch.do';
 const SOURCE='https://open.law.go.kr/LSO/openApi/guideResult.do';
@@ -57,5 +57,5 @@ if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(pro
   const output=JSON.stringify(result,null,2)+'\n';
   if(Buffer.byteLength(output,'utf8')>8388608)stop('KS_OUTPUT_LIMIT','JSON result exceeds 8 MiB.');
   process.stdout.write(output);
- }catch(e){console.error(errors.has(e)?e.message:'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
+ }catch(e){console.error(errors.has(e)?e.message:transportDiagnostic(e)??'KS_INVALID_INPUT: Operation failed. Review the input, documented limits and required configuration.');process.exitCode=1;}
 }

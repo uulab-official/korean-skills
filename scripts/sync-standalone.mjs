@@ -18,6 +18,15 @@ if(args.length!==1||!['--check','--write'].includes(args[0])){console.error('Usa
   }
  }
  let changed=0;
+ const transport=readFileSync(new URL('scripts/official-transport.mjs',root),'utf8').replace(/\r\n/g,'\n');
+ for(const s of catalog.skills.filter(s=>s.adapter)){
+  const path='skills/'+s.name+'/scripts/transport.mjs',url=new URL(path,root);
+  let source;try{source=readFileSync(url,'utf8').replace(/\r\n/g,'\n');}catch(e){if(e.code!=='ENOENT')throw e;}
+  if(source===transport)continue;
+  changed++;
+  if(args[0]==='--write')writeFileSync(url,transport,'utf8');
+  else console.error('Standalone official transport out of date: '+path);
+ }
  for(const {path,options} of files){
   const url=new URL(path,root),source=readFileSync(url,'utf8').replace(/\r\n/g,'\n'),next=synchronize(source,options);
   if(next===source)continue;
