@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added offline tax CSV preparation for five canonical Korean/English layouts, strict typed cells and explicit cross-table allocations, full report validation, digest-bound conversion, templates and CLI/bundle regressions. No bank-format guessing, automatic classification, XLSX or CP949 input.
 - Added optional cash/ledger reconciliation to tax-prep reports with pseudonymous account balance checks, explicit split allocations, refund signs, internal transfer pairs, unallocated/over-allocated records, evidence scopes and four verified CSV exports. Compatible with VAT review; no bank connection, automated matching, completeness certification or tax-income determination.
 - Added optional VAT document review to tax-prep reports: explicit per-line rates and rounding, signed adjustments, user-supplied deduction classifications, recorded tax and one-to-one ledger reconciliation, monthly and evidence checks, and two manifest-verified CSV exports. Unknown classifications block net scenario amounts; no tax-return or deduction determination.
 - Added optional HR attendance-to-payroll reconciliation using bounded daily minute allocations, user-provided hourly rates and multipliers, exact per-rule rounding, unique earning targets, separate mismatch/evidence states and two verified CSV exports. Preserved existing payroll totals; no statutory overtime inference or payment execution.

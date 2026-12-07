@@ -175,3 +175,5 @@ Optional attendance review links user-classified, mutually exclusive daily minut
 Optional VAT document review links explicit rates, signed adjustments, user-supplied purchase classifications, recorded tax and ledger evidence to monthly review and two verified CSV exports. Unreviewed purchase classifications prevent a net scenario amount; no verified tax liability, refund, deduction or filing.
 
 Optional cash ledger review adds pseudonymous statement records, explicit split allocations, transfer-pair and balance arithmetic, separate evidence checks and four verified CSV exports alongside VAT review. No bank connection, automated matching, payment or tax-income determination.
+
+Offline tax CSV import supports five canonical Korean/English table layouts, strict typed parsing, full report validation and digest-bound conversion to a report envelope. No automatic bank export mapping, XLSX/CP949 import, or tax classification. [Guide](docs/tax-csv-import.md).

@@ -92,3 +92,5 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 `review-law-search [--sha256 HASH] < input.json`으로 제공된 법령 목록의 기준일별 날짜 분류 및 버전 그룹을 확인한다. [가이드](law-search-review.md).
 
 `review-business-status [--sha256 HASH] [--previous-sha256 HASH] < input.json`으로 가명 참조가 포함된 정규화 상태 자료를 검토하거나 두 시점의 기록을 비교한다. [가이드](business-status-review.md).
+
+`tax-csv-templates [--lang ko|en]`, `review-tax-csv < input.json`, `import-tax-csv --expect-sha256 HASH < input.json`으로 UTF-8 CSV 5종을 검토하고 세무 보고서 입력을 변환한다. [가이드](tax-csv-import.md).

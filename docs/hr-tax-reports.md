@@ -107,3 +107,5 @@ node scripts/ks.mjs report tax-prep-review --out ../cash-review < examples/repor
 ```
 
 `cash-period`, `cash:account:<ref>`, `cash:transaction:<ref>`의 증빙과 연결 장부의 기존 `record:<ref>` 증빙을 별도로 검사한다. `cash-accounts.csv`, `cash-transactions.csv`, `cash-ledger.csv`, `cash-transfers.csv`를 선택적으로 생성하며 부가세 자료 검토와 함께 사용할 수 있다. 합성 예제는 실제 금융 자료가 아니다. 은행 연결, 자동 매칭, 이체, 지급, 세무 신고를 하지 않는다.
+
+세무 자료를 표 형태로 준비할 때 [CSV 가져오기 가이드](tax-csv-import.md)의 한국어·영문 헤더와 검토 해시 기반 변환 명령을 이용할 수 있다. 기존 보고서와 동일한 입력 검증을 거치며 은행별 원본 양식을 자동 추론하지 않는다.

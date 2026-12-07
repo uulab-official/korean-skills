@@ -294,6 +294,15 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(cash["netMovementWon"], 800000)
             self.assertEqual(cash["unallocatedWon"], 150000)
             self.assertTrue((cash_out / "cash-ledger.csv").is_file())
+            import_payload = (runtime / "examples/import/tax-csv.json").read_bytes()
+            review = subprocess.run(["node", "scripts/ks.mjs", "review-tax-csv"],
+                                    cwd=runtime, input=import_payload, capture_output=True, timeout=20)
+            self.assertEqual(review.returncode, 0, review.stderr)
+            digest = json.loads(review.stdout)["reviewSha256"]
+            converted = subprocess.run(["node", "scripts/ks.mjs", "import-tax-csv", "--expect-sha256", digest],
+                                       cwd=runtime, input=import_payload, capture_output=True, timeout=20)
+            self.assertEqual(converted.returncode, 0, converted.stderr)
+            self.assertEqual(json.loads(converted.stdout), json.loads(cash_input))
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted evaluation tools")
     def test_extracted_evaluation_kit(self):

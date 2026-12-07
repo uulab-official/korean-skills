@@ -378,3 +378,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 세무 보고서에 선택적 부가세 매입·매출 자료 대사를 추가했다. 명시 세율, 증감 자료, 사용자 공제 분류, 기록 세액·장부 차이, 월별 집계와 증빙 검토를 지원하며 두 CSV를 내보낸다. 공제 분류 미확인 시 산술 차액을 보류한다. [가이드](docs/hr-tax-reports.md).
 
 세무 보고서의 입출금 장부 대사를 추가했다. 가명 계좌의 잔액 비교, 명시적 분할 배분, 내부이체 짝, 장부 미배분·초과 배분, 증빙 검토와 4개 CSV를 지원한다. 은행 연결·과세소득 인증은 하지 않는다. [가이드](docs/hr-tax-reports.md).
+
+세무 CSV 가져오기: `tax-csv-templates`, `review-tax-csv`, `import-tax-csv --expect-sha256`로 한글/영문 헤더 5종의 자료를 검토하고 기존 세무 보고서 입력으로 변환한다. [가이드](docs/tax-csv-import.md). 자동 은행 연동이나 원본 양식 추론은 하지 않는다.

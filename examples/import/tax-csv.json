@@ -1,0 +1,80 @@
+{
+  "reportDate": "2026-12-04",
+  "taxYear": 2026,
+  "ledgerCsv": "거래참조,일자,구분,분류,금액,증빙참조\r\nR1,2026-01-02,income,business,1000000,DOC1\r\nR2,2026-01-03,expense,business,250000,DOC2\r\nR3,2026-01-04,expense,unclassified,30000,\r\nR4,2026-01-05,expense,non-business,50000,DOC3\r\nR5,2026-01-06,income,business,-100000,DOC1\r\n",
+  "vat": {
+    "period": {
+      "start": "2026-01-01",
+      "end": "2026-03-31"
+    },
+    "rounding": "half-up",
+    "documentsCsv": "자료참조,일자,구분,증감,공급가액,세율bps,기록세액,공제분류,장부참조,장부기준,증빙참조\r\nSALE-A,2026-01-02,sale,add,1000000,1000,100000,,R1,supply,DOC1\r\nBUY-A,2026-01-03,purchase,add,250000,1000,24000,included,R2,supply,DOC2\r\nBUY-B,2026-01-04,purchase,add,30000,1000,,unreviewed,R3,supply,\r\nBUY-C,2026-01-05,purchase,add,50000,1000,5000,excluded,R4,supply,DOC3\r\nSALE-ADJ,2026-01-06,sale,subtract,100000,1000,10000,,R5,supply,DOC1\r\n"
+  },
+  "cash": {
+    "period": {
+      "start": "2026-01-01",
+      "end": "2026-03-31"
+    },
+    "accountsCsv": "계좌참조,시작잔액,종료잔액,증빙참조\r\nCASH-A,100000,700000,YEAR-DEMO\r\nCASH-B,0,200000,YEAR-DEMO\r\n",
+    "transactionsCsv": "입출금참조,계좌참조,일자,방향,금액,분류,이체참조,증빙참조\r\nIN-A,CASH-A,2026-01-02,in,600000,ledger,,DOC1\r\nIN-B,CASH-A,2026-01-03,in,400000,ledger,,DOC1\r\nOUT-A,CASH-A,2026-01-03,out,250000,ledger,,DOC2\r\nREFUND,CASH-A,2026-01-06,out,100000,ledger,,DOC1\r\nMOVE-OUT,CASH-A,2026-01-07,out,200000,internal-transfer,MOVE-A,YEAR-DEMO\r\nMOVE-IN,CASH-B,2026-01-07,in,200000,internal-transfer,MOVE-A,YEAR-DEMO\r\nUNKNOWN,CASH-A,2026-01-08,in,150000,unallocated,,\r\n",
+    "allocationsCsv": "입출금참조,장부참조,배분액\r\nIN-A,R1,600000\r\nIN-B,R1,400000\r\nOUT-A,R2,250000\r\nREFUND,R5,100000\r\n"
+  },
+  "sources": [
+    {
+      "ref": "DOC1",
+      "title": "합성 수입 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC2",
+      "title": "합성 지출 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "DOC3",
+      "title": "합성 개인 지출 자료",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    },
+    {
+      "ref": "YEAR-DEMO",
+      "title": "합성 자료 수집 범위",
+      "kind": "internal",
+      "reviewState": "user-reviewed",
+      "reviewedOn": "2026-12-04",
+      "validFrom": "2026-01-01",
+      "validTo": "2026-12-04"
+    }
+  ],
+  "bindings": [
+    {
+      "scope": "tax-year-coverage",
+      "sourceRefs": [
+        "YEAR-DEMO"
+      ]
+    },
+    {
+      "scope": "vat-period",
+      "sourceRefs": [
+        "YEAR-DEMO"
+      ]
+    },
+    {
+      "scope": "cash-period",
+      "sourceRefs": [
+        "YEAR-DEMO"
+      ]
+    }
+  ]
+}
