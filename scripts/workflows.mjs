@@ -30,7 +30,7 @@ function sellerPortfolio(input,products){
  const fixed=missingFixedCostSkus.length?null:input.products.reduce((n,p)=>n+nonneg(p.economics.fixedCost,'fixedCost'),0n);
  const totalFixed=fixed===null?null:fixed+shared;
  const baseUnits=new Map(input.products.filter(p=>p.plannedUnits!=null).map(p=>[p.sku,nonneg(p.plannedUnits,'plannedUnits')]));
- function calculate(scenarioId,quantities){
+ function calculate(scenarioId,quantities,overrides=new Map()){
   const missingQuantitySkus=products.filter(p=>!quantities.has(p.sku)).map(p=>p.sku);
   const complete=!missingQuantitySkus.length&&fixed!==null;
   const common={scenarioId,state:complete?'calculated':'inputs-incomplete',missingQuantitySkus};
@@ -38,7 +38,7 @@ function sellerPortfolio(input,products){
    contributionMarginBps:null,profitBeforeTaxWon:null,targetVarianceWon:null,profitChangeFromBaseWon:null};
   let units=0n,sales=0n,variable=0n,contribution=0n;
   for(const [sku,n] of quantities){
-   const e=source.get(sku).economics,u=bySku.get(sku).unitEconomics;
+   const alt=overrides.get(sku),e=alt?.economics??source.get(sku).economics,u=alt?.unit??bySku.get(sku).unitEconomics;
    units+=n;sales+=nonneg(e.price,'price')*n;
    variable+=BigInt(u.totalVariableCost)*n;contribution+=BigInt(u.contribution)*n;
   }
@@ -58,7 +58,46 @@ function sellerPortfolio(input,products){
    quantities.set(row.sku,nonneg(row.units,'scenario units'));
   }
   if(quantities.size!==products.length)throw new Error('Each scenario must include every SKU');
-  const result=calculate(s.id,quantities);
+  const overrides=new Map();
+  for(const row of s.economicsOverrides??[]){
+   const {sku,...changes}=row;
+   if(!bySku.has(sku)||overrides.has(sku)||!Object.keys(changes).length)
+    throw new Error('Unknown, duplicate or empty scenario economics override');
+   const economics={...source.get(sku).economics,...changes};
+   // Fixed costs are immutable in a volume/economics sensitivity scenario.
+   // Reuse the exact standalone unit-fee rounding implementation.
+   const unit=seller(economics);
+   overrides.set(sku,{economics,unit,fields:Object.keys(changes).sort()});
+  }
+  const result=calculate(s.id,quantities,overrides);
+  if(overrides.size){
+   const changedProducts=[...overrides].map(([sku,a])=>{
+    const old=source.get(sku).economics,u=bySku.get(sku).unitEconomics;
+    return {sku,fields:a.fields,units:safe(quantities.get(sku)),
+     before:{priceWon:old.price,feeRateBps:old.feeRateBps,rounding:old.rounding,feeWon:u.fee,nonFeeVariableCostWon:u.totalVariableCost-u.fee,contributionWon:u.contribution},
+     after:{priceWon:a.economics.price,feeRateBps:a.economics.feeRateBps,rounding:a.economics.rounding,feeWon:a.unit.fee,nonFeeVariableCostWon:a.unit.totalVariableCost-a.unit.fee,contributionWon:a.unit.contribution}};
+   });
+   let bridge=null;
+   if(base.profitBeforeTaxWon!==null&&result.profitBeforeTaxWon!==null){
+    let volume=0n,price=0n,fee=0n,cost=0n;
+    for(const [sku,n] of quantities){
+     const u=bySku.get(sku).unitEconomics;
+     volume+=(n-baseUnits.get(sku))*BigInt(u.contribution);
+     const a=overrides.get(sku);
+     if(!a)continue;
+     price+=(BigInt(a.economics.price)-BigInt(source.get(sku).economics.price))*n;
+     fee+=(BigInt(u.fee)-BigInt(a.unit.fee))*n;
+     cost+=(BigInt(u.totalVariableCost-u.fee)-BigInt(a.unit.totalVariableCost-a.unit.fee))*n;
+    }
+    const total=volume+price+fee+cost;
+    if(total!==BigInt(result.profitBeforeTaxWon)-BigInt(base.profitBeforeTaxWon))
+     throw new Error('Portfolio sensitivity bridge invariant failed');
+    bridge={volumeEffectWon:safe(volume),priceEffectWon:safe(price),feeEffectWon:safe(fee),
+     otherVariableCostEffectWon:safe(cost),totalEffectWon:safe(total)};
+   }
+   result.sensitivity={changedProducts,bridge,
+    attributionOrder:'volume-at-base-unit-contribution-then-price-fee-cost-at-scenario-volume'};
+  }
   if(base.profitBeforeTaxWon!==null&&result.profitBeforeTaxWon!==null)
    result.profitChangeFromBaseWon=safe(BigInt(result.profitBeforeTaxWon)-BigInt(base.profitBeforeTaxWon));
   scenarios.push(result);
@@ -68,7 +107,9 @@ function sellerPortfolio(input,products){
   productFixedCostWon:fixed===null?null:safe(fixed),sharedFixedCostWon:safe(shared),
   totalFixedCostWon:totalFixed===null?null:safe(totalFixed),targetProfitWon:target===null?null:safe(target),
   base,scenarios,actualProfitVerified:false,sharedCostDeductedOnce:true,
-  limitation:'Projected volume scenarios using the same supplied unit economics and period fixed costs. Check for duplicate cost allocation; settlement remains separate. No forecast or tax determination.'};
+  limitation:scenarios.some(s=>s.sensitivity)?
+   'Projected scenarios use supplied quantities and explicit unit-economics overrides; period fixed costs are unchanged. Attribution uses base unit contribution for volume, then scenario volume for price, fee and cost. No forecast or tax determination.':
+   'Projected volume scenarios using the same supplied unit economics and period fixed costs. Check for duplicate cost allocation; settlement remains separate. No forecast or tax determination.'};
 }
 function sellerReview(input){
  obj(input,'input');const range=period(input.period),rows=list(input.products,'products',100);if(rows.length===0)throw new Error('At least one product is required');
@@ -160,7 +201,15 @@ export function workflowMarkdown(r){
    lines.push('','| 시나리오 | 상태 | 판매량 | 매출 | 공헌이익 | 계획 세전손익 | 목표 차이 | 기준 대비 |','|---|---|---:|---:|---:|---:|---:|---:|');
    for(const s of [p.base,...p.scenarios])lines.push('| '+cell(s.scenarioId)+' | '+cell(s.state)+' | '+(s.plannedUnits??'미확인')+' | '+money(s.salesWon)+' | '+money(s.contributionWon)+' | '+money(s.profitBeforeTaxWon)+' | '+money(s.targetVarianceWon)+' | '+money(s.profitChangeFromBaseWon)+' |');
    if(p.base.missingQuantitySkus.length)lines.push('','- 기준 판매량 미입력 SKU: '+p.base.missingQuantitySkus.map(cell).join(', '));
-   lines.push('','- 동일한 단위 경제성과 기간 고정비를 적용한 가정입니다. 실제 정산과 별도로 확인하세요.');
+   const sensitive=p.scenarios.filter(s=>s.sensitivity);
+   if(sensitive.length){
+    lines.push('','## 손익 변화 원인 분석','','| 시나리오 | 판매량 효과 | 가격 효과 | 수수료 효과 | 기타 변동비 효과 | 총 변화 |','|---|---:|---:|---:|---:|---:|');
+    for(const s of sensitive){
+     const b=s.sensitivity.bridge;
+     lines.push('| '+cell(s.scenarioId)+' | '+money(b?.volumeEffectWon??null)+' | '+money(b?.priceEffectWon??null)+' | '+money(b?.feeEffectWon??null)+' | '+money(b?.otherVariableCostEffectWon??null)+' | '+money(b?.totalEffectWon??null)+' |');
+    }
+    lines.push('','- 판매량 효과는 기준 단위 공헌이익, 나머지 효과는 대안 판매량에서 계산합니다. 고정비는 유지합니다.');
+   }else lines.push('','- 동일한 단위 경제성과 기간 고정비를 적용한 가정입니다. 실제 정산과 별도로 확인하세요.');
   }
   lines.push('','## 정산 대사','');
   if(r.settlement)lines.push('- 기대 정산액: '+money(r.settlement.expectedWon),'- 입력 실정산액: '+money(r.settlement.actualWon),'- 차이: '+money(r.settlement.deltaWon),'- 불일치 주문: '+r.settlement.unmatchedCount+'건');

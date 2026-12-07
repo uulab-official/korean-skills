@@ -162,11 +162,20 @@ function reportTables(r){
     ['상품 전용 고정비(원)',p.productFixedCostWon],['공통 고정비(원) · 한 번 차감',p.sharedFixedCostWon],
     ['전체 고정비(원)',p.totalFixedCostWon],['목표 계획 손익(원)',p.targetProfitWon],
     ['고정비 미입력 SKU',p.missingFixedCostSkus.join(', ')||'없음'],['기준 판매량 미입력 SKU',p.base.missingQuantitySkus.join(', ')||'없음'],
-    ['기준','동일한 단위 경제성과 기간 고정비 가정 · 실제 정산과 별도']
+    ['기준',p.scenarios.some(s=>s.sensitivity)?'명시적 단위 경제성 변경 · 기간 고정비 유지 · 실제 정산과 별도':'동일한 단위 경제성과 기간 고정비 가정 · 실제 정산과 별도']
    ])});
    sections.push({title:'전체 상품 판매량 시나리오',file:'portfolio.csv',rows:table(
     ['시나리오','상태','판매량','매출(원)','공헌이익(원)','계획 세전손익(원)','목표 차이(원)','기준 대비(원)'],
     [p.base,...p.scenarios].map(s=>[s.scenarioId,s.state,s.plannedUnits,s.salesWon,s.contributionWon,s.profitBeforeTaxWon,s.targetVarianceWon,s.profitChangeFromBaseWon]))});
+   const sensitive=p.scenarios.filter(s=>s.sensitivity);
+   if(sensitive.length){
+    sections.push({title:'손익 변화 원인 분석',file:'portfolio-sensitivity.csv',rows:table(
+     ['시나리오','판매량 효과(원)','가격 효과(원)','수수료 효과(원)','기타 변동비 효과(원)','총 변화(원)'],
+     sensitive.map(s=>{const b=s.sensitivity.bridge;return [s.scenarioId,b?.volumeEffectWon??null,b?.priceEffectWon??null,b?.feeEffectWon??null,b?.otherVariableCostEffectWon??null,b?.totalEffectWon??null];}))});
+    sections.push({title:'상품별 단위 경제성 변경',file:'portfolio-overrides.csv',rows:table(
+     ['시나리오','SKU','변경 필드','판매량','기준 가격(원)','변경 가격(원)','기준 수수료(bps)','변경 수수료(bps)','기준 반올림','변경 반올림','기준 수수료(원)','변경 수수료(원)','기준 기타 변동비(원)','변경 기타 변동비(원)','기준 공헌이익(원)','변경 공헌이익(원)'],
+     sensitive.flatMap(s=>s.sensitivity.changedProducts.map(c=>[s.scenarioId,c.sku,c.fields.join(', '),c.units,c.before.priceWon,c.after.priceWon,c.before.feeRateBps,c.after.feeRateBps,c.before.rounding,c.after.rounding,c.before.feeWon,c.after.feeWon,c.before.nonFeeVariableCostWon,c.after.nonFeeVariableCostWon,c.before.contributionWon,c.after.contributionWon])))});
+   }
   }
   sections.push({title:'검토 신호',rows:table(['범위','검토 신호'],r.result.warnings.map(w=>[w.scope,w.code]))});
  }else if(r.type==='pii-access-review'){
@@ -215,7 +224,7 @@ export function reportFiles(bundle){
  }else if(r.type==='seller-review'){
   out.set('products.csv',csv(sections[0].rows));
   if(r.result.settlement)out.set('settlement.csv',csv(sections[1].rows));
-  if(r.result.portfolio)out.set('portfolio.csv',csv(sections.find(s=>s.file==='portfolio.csv').rows));
+  if(r.result.portfolio)for(const s of sections)if(s.file)out.set(s.file,csv(s.rows));
  }else if(r.type==='launch-review'){
   out.set('checklist.csv',csv(sections[0].rows));
   if(r.result.privacy)out.set('privacy-hints.csv',csv(sections[1].rows));

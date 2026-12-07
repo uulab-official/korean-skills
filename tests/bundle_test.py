@@ -210,6 +210,13 @@ class BundleTests(unittest.TestCase):
                                         capture_output=True, timeout=20)
             self.assertEqual(portfolio.returncode, 0, portfolio.stderr)
             self.assertEqual(json.loads(portfolio.stdout)["portfolio"]["base"]["profitBeforeTaxWon"], 75000)
+            sensitivity = subprocess.run(["node", "scripts/ks.mjs", "workflow", "seller-review"], cwd=runtime,
+                                          input=(runtime / "examples/workflows/seller-sensitivity.json").read_bytes(),
+                                          capture_output=True, timeout=20)
+            self.assertEqual(sensitivity.returncode, 0, sensitivity.stderr)
+            changed = json.loads(sensitivity.stdout)["portfolio"]["scenarios"][0]
+            self.assertEqual(changed["profitBeforeTaxWon"], 202000)
+            self.assertEqual(changed["sensitivity"]["bridge"]["totalEffectWon"], 127000)
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

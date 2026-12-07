@@ -366,3 +366,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 국세청 조회 결과에 가명 참조를 연결하고 `review-business-status`로 이전·현재 자료의 상태 기록을 비교한다. 배열 순서 변경, 조회 누락, 추가·제외 참조, 코드 변경을 구분하며 실제 사업자 동일성이나 거래 안전성을 판단하지 않는다. [사용 안내](docs/business-status-review.md).
 
 쇼핑몰 운영 복합 업무에 선택적 전체 상품 판매량 포트폴리오를 추가했다. 공통 고정비를 한 번 차감하고 목표 손익·최대 10개 판매량 대안·누락 입력을 검토한다. 기존 CLI/MCP와 보고서의 `portfolio.csv` 및 근거 연결을 지원한다. [가이드](docs/workflows.md).
+
+판매량 시나리오에 가격·수수료·변동비·반올림 변경 및 정확한 손익 변화 분해를 추가했다. 명시한 기준과 대안 판매량에서 산술 기여도를 계산하며 예측이나 실현 손익은 아니다. [가이드](docs/workflows.md).

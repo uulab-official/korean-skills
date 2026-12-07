@@ -86,3 +86,5 @@ node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-acc
 ### 판매량 포트폴리오 시나리오
 
 `node scripts/ks.mjs report seller-review < examples/reports/seller-portfolio.json`은 전체 상품 고정비·목표 및 판매량 시나리오 표를 추가한다. 명시적 새 출력 폴더 생성 시 `portfolio.csv`도 포함하고 기존 manifest/입력 재생성 검증을 적용한다. 선택적 증빙 범위는 `portfolio:costs`, `portfolio:base`, `portfolio:scenario:<id>`이다. 증빙 상태와 산술 결과는 분리한다. 실제 손익 및 비용 중복 여부를 인증하지 않는다.
+
+가격·수수료·변동비 변경 시나리오가 있으면 `portfolio-sensitivity.csv`(손익 변화 분해) 및 `portfolio-overrides.csv`(상품별 전후 단위 경제성)를 추가한다. 기존 시나리오 증빙 범위를 사용하며 모든 파일은 동일 manifest와 입력 재생성 검사에 포함한다. 예제: `examples/reports/seller-sensitivity.json`.

@@ -163,3 +163,5 @@ Law search now supports explicitly bounded ranges of up to five pages, with coun
 The NTS status adapter accepts optional caller-assigned pseudonymous references that stay local. Offline `review-business-status` compares normalized labeled snapshots across reordered lists, distinguishes missing and unavailable responses from recorded metadata changes, and optionally compares independent digests. No identity or transaction-suitability verdict. [Guide](docs/business-status-review.md).
 
 Optional seller-review portfolio mode aggregates explicit per-product and shared period costs, checks missing baseline inputs, compares up to ten complete volume scenarios and target-profit variances, and adds a verified portfolio CSV report. Existing inputs remain compatible; no realized profit or fee/tax verification. [Guide](docs/workflows.md).
+
+Seller portfolio scenarios now support explicit unit price, non-fee costs, fee rates and fee rounding overrides with fixed costs unchanged. A reconciled volume/price/fee/other-cost bridge and two optional CSV reports show arithmetic attribution, not causality or realized profit.

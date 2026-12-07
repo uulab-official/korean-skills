@@ -76,7 +76,8 @@ const piiCase=obj({
  expectedDecision:enumeration('allow-simulation','deny'),
  expectedReason:enumeration('policy-match','explicit-deny','no-active-permission','reason-not-allowed')
 },['actorId','screenId','fieldId','recordRef','requestId','asOf','expectedDecision']);
-const portfolioScenario=obj({id:identifier,quantities:arr(obj({sku:identifier,units:integer()}),100,1)});
+const portfolioOverride=obj({sku:identifier,price:integer(1),costs:arr(amount),feeRateBps:bps,rounding},['sku']);
+const portfolioScenario=obj({id:identifier,quantities:arr(obj({sku:identifier,units:integer()}),100,1),economicsOverrides:arr(portfolioOverride,100,1)},['id','quantities']);
 const sellerPortfolio=obj({sharedFixedCostWon:amount,targetProfitWon:amount,scenarios:arr(portfolioScenario,10)},['sharedFixedCostWon']);
 const workflowSchemas={
  'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement),portfolio:sellerPortfolio},['period','products']),

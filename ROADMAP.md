@@ -183,6 +183,8 @@
 
 - [x] Seller portfolio volume scenario analysis, explicit shared/dedicated costs, missing-input guards and report evidence/CSV integration
 
+- [x] Seller scenario price/fee/cost sensitivity, exact reconciled profit attribution and reviewable CSV exports
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
