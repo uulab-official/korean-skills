@@ -14,7 +14,7 @@ function fixture(mutate=()=>{}){
  }
  const missing=new URL('__ks_missing_probe__/not-a-page-20261205',base).href;
  routes.set(missing,{path:'404.html',body:site.files.get('404.html'),status:404,headers:{...headers,'content-type':'text/html'}});
- for(const path of ['index.html','tools.html','skills/kr-korean-currency/index.html']){
+ for(const path of ['index.html','tools.html','workflow.html','skills/kr-korean-currency/index.html']){
   routes.set(new URL(path,base).href,{path,body:'',status:308,headers:{location:new URL(publicPath(path),base).href}});
  }
  const fetcher=async(url,options)=>{
@@ -26,7 +26,7 @@ function fixture(mutate=()=>{}){
 }
 test('all public files, canonical routes and a true 404 match the trusted source',async()=>{
  const {site,calls,fetcher}=fixture();const result=await verifyLiveSite(base,{fetcher});
- assert.equal(result.pagesVerified,90);assert.equal(result.publicFilesVerified,site.files.size-2);
+ assert.equal(result.pagesVerified,91);assert.equal(result.publicFilesVerified,site.files.size-2);
  assert.equal(result.canonicalRedirects.length,3);assert.equal(result.missingRouteStatus,404);assert.equal(result.liveDeploymentVerified,true);
  assert.equal(result.publisherAuthenticated,false);assert.equal(result.browserInteractionVerified,false);
  assert.equal(calls[0],new URL('site-manifest.json',base).href);assert.equal(calls.at(-1),calls[0]);

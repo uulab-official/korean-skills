@@ -97,7 +97,7 @@ export async function verifyLiveSite(baseUrl,{fetcher=globalThis.fetch,concurren
  // Cloudflare Pages redirects physical HTML URLs to canonical routes. Do not
  // follow arbitrary Location values: only accept the exact trusted destination.
  const redirects=[];
- for(const path of ['index.html','tools.html','skills/kr-korean-currency/index.html']){
+ for(const path of ['index.html','tools.html','workflow.html','skills/kr-korean-currency/index.html']){
   const from=new URL(path,base),to=new URL(publicPath(path),base);
   const r=await responseFor(from);
   try{

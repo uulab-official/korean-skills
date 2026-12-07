@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added a responsive static workflow editor with scoped recipes, editable stages, dependency and typed-port binding controls, explicit JSON import/export and shared read-only planner diagnostics. Generated browser projection reuses CLI/MCP contracts and planner, never executes helpers, and has parity, desktop/mobile interaction and static site integrity regressions.
 - Added explicit same-unit helper result bindings in reviewed CLI workflows (KRW, days, units, date). Scoped contract ports, deferred literal-input diagnostics, runtime full schema validation and result/input hash lineage; no arbitrary paths, coercion or MCP execution. Added golden-port, failure, CLI and extracted-runtime regressions.
 - Added CLI-only reviewed workflow execution: complete local plans receive a digest binding inputs, profile and known runtime sources; explicit digest is required to execute. Scope checks, fail-fast execution, bounded per-step results and result digests, no automatic data binding or external calls. Added unit, CLI and extracted-runtime regressions.
 - Added read-only workflow planning (44 MCP tools): seven scoped Korean recipes, explicit dependency graphs of up to 20 steps, deterministic topological ordering and per-step input readiness. No automatic data binding or execution. Added CLI, stdio, client self-check, scope, cycle and extracted-runtime regressions.

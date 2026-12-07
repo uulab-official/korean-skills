@@ -28,3 +28,7 @@ CLI는 입력 누락/불일치가 있는 계획은 JSON 결과를 반환하고 �
 명시적으로 준비된 로컬 실행형 단계만 실행하려면 별도 CLI [검토 기반 실행](reviewed-workflow.md)을 사용한다. 기존 계획 명령과 MCP는 여전히 실행하지 않는다.
 
 `examples/plans/bound-quotation.json`은 견적 결과의 `total`을 원화 표기 도구의 `won`에 연결한다. 직접 의존 단계, 중복·덮어쓰기 금지, 등록된 동일 단위 포트를 검사한다. 연결 필드는 `binding-pending`, 전체 입력 스키마 일치는 미확인(null)으로 표시하며 리터럴 필드의 오류는 실행 전에 확인한다. MCP 계획 도구는 실행하지 않는다. [실행 및 연결 가이드](reviewed-workflow.md).
+
+## 웹 업무 플래너
+
+저장소에서 `node scripts/build-site.mjs --out site-dist` 실행 후 `site-dist/workflow.html`을 연다. 74개 스킬·3개 복합 업무, 7개 레시피, 업무 범위, 단계·선행 관계·등록 포트 연결, 입력 JSON 편집, 검증 및 내보내기를 지원한다. 기존 명시적 steps JSON도 붙여넣어 불러올 수 있다. 브라우저는 같은 읽기 전용 계획 로직만 실행하며 실제 helper 실행, 자동 저장 또는 전송을 하지 않는다. 내보낸 JSON은 CLI `review-workflow`에서 다시 검토한다. 범위를 바꿀 경우 새 계획으로 초기화되며 CLI에서 동일한 `--pack ID`를 명시해야 한다.

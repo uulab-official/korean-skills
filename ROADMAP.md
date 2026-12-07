@@ -167,6 +167,8 @@
 
 - [x] Explicit typed scalar data binding for registered helper ports with deferred preflight, runtime input validation, failure isolation and hash lineage
 
+- [x] Static visual workflow editor with shared planner, scoped recipes, typed binding controls, dependency review and explicit JSON import/export; browser and static integrity regression definitions
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

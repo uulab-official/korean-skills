@@ -13,7 +13,7 @@ function candidate(t,base=PRODUCTION_ORIGIN){
 }
 test('candidate binds exact production manifest, trusted source and CI identity',t=>{
  const dir=candidate(t),receipt=prepareCandidate(dir,sha,run,attempt);
- assert.equal(receipt.origin,PRODUCTION_ORIGIN);assert.equal(receipt.pages,91);assert.equal(receipt.trustedRebuildMatched,true);
+ assert.equal(receipt.origin,PRODUCTION_ORIGIN);assert.equal(receipt.pages,92);assert.equal(receipt.trustedRebuildMatched,true);
  assert.throws(()=>verifyCandidate(dir,sha,run,attempt));
  writeFileSync(join(dir,'provenance.sigstore.jsonl'),'synthetic proof, not a real signature\n');
  const v=verifyCandidate(dir,sha,run,attempt);assert.equal(v.proofFilePresent,true);assert.equal(v.signatureVerifiedByThisTool,false);assert.equal(v.liveDeploymentVerified,false);

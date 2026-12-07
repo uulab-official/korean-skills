@@ -48,7 +48,7 @@ node scripts/build-site.mjs --out site-production --base-url https://example.com
 
 ## v0.20 운영 주소·실제 HTTP 검증
 
-Cloudflare Pages는 /tools.html을 /tools로, /skills/kr-korean-currency/index.html을 /skills/kr-korean-currency/로 리다이렉트한다. 운영 빌드의 canonical과 sitemap은 이 URL을 사용한다. 90개 콘텐츠 페이지와 별도의 404.html(총 91개 HTML)을 생성한다. 404 페이지에는 noindex 메타 태그를 적용하고 sitemap에서는 제외한다. 운영 빌드의 오류 페이지 링크는 실제 요청 경로 깊이와 무관하게 동작하도록 절대 주소를 사용한다. 루트 404.html을 통해 존재하지 않는 경로가 홈의 200 응답으로 대체되지 않도록 한다.
+Cloudflare Pages는 /tools.html을 /tools로, /skills/kr-korean-currency/index.html을 /skills/kr-korean-currency/로 리다이렉트한다. 운영 빌드의 canonical과 sitemap은 이 URL을 사용한다. 91개 콘텐츠 페이지와 별도의 404.html(총 92개 HTML)을 생성한다. 404 페이지에는 noindex 메타 태그를 적용하고 sitemap에서는 제외한다. 운영 빌드의 오류 페이지 링크는 실제 요청 경로 깊이와 무관하게 동작하도록 절대 주소를 사용한다. 루트 404.html을 통해 존재하지 않는 경로가 홈의 200 응답으로 대체되지 않도록 한다.
 
 ```sh
 node scripts/build-site.mjs --out site-production --base-url https://korean-skills.pages.dev/
@@ -90,3 +90,5 @@ v0.20.0(main 608f7caeb110d0c4bb3aa4589eaad8916a495c1a)의 [CI 47528312217](https
 ## v0.23 운영용 아티팩트 브라우저 검사
 
 CI의 운영용 사이트 재빌드 검증 직후 동일 출력 디렉터리의 임시 복사본으로 전체 13종 도구의 Chrome 상호작용을 검사한다. 이 테스트가 실패하면 운영 아티팩트를 업로드하지 않는다. 현재 공개 사이트 배포는 별도 운영 단계다.
+
+정적 빌드에 `workflow.html`(운영 canonical `/workflow`)과 읽기 전용 공통 계획 엔진, 로컬 UI를 포함한다. CI는 계획 결과와 CLI의 일치 및 Chrome 데스크톱/모바일 편집 흐름을 검사한다. 실제 공개 호스트 반영은 별도 승격 및 확인이 필요하다.

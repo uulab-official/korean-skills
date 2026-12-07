@@ -16,7 +16,7 @@ function decode(s){return s.replaceAll('&amp;','&').replaceAll('&quot;','"').rep
 test('every skill, category and pack has a unique static page',()=>{
  const {files,manifest}=createSite();
  assert.equal(manifest.skills,catalog.skills.length);assert.equal(manifest.packs,packs.length);assert.equal(manifest.categories,categories.size);
- assert.equal(manifest.pages,catalog.skills.length+packs.length+categories.size+3);
+ assert.equal(manifest.pages,catalog.skills.length+packs.length+categories.size+4);
  assert.equal([...files.keys()].filter(p=>p.endsWith('.html')).length,manifest.pages);
  for(const s of catalog.skills){
   const html=files.get('skills/'+s.name+'/index.html');assert.ok(html,s.name);

@@ -147,3 +147,5 @@ The read-only workflow planner provides seven curated Korean task recipes and ex
 Reviewed local workflow execution is available through CLI-only `review-workflow` and `run-workflow --expect-sha256`. It binds the reviewed inputs, profile and known runtime source digest, invokes only registered local helpers/workflows, and stops subsequent steps after failure. No automatic data binding, external calls or MCP executor. [Execution guide](docs/reviewed-workflow.md).
 
 Explicit same-unit scalar bindings connect declared helper result ports to reviewed local CLI inputs, with deferred preflight, runtime schema checks and input/result hash lineage. No arbitrary expressions, nested paths, coercion, or MCP executor. See the bound quotation example and [execution guide](docs/reviewed-workflow.md).
+
+The built static site includes a responsive workflow editor at `workflow.html`: scoped recipes, explicit steps, typed bindings, input JSON, shared planner diagnostics and manual plan export. It never runs helpers or persists input; execution remains in the reviewed local CLI.

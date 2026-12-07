@@ -348,3 +348,7 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 `review-workflow`에서 전체 입력·의존성·실행 범위와 해시를 검토한 뒤 `run-workflow --expect-sha256`으로 로컬 helper를 순차 실행할 수 있다. 수동/공식 API 단계와 누락 입력은 실행 전 차단하며 실패 시 후속 단계는 건너뛴다. [실행 가이드](docs/reviewed-workflow.md).
 
 스킬 간 데이터 연결은 등록된 원화·일수·수량·날짜 포트를 명시적으로 지정하고 전체 대상 입력을 재검증한다. 예제 `examples/plans/bound-quotation.json`은 견적 합계를 원화 표기로 전달한다. 실행 전 검토 해시와 로컬 CLI 범위를 유지한다. [데이터 연결 가이드](docs/reviewed-workflow.md).
+
+## 웹 업무 플래너 (정적 빌드)
+
+`node scripts/build-site.mjs --out site-dist` 후 `site-dist/workflow.html`에서 스킬 선택, 레시피, 선행 관계, 동일 단위 데이터 연결 및 검증한 계획 JSON 내보내기를 사용할 수 있다. 실제 실행은 기존 로컬 CLI에서만 가능하다. [업무 계획 가이드](docs/workflow-planner.md).

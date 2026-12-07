@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light dark">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>업무 플래너 | Korean Skills</title>
+ <link rel="stylesheet" href="directory.css">
+ <link rel="stylesheet" href="workflow.css">
+ <script defer src="workflow-engine.js"></script>
+ <script defer src="workflow-ui.js"></script>
+</head>
+<body>
+ <a class="skip" href="#workflow-main">편집기로 이동</a>
+ <header class="header"><div class="wrap nav"><a class="brand" href="index.html">Korean Skills <span>by UULAB</span></a><nav aria-label="주 메뉴"><a href="index.html#catalog">스킬</a><a href="tools.html">계산기</a><a aria-current="page" href="workflow.html">업무 플래너</a></nav></div></header>
+ <main class="wrap" id="workflow-main">
+  <section class="workflow-intro"><p class="kicker">WORKFLOW STUDIO / PREVIEW</p><h1>복잡한 업무를,<br>한 단계씩 연결하세요.</h1><p class="lead">한국형 스킬을 조합하고 실행 순서와 입력값을 검토한 뒤 로컬 CLI에서 실행할 업무 계획을 준비합니다.</p><div class="workflow-trust"><span>서버 전송 없음</span><span>자동 저장 없음</span><span>브라우저에서는 실행하지 않음</span></div></section>
+  <p class="notice">가명·합성 입력만 사용하세요. 브라우저에서는 스키마와 연결 규칙만 확인합니다. 실제 업무 실행, 공식 API 조회, 법률·세무 판단이나 출력을 인증하지 않습니다.</p>
+  <noscript><p class="notice">업무 편집기에는 JavaScript가 필요합니다. <a href="index.html">전체 스킬</a>은 열람할 수 있습니다.</p></noscript>
+  <section class="workflow-toolbar paper" aria-label="업무 구성">
+   <div class="workflow-field"><label for="wf-pack">업무 범위</label><select id="wf-pack"></select><button class="secondary" type="button" id="wf-apply-pack">범위 적용 · 초기화</button></div>
+   <div class="workflow-field"><label for="wf-recipe">업무 레시피</label><select id="wf-recipe"></select><button class="secondary" type="button" id="wf-load-recipe">레시피로 교체</button></div>
+   <div class="workflow-actions"><button type="button" class="secondary" id="wf-example">견적 연결 예제</button><button type="button" class="secondary" id="wf-clear">새 계획</button></div>
+  </section>
+  <section class="workflow-layout" aria-label="업무 편집기">
+   <section class="paper workflow-steps"><div class="workflow-heading"><div><p class="kicker">01 / BUILD</p><h2>업무 단계</h2></div><span id="wf-count" class="muted" role="status"></span></div>
+    <div class="workflow-field"><label for="wf-target">추가할 스킬</label><select id="wf-target"></select><button class="primary" type="button" id="wf-add">단계 추가</button></div>
+    <p class="muted">최대 20단계. 단계 선택 후 입력 및 선행 관계를 편집하세요.</p>
+    <div id="wf-steps" class="workflow-step-list"></div><p id="wf-empty" class="muted">아직 단계가 없습니다.</p>
+   </section>
+   <section class="paper workflow-inspector"><div class="workflow-heading"><div><p class="kicker">02 / CONFIGURE</p><h2 id="wf-inspector-title">단계 설정</h2></div></div>
+    <p id="wf-no-selection" class="muted">왼쪽에서 편집할 단계를 선택하세요.</p>
+    <div id="wf-inspector" hidden>
+     <p id="wf-contract" class="muted"></p><a id="wf-guide" href="index.html">스킬 가이드 ↗</a>
+     <p id="wf-required" class="workflow-required"></p>
+     <label for="wf-input">입력 JSON (가명 데이터)</label><textarea id="wf-input" rows="8" spellcheck="false" autocomplete="off" placeholder="{}"></textarea>
+     <div class="workflow-actions"><button class="secondary" id="wf-fill-example" type="button">합성 예제로 교체</button><button class="secondary" id="wf-clear-input" type="button">입력 지우기</button></div>
+     <fieldset><legend>선행 단계</legend><div id="wf-deps" class="workflow-deps"></div></fieldset>
+     <fieldset><legend>결과값 연결</legend><p class="muted">등록된 동일 단위의 포트만 선택합니다. 실제 값은 CLI 실행 시 재검증합니다.</p>
+      <div class="workflow-field"><label for="wf-from">출처 결과 필드</label><select id="wf-from"></select></div>
+      <div class="workflow-field"><label for="wf-to">대상 입력 필드</label><select id="wf-to"></select></div>
+      <button class="secondary" type="button" id="wf-bind">연결 추가</button><div id="wf-bindings"></div>
+     </fieldset>
+     <button type="button" class="secondary" id="wf-delete">단계 및 관련 연결 삭제</button>
+    </div>
+   </section>
+   <section class="paper workflow-review"><div class="workflow-heading"><div><p class="kicker">03 / REVIEW</p><h2>계획 검토</h2></div><button type="button" class="primary" id="wf-validate">계획 검증</button></div>
+    <p id="wf-status" class="muted" role="status">업무 단계를 구성하세요.</p><p id="wf-error" class="workflow-error" role="alert" hidden></p>
+    <div id="wf-summary" class="workflow-summary" hidden></div><div id="wf-waves" class="workflow-waves"></div>
+    <label for="wf-export">검증한 계획 JSON</label><textarea id="wf-export" rows="7" readonly spellcheck="false" placeholder="계획 검증 후 표시됩니다."></textarea>
+    <div class="workflow-actions"><button type="button" class="secondary" id="wf-download" disabled>JSON 다운로드</button><button type="button" class="secondary" id="wf-copy" disabled>JSON 복사</button></div>
+    <p id="wf-copy-status" class="muted" role="status"></p>
+    <details><summary>기존 계획 불러오기</summary><label for="wf-import">명시적 steps 형식 JSON</label><textarea id="wf-import" rows="5" spellcheck="false" autocomplete="off"></textarea><button type="button" id="wf-import-apply" class="secondary">검사 후 계획 교체</button></details>
+    <details><summary>로컬에서 실행하는 방법</summary><pre><code>node scripts/ks.mjs review-workflow &lt; plan.json
+node scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256 &lt; plan.json</code></pre><p class="muted">팩 범위를 선택했다면 두 명령에 동일한 --pack ID를 지정하세요. CLI에서 입력값과 해시를 다시 검토합니다.</p><p><a href="https://github.com/uulab-official/korean-skills/blob/main/docs/reviewed-workflow.md">실행 가이드 ↗</a></p></details>
+   </section>
+  </section>
+ </main>
+ <footer class="footer"><div class="wrap"><span>UULAB OPEN SOURCE · Local-first</span><a href="https://github.com/uulab-official/korean-skills">GitHub 원본 ↗</a></div></footer>
+</body></html>
