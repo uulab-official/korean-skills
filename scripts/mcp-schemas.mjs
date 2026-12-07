@@ -74,7 +74,11 @@ const piiCase=obj({
 },['actorId','screenId','fieldId','recordRef','requestId','asOf','expectedDecision']);
 const portfolioOverride=obj({sku:identifier,price:integer(1),costs:arr(amount),feeRateBps:bps,rounding},['sku']);
 const portfolioScenario=obj({id:identifier,quantities:arr(obj({sku:identifier,units:integer()}),100,1),economicsOverrides:arr(portfolioOverride,100,1)},['id','quantities']);
-const sellerPortfolio=obj({sharedFixedCostWon:amount,targetProfitWon:amount,scenarios:arr(portfolioScenario,10)},['sharedFixedCostWon']);
+const portfolioGoal={anyOf:[
+ obj({id:identifier,kind:enumeration('fixed-mix'),targetProfitWon:amount,quantities:arr(obj({sku:identifier,units:integer()}),100,1),maxBundles:integer()}),
+ obj({id:identifier,kind:enumeration('single-price'),targetProfitWon:amount,sku:identifier,minPriceWon:integer(1),maxPriceWon:integer(1),priceStepWon:integer(1)})
+]};
+const sellerPortfolio=obj({sharedFixedCostWon:amount,targetProfitWon:amount,scenarios:arr(portfolioScenario,10),goalPlans:arr(portfolioGoal,10,1)},['sharedFixedCostWon']);
 export const workflowSchemas={
  'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement),portfolio:sellerPortfolio},['period','products']),
  'launch-review':obj({asOf:day,items:checklist(launchKeys),files:nullable(auditFiles)},['asOf']),

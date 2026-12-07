@@ -105,6 +105,7 @@ export function buildReport(type,envelope,version){
    if(result.portfolio){
     scopes.push({scope:'portfolio:costs',start,end,refs:[]},{scope:'portfolio:base',start,end,refs:[]});
     for(const s of result.portfolio.scenarios)scopes.push({scope:'portfolio:scenario:'+s.scenarioId,start,end,refs:[]});
+    for(const g of result.portfolio.goalPlans??[])scopes.push({scope:'portfolio:goal:'+g.goalId,start,end,refs:[]});
    }
   }else if(type==='pii-access-review'){
    const dates=result.results.map(row=>koreanCaseDate(row.auditPreview.at)).sort();
@@ -167,6 +168,9 @@ function reportTables(r){
    sections.push({title:'전체 상품 판매량 시나리오',file:'portfolio.csv',rows:table(
     ['시나리오','상태','판매량','매출(원)','공헌이익(원)','계획 세전손익(원)','목표 차이(원)','기준 대비(원)'],
     [p.base,...p.scenarios].map(s=>[s.scenarioId,s.state,s.plannedUnits,s.salesWon,s.contributionWon,s.profitBeforeTaxWon,s.targetVarianceWon,s.profitChangeFromBaseWon]))});
+   if(p.goalPlans)sections.push({title:'목표 손익 역산',file:'portfolio-goals.csv',rows:table(
+    ['목표','방식','목표 세전손익(원)','상태','사유','최소 묶음','선택 SKU','최소 가격(원)','계산 세전손익(원)'],
+    p.goalPlans.map(g=>[g.goalId,g.kind,g.targetProfitWon,g.state,g.reason,g.solution?.bundles??null,g.sku??null,g.solution?.priceWon??null,g.solution?.profitBeforeTaxWon??null]))});
    const sensitive=p.scenarios.filter(s=>s.sensitivity);
    if(sensitive.length){
     sections.push({title:'손익 변화 원인 분석',file:'portfolio-sensitivity.csv',rows:table(

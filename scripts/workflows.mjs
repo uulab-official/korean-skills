@@ -103,10 +103,94 @@ function sellerPortfolio(input,products){
   scenarios.push(result);
  }
  if(base.profitBeforeTaxWon!==null)base.profitChangeFromBaseWon=0;
+ const goalPlans=[],goalIds=new Set();
+ // All price computations use the existing helper's fee rounding. Search
+ // over integer ticks: price - rounded proportional fee is nondecreasing
+ // for the supported 0..10000 bps rates and all three rounding modes.
+ for(const goal of config.goalPlans??[]){
+  const {id:goalId,kind,targetProfitWon}=goal;
+  if(goalIds.has(goalId.toLowerCase())||goalId.toLowerCase()==='base')
+   throw new Error('Duplicate or reserved goal reference');
+  goalIds.add(goalId.toLowerCase());
+  const wanted=BigInt(targetProfitWon);
+  const required=totalFixed===null?null:totalFixed+wanted;
+  const common={goalId,kind,targetProfitWon,requiredContributionWon:required===null?null:safe(required)};
+  if(kind==='fixed-mix'){
+   const mix=new Map();
+   for(const row of goal.quantities){
+    if(!bySku.has(row.sku)||mix.has(row.sku))throw new Error('Unknown or duplicate goal SKU');
+    mix.set(row.sku,nonneg(row.units,'mix units'));
+   }
+   if(mix.size!==products.length||![...mix.values()].some(n=>n>0n))
+    throw new Error('Goal mix must specify every SKU and a positive bundle quantity');
+   const cap=BigInt(goal.maxBundles);
+   let units=0n,revenue=0n,contribution=0n;
+   for(const [sku,n] of mix){
+    units+=n;revenue+=BigInt(source.get(sku).economics.price)*n;
+    contribution+=BigInt(bySku.get(sku).unitEconomics.contribution)*n;
+   }
+   let count=null,reason=null;
+   if(required===null)reason='missing-fixed-cost';
+   else if(required===0n)count=0n;
+   else if(contribution<=0n)reason='nonpositive-bundle-contribution';
+   else{
+    const needed=(required+contribution-1n)/contribution;
+    if(needed>cap)reason='bundle-limit';
+    else count=needed;
+   }
+   const solution=count===null?null:{
+    bundles:safe(count),plannedUnits:safe(units*count),salesWon:safe(revenue*count),
+    profitBeforeTaxWon:safe(contribution*count-totalFixed),
+    quantities:[...mix].map(([sku,n])=>({sku,units:safe(n*count)}))
+   };
+   goalPlans.push({...common,state:solution?'solution-found':required===null?'inputs-incomplete':'no-solution',
+    reason,maxBundles:goal.maxBundles,bundleUnits:safe(units),bundleSalesWon:safe(revenue),
+    bundleContributionWon:safe(contribution),
+    minimumBundlesUncapped:required===null?null:required===0n?0:contribution<=0n?null:safe((required+contribution-1n)/contribution),
+    solution});
+  }else{
+   if(!bySku.has(goal.sku)||goal.minPriceWon>goal.maxPriceWon)throw new Error('Invalid price-search SKU or bounds');
+   const sku=goal.sku,e=source.get(sku).economics,u=bySku.get(sku).unitEconomics;
+   const min=BigInt(goal.minPriceWon),max=BigInt(goal.maxPriceWon),step=BigInt(goal.priceStepWon);
+   const ticks=(max-min)/step,last=min+ticks*step;
+   const n=baseUnits.get(sku);
+   let reason=null,solution=null;
+   if(base.profitBeforeTaxWon===null)reason='missing-base-input';
+   else if(n===0n)reason='zero-selected-units';
+   else{
+    // Reuse the exact existing helper, with equivalent collapsed non-fee
+    // costs. Its safe-integer validation also applies to each candidate.
+    const cost=u.totalVariableCost-u.fee;
+    const other=BigInt(base.profitBeforeTaxWon)-BigInt(u.contribution)*n;
+    const at=tick=>{
+     const price=min+tick*step;
+     const unit=seller({...e,price:safe(price),costs:[cost],fixedCost:0});
+     return {price,unit,profit:other+BigInt(unit.contribution)*n};
+    };
+    if(at(ticks).profit<wanted)reason='price-limit';
+    else{
+     let lo=0n,hi=ticks;
+     while(lo<hi){
+      const mid=(lo+hi)/2n;
+      if(at(mid).profit>=wanted)hi=mid;else lo=mid+1n;
+     }
+     const best=at(lo),previous=lo===0n?null:at(lo-1n);
+     if(best.profit<wanted||previous&&previous.profit>=wanted)throw new Error('Price search invariant failed');
+     solution={priceWon:safe(best.price),selectedUnits:safe(n),unitFeeWon:best.unit.fee,
+      unitContributionWon:best.unit.contribution,unitMarginBps:best.unit.marginBps,
+      profitBeforeTaxWon:safe(best.profit),previousPriceWon:previous?safe(previous.price):null,
+      previousProfitBeforeTaxWon:previous?safe(previous.profit):null};
+    }
+   }
+   goalPlans.push({...common,state:solution?'solution-found':reason==='missing-base-input'?'inputs-incomplete':reason==='zero-selected-units'?'not-applicable':'no-solution',
+    reason,sku,basePriceWon:e.price,minPriceWon:goal.minPriceWon,maxPriceWon:goal.maxPriceWon,
+    priceStepWon:goal.priceStepWon,lastSearchablePriceWon:safe(last),solution});
+  }
+ }
  return {state:base.state,productCount:products.length,missingFixedCostSkus,
   productFixedCostWon:fixed===null?null:safe(fixed),sharedFixedCostWon:safe(shared),
   totalFixedCostWon:totalFixed===null?null:safe(totalFixed),targetProfitWon:target===null?null:safe(target),
-  base,scenarios,actualProfitVerified:false,sharedCostDeductedOnce:true,
+  base,scenarios,...(goalPlans.length?{goalPlans,goalAssumptions:'Fixed mix uses whole bundles at baseline economics; price search changes one SKU on the supplied grid with baseline quantities and fixed costs unchanged. No demand or capacity forecast.'}:{}),actualProfitVerified:false,sharedCostDeductedOnce:true,
   limitation:scenarios.some(s=>s.sensitivity)?
    'Projected scenarios use supplied quantities and explicit unit-economics overrides; period fixed costs are unchanged. Attribution uses base unit contribution for volume, then scenario volume for price, fee and cost. No forecast or tax determination.':
    'Projected volume scenarios using the same supplied unit economics and period fixed costs. Check for duplicate cost allocation; settlement remains separate. No forecast or tax determination.'};
@@ -201,6 +285,11 @@ export function workflowMarkdown(r){
    lines.push('','| 시나리오 | 상태 | 판매량 | 매출 | 공헌이익 | 계획 세전손익 | 목표 차이 | 기준 대비 |','|---|---|---:|---:|---:|---:|---:|---:|');
    for(const s of [p.base,...p.scenarios])lines.push('| '+cell(s.scenarioId)+' | '+cell(s.state)+' | '+(s.plannedUnits??'미확인')+' | '+money(s.salesWon)+' | '+money(s.contributionWon)+' | '+money(s.profitBeforeTaxWon)+' | '+money(s.targetVarianceWon)+' | '+money(s.profitChangeFromBaseWon)+' |');
    if(p.base.missingQuantitySkus.length)lines.push('','- 기준 판매량 미입력 SKU: '+p.base.missingQuantitySkus.map(cell).join(', '));
+   if(p.goalPlans){
+    lines.push('','## 목표 손익 역산','','| 목표 | 방식 | 목표 세전손익 | 상태 | 최소 묶음 | 최소 가격 | 계산 손익 |','|---|---|---:|---|---:|---:|---:|');
+    for(const g of p.goalPlans)lines.push('| '+cell(g.goalId)+' | '+cell(g.kind)+' | '+money(g.targetProfitWon)+' | '+cell(g.state+(g.reason?' / '+g.reason:''))+' | '+(g.solution?.bundles??'미확인')+' | '+money(g.solution?.priceWon??null)+' | '+money(g.solution?.profitBeforeTaxWon??null)+' |');
+    lines.push('','- 명시한 판매 구성·가격 범위 내 산술 결과입니다. 실제 수요 또는 재고 충족을 보장하지 않습니다.');
+   }
    const sensitive=p.scenarios.filter(s=>s.sensitivity);
    if(sensitive.length){
     lines.push('','## 손익 변화 원인 분석','','| 시나리오 | 판매량 효과 | 가격 효과 | 수수료 효과 | 기타 변동비 효과 | 총 변화 |','|---|---:|---:|---:|---:|---:|');

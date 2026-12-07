@@ -185,6 +185,8 @@
 
 - [x] Seller scenario price/fee/cost sensitivity, exact reconciled profit attribution and reviewable CSV exports
 
+- [x] Seller goal-profit and break-even inverse calculations for fixed product mixes and bounded price grids, with minimum-solution checks and report exports
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

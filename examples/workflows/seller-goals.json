@@ -1,0 +1,161 @@
+{
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-30"
+  },
+  "products": [
+    {
+      "sku": "DEMO-001",
+      "economics": {
+        "price": 20000,
+        "costs": [
+          8000,
+          2500,
+          1000
+        ],
+        "feeRateBps": 500,
+        "rounding": "half-up",
+        "fixedCost": 75000
+      },
+      "plannedUnits": 20,
+      "inventory": {
+        "observedDays": 10,
+        "soldUnits": 50,
+        "stock": 12,
+        "incoming": 0,
+        "reserved": 2,
+        "leadDays": 3,
+        "safetyUnits": 5,
+        "packSize": 6
+      }
+    },
+    {
+      "sku": "DEMO-002",
+      "economics": {
+        "price": 10000,
+        "costs": [
+          4000
+        ],
+        "feeRateBps": 1000,
+        "rounding": "half-up",
+        "fixedCost": 20000
+      },
+      "plannedUnits": 10
+    }
+  ],
+  "settlement": {
+    "expected": [
+      {
+        "orderId": "A",
+        "won": 1000
+      },
+      {
+        "orderId": "B",
+        "won": 2000
+      }
+    ],
+    "transactions": [
+      {
+        "transactionId": "T1",
+        "orderId": "A",
+        "won": 1000
+      },
+      {
+        "transactionId": "T2",
+        "orderId": "B",
+        "won": 1900
+      }
+    ]
+  },
+  "portfolio": {
+    "sharedFixedCostWon": 30000,
+    "targetProfitWon": 100000,
+    "scenarios": [
+      {
+        "id": "growth",
+        "quantities": [
+          {
+            "sku": "DEMO-001",
+            "units": 30
+          },
+          {
+            "sku": "DEMO-002",
+            "units": 20
+          }
+        ]
+      },
+      {
+        "id": "slow",
+        "quantities": [
+          {
+            "sku": "DEMO-001",
+            "units": 8
+          },
+          {
+            "sku": "DEMO-002",
+            "units": 5
+          }
+        ]
+      }
+    ],
+    "goalPlans": [
+      {
+        "id": "break-even",
+        "kind": "fixed-mix",
+        "targetProfitWon": 0,
+        "quantities": [
+          {
+            "sku": "DEMO-001",
+            "units": 2
+          },
+          {
+            "sku": "DEMO-002",
+            "units": 1
+          }
+        ],
+        "maxBundles": 100
+      },
+      {
+        "id": "profit-goal",
+        "kind": "fixed-mix",
+        "targetProfitWon": 100000,
+        "quantities": [
+          {
+            "sku": "DEMO-001",
+            "units": 2
+          },
+          {
+            "sku": "DEMO-002",
+            "units": 1
+          }
+        ],
+        "maxBundles": 100
+      },
+      {
+        "id": "price-goal",
+        "kind": "single-price",
+        "targetProfitWon": 100000,
+        "sku": "DEMO-001",
+        "minPriceWon": 20000,
+        "maxPriceWon": 30000,
+        "priceStepWon": 100
+      },
+      {
+        "id": "capacity-limit",
+        "kind": "fixed-mix",
+        "targetProfitWon": 100000,
+        "quantities": [
+          {
+            "sku": "DEMO-001",
+            "units": 2
+          },
+          {
+            "sku": "DEMO-002",
+            "units": 1
+          }
+        ],
+        "maxBundles": 10
+      }
+    ]
+  }
+}
