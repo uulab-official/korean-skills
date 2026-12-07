@@ -5,6 +5,7 @@ import {run as severance} from '../skills/kr-severance-estimate/scripts/run.mjs'
 import {run as tax} from '../skills/kr-income-tax-prep/scripts/run.mjs';
 import {skillSchemas,matches} from './mcp-schemas.mjs';
 import {preparePayrollReview,finalizePayrollReview,payrollTables} from './payroll-review.mjs';
+import {prepareAttendanceReview,finalizeAttendanceReview,attendanceTables} from './attendance-review.mjs';
 
 const fail=m=>{throw new Error(m);};
 function exact(v,keys,label){
@@ -39,7 +40,7 @@ export function prepareHrTaxReport(type,input,reportDate){
   if(!Array.isArray(input.employees)||!input.employees.length||input.employees.length>100)fail('Provide 1–100 pseudonymous employees');
   let eventCount=0;const seen=new Set();
   const employees=input.employees.map(row=>{
-   exact(row,['employeeRef','leave','severance','wageBasisPeriod','payroll'],'employee');
+   exact(row,['employeeRef','leave','severance','wageBasisPeriod','payroll','attendance'],'employee');
    const employeeRef=employeeId(row.employeeRef);
    if(seen.has(employeeRef))fail('Duplicate employee reference');seen.add(employeeRef);
    const prefix='employee:'+employeeRef+':';
@@ -64,7 +65,8 @@ export function prepareHrTaxReport(type,input,reportDate){
    return {employeeRef,leave:ledger,leaveEvents:events,severance:estimate,wageBasisPeriod,coverage};
   }).sort((a,b)=>a.employeeRef<b.employeeRef?-1:a.employeeRef>b.employeeRef?1:0);
   const payrollReview=preparePayrollReview(input,reportDate,scope);
-  return {scopes,result:{schemaVersion:1,workflow:'hr-review',asOf:reportDate,employees,...(payrollReview?{payrollReview}:{}),summary:{employees:employees.length,leaveRecordsSupplied:employees.filter(e=>e.leave!==null).length,severanceInputsSupplied:employees.filter(e=>e.severance!==null).length,estimateScenarios:employees.filter(e=>e.severance?.estimateBeforeTaxWon!=null).length,leaveEvents:eventCount},reviewRequired:true,statutoryEntitlementDetermined:false,actualPaymentDetermined:false,networkCalled:false}};
+  const attendanceReview=prepareAttendanceReview(input,payrollReview,scope);
+  return {scopes,result:{schemaVersion:1,workflow:'hr-review',asOf:reportDate,employees,...(payrollReview?{payrollReview}:{}),...(attendanceReview?{attendanceReview}:{}),summary:{employees:employees.length,leaveRecordsSupplied:employees.filter(e=>e.leave!==null).length,severanceInputsSupplied:employees.filter(e=>e.severance!==null).length,estimateScenarios:employees.filter(e=>e.severance?.estimateBeforeTaxWon!=null).length,leaveEvents:eventCount},reviewRequired:true,statutoryEntitlementDetermined:false,actualPaymentDetermined:false,networkCalled:false}};
  }
  if(type==='tax-prep-review'){
   if(!matches(skillSchemas['kr-income-tax-prep'],input))fail('Invalid tax preparation input');
@@ -100,6 +102,7 @@ export function finalizeHrTaxReport(result,evidence){
    e.review={leaveStatus,severanceStatus,leaveScopeState:state(e.coverage.leave),severanceScopeState:state(e.coverage.severance),leaveEventScopesNeedingReview:eventStates.filter(r=>r.evidenceState!=='user-evidence-recorded').length};
   }
   if(result.payrollReview)finalizePayrollReview(result.payrollReview,evidence);
+  if(result.attendanceReview)finalizeAttendanceReview(result.attendanceReview,evidence);
   return;
  }
  for(const r of result.records){
@@ -119,7 +122,8 @@ export function hrTaxTables(r){
    section('연차 발생 단위별 잔액','leave-grants.csv',['직원 참조','발생 참조','발생일','발생(분)','사용(분)','기록 소멸(분)','잔여(분)','발생 증빙'],employees.flatMap(e=>(e.leave?.grants??[]).map(g=>[e.employeeRef,g.grantRef,g.grantedOn,g.grantedMinutes,g.usedMinutes,g.recordedExpiredMinutes,g.balanceMinutes,g.grantEvidenceRef]))),
    section('연차 이벤트 및 증빙','leave-events.csv',['직원 참조','이벤트 참조','일자','종류','발생 참조','분','증빙 참조','증빙 상태'],employees.flatMap(e=>(e.leaveEvents??[]).map(x=>[e.employeeRef,x.ref,x.date,x.kind,x.grantRef,x.minutes,x.evidenceRef,x.evidenceState]))),
    section('퇴직금 세전 산술 검토','severance-estimates.csv',['직원 참조','사용자 적용 상태','계속근로일수','임금 산정 총액(원)','산정 일수','일 통상임금(원)','선택 기준','산술 예상(원)','증빙 참조','검토 상태'],employees.map(e=>[e.employeeRef,e.severance?.eligibility??null,e.severance?.serviceDays??null,e.severance?.averageDailyWage.numeratorWon??null,e.severance?.averageDailyWage.denominatorDays??null,e.severance?.ordinaryDailyWon??null,e.severance?.selectedBasis??null,e.severance?.estimateBeforeTaxWon??null,e.severance?.basisRef??null,e.review.severanceStatus])),
-   ...(v.payrollReview?payrollTables(v.payrollReview):[])
+   ...(v.payrollReview?payrollTables(v.payrollReview):[]),
+   ...(v.attendanceReview?attendanceTables(v.attendanceReview):[])
   ];
  }
  const kinds=['business','non-business','unclassified'];

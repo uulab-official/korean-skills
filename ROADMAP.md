@@ -189,6 +189,8 @@
 
 - [x] HR payroll-period line-item review, recorded payment reconciliation, evidence scope and verified report exports
 
+- [x] Attendance allocation and explicit time-based payroll reconciliation, evidence checks and verified report exports
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

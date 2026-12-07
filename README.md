@@ -372,3 +372,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 판매 목표 역산을 추가했다. 지정한 SKU 판매 구성에서 최소 정수 판매 묶음과 손익분기 조건을 계산하고, 하나의 SKU 가격 격자에서 목표 손익을 만족하는 최소 가격을 탐색한다. CSV 보고서와 근거 연결을 지원하며 실제 수요나 최적 구성을 예측하지 않는다. [가이드](docs/workflows.md).
 
 인사 보고서에 선택적 급여 기간·직원별 지급 및 공제 항목·지급액 대사를 추가했다. 누락 자료와 실제 입력 0원을 구분하고 제공 자료 합계, 증빙 상태, `payroll-summary.csv` 및 `payroll-lines.csv`를 제공한다. [가이드](docs/hr-tax-reports.md). 법정 급여·세율 자동 산정 및 실제 지급은 지원하지 않는다.
+
+인사 보고서에 선택적 일별 근태와 시간 기반 급여 대사를 추가했다. 사용자 지정 규칙과 중복 없는 분 배분, 지급 항목 연결, 금액 불일치 및 증빙 상태를 검토하고 두 CSV를 내보낸다. 실제 법정 근로시간 분류나 지급 의무는 판단하지 않는다. [가이드](docs/hr-tax-reports.md).

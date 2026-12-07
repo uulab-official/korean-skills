@@ -263,6 +263,15 @@ class BundleTests(unittest.TestCase):
             report = json.loads((payroll_out / "report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["result"]["payrollReview"]["summary"]["differenceWon"], -10000)
             self.assertTrue((payroll_out / "payroll-lines.csv").is_file())
+            attendance_out = temp / "report-attendance"
+            attendance_input = (runtime / "examples/reports/hr-attendance-review.json").read_bytes()
+            result = subprocess.run(["node", "scripts/ks.mjs", "report", "hr-review", "--out", str(attendance_out)],
+                                    cwd=runtime, input=attendance_input, capture_output=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(result.stdout)["integrityVerified"])
+            report = json.loads((attendance_out / "report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["result"]["attendanceReview"]["summary"]["differenceWon"], 20000)
+            self.assertTrue((attendance_out / "attendance-pay.csv").is_file())
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for extracted evaluation tools")
     def test_extracted_evaluation_kit(self):

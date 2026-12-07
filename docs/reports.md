@@ -92,3 +92,5 @@ node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-acc
 목표 손익 역산 입력이 있으면 `portfolio-goals.csv`(목표·해법·최소 묶음·최소 가격·계산 손익)를 추가하고 선택적 증빙 범위 `portfolio:goal:<id>`를 제공한다. 예제: `examples/reports/seller-goals.json`. 계산 불가/상한 초과 상태도 출력하며 실제 가격·판매량 변경은 하지 않는다.
 
 `hr-review`에 선택적 급여 기간과 직원별 급여 자료를 추가하면 `payroll-summary.csv`, `payroll-lines.csv`를 함께 생성한다. 급여 기록과 지급 자료 대사, 항목별 근거 범위 및 전체 제공 자료 합계를 확인하며 법정 명세서 발급·실제 지급 인증은 하지 않는다. [입력 가이드](hr-tax-reports.md).
+
+`hr-review`의 선택적 근태 연동은 일별 배분과 사용자 지정 시간당 단가·배율을 검토해 `attendance-days.csv`, `attendance-pay.csv`를 추가한다. 급여 기록과 시간 기반 산술 금액의 대사이며 실제 급여 수정이나 법정 수당 계산은 하지 않는다. [가이드](hr-tax-reports.md).

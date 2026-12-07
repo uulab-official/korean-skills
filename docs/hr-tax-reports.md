@@ -62,3 +62,18 @@ node scripts/ks.mjs report hr-review --out ../payroll-review < examples/reports/
 기존 급여 helper의 총지급액-공제액 산술을 재사용하고 공제가 총지급액을 초과하는 입력을 거부한다. 기록 지급액과 계산 차인지급액의 차이(기록-계산)를 직원별로 표시한다. 합계는 제공된 급여 기록만 포함하며 지급 대사 합계는 지급 자료가 있는 직원만 대상으로 한다. 불일치·지급 미입력·증빙 부족을 구분한다. 급여 전체 기간은 `payroll-period`, 직원 급여 기록은 `employee:<ref>:payroll`, 지급/공제 항목은 `employee:<ref>:payroll:line:<itemRef>`, 지급 기록은 `employee:<ref>:payroll:payment` 범위에 근거를 연결한다. 지급 근거는 지급일, 나머지는 급여 기간 기준이다. 금액 일치나 사용자 근거 기록은 실제 이체 또는 법적 적합성 인증이 아니다.
 
 선택적 결과물 `payroll-summary.csv`, `payroll-lines.csv`는 기존 JSON/Markdown/HTML/manifest에 포함되고 입력 재생성 검증을 지원한다. 실제 명세서 발급, 세금/사회보험 요율 추정, 지급 실행이나 근로기준법상 기재사항 적합성 판단은 하지 않는다. 기존 연차·퇴직금 결과는 별도 유지한다. 합성 예제만 제공한다.
+
+## 일별 근태와 시간 기반 급여 항목 대사 (선택)
+
+급여 기간을 제공한 직원에 선택적 `attendance` 객체를 추가한다. `rules`는 1~20개로 가명 `ref`, 기존 급여 지급 항목을 가리키는 `earningRef`, `hourlyRateWon`(0 이상의 정수), `multiplierBps`(0~100000), `rounding`(floor/ceil/half-up), 선택적 `evidenceRef`를 받는다. 배율 10000은 1배이며 임금 전체 배율을 뜻한다. 법정 가산율 또는 해당 시간 분류를 추론하지 않는다. 복수 규칙의 동일 지급 항목 연결은 금지한다.
+
+`records`는 직원별 최대 366개로 `ref`, `date`, `workedMinutes`(0~1440), `allocations`(ruleRef, minutes), 선택적 evidenceRef를 받는다. 급여 기간 내 날짜별 한 건만 허용하고 각 일자의 배분 분 합계가 기록 근로시간과 정확히 같아야 한다. 배분은 상호 배타적이어야 하며 중복 규칙과 범위 밖 날짜는 거부한다. 겹치는 시간에 대한 여러 수당을 중복 분으로 넣지 않는다. 사용자가 확인한 결합 단가/배율을 입력하거나 별도로 검토한다. 전체 보고서 최대 1000일 기록, 4000개 배분, 1000개 규칙. 빈 records는 실제 근무 없음이 아니라 자료 미입력으로 처리한다. 명시적 0분 기록은 유지한다.
+
+규칙별 기간 분 합계 × 시간당 단가 × 배율 / (60 × 10000)을 BigInt로 계산하고 규칙별 한 번 반올림한다. 연결된 지급 항목과의 차이(기록-산술)를 표시한다. 급여 입력이 없거나 해당 항목이 없으면 차이를 추정하지 않는다. 금액 차이 합계와 절대 차이 합계를 구분하여 상쇄된 불일치도 확인한다. 기존 급여 기록 자체는 변경하지 않는다. 일별 근태 증빙은 `employee:<ref>:attendance:day:<recordRef>`, 단가 규칙은 `employee:<ref>:attendance:rule:<ruleRef>`, 직원별 원장은 `employee:<ref>:attendance`, 기간 근거는 `attendance-period`에 연결한다. 기존 급여 항목 근거도 별도로 검사한다.
+
+```sh
+node scripts/ks.mjs report hr-review < examples/reports/hr-attendance-review.json
+node scripts/ks.mjs report hr-review --out ../attendance-review < examples/reports/hr-attendance-review.json
+```
+
+`attendance-days.csv`, `attendance-pay.csv`를 선택적으로 내보내며 기존 보고서 무결성 및 입력 재생성 검증에 포함한다. 합성 예제는 사용법 검증용이며 법정 수당, 실제 근로시간의 완전성, 지급 의무나 실제 지급을 인증하지 않는다. 해당 사업장의 적용 기준 및 급여 지급 항목 포함 여부는 별도 검토한다.

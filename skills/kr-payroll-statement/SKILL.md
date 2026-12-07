@@ -54,3 +54,5 @@ node scripts/run.mjs < assets/example.json
 실제 개인정보·비밀값을 명령행 인자나 저장소에 기록하지 않는다. 입력의 적용 근거와 반올림 정책은 공식 자료 확인 후 별도로 기록한다.
 
 전체 저장소의 `report hr-review`는 선택적 급여 기간과 직원별 지급/공제 항목 및 지급 기록으로 오프라인 급여 대사를 제공한다. `examples/reports/hr-payroll-review.json` 합성 예제를 사용한다. 입력된 금액 비교와 증빙 기록을 구분하며 실제 급여 지급이나 법정 명세서 발급을 하지 않는다.
+
+전체 저장소의 인사 보고서는 선택적 `attendance`로 시간 기반 금액과 지급 항목을 대사한다. 사용자 분류, 시간당 단가, 전체 배율, 반올림을 명시하며 중복 시간 배분을 거부한다. 예제 `examples/reports/hr-attendance-review.json`은 합성 자료다. 법정 초과근무·야간·휴일수당을 자동 판정하지 않는다.
