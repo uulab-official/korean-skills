@@ -1,0 +1,83 @@
+{
+  "asOf": "2026-12-04",
+  "lawResponse": {
+    "mode": "live",
+    "operation": "law-name-search-range",
+    "source": "https://open.law.go.kr/LSO/openApi/guideResult.do",
+    "checkedAt": "2026-12-04T00:00:00.000Z",
+    "startPage": 1,
+    "endPage": 2,
+    "display": 2,
+    "maxRequestCount": 2,
+    "totalCount": 4,
+    "pages": [
+      {
+        "page": 1,
+        "checkedAt": "2026-12-04T00:00:00.000Z",
+        "totalCount": 4,
+        "records": [
+          {
+            "versionId": "1001",
+            "lawId": "000001",
+            "name": "합성 예제법",
+            "abbreviation": null,
+            "promulgatedOn": "2026-01-01",
+            "effectiveOn": "2026-02-01",
+            "ministry": "예제기관",
+            "lawType": "법률",
+            "revisionType": "일부개정"
+          },
+          {
+            "versionId": "1002",
+            "lawId": "000001",
+            "name": "합성 예제법",
+            "abbreviation": null,
+            "promulgatedOn": "2026-10-01",
+            "effectiveOn": "2027-01-01",
+            "ministry": "예제기관",
+            "lawType": "법률",
+            "revisionType": "일부개정"
+          }
+        ],
+        "hasMore": true
+      },
+      {
+        "page": 2,
+        "checkedAt": "2026-12-04T00:00:00.000Z",
+        "totalCount": 4,
+        "records": [
+          {
+            "versionId": "1003",
+            "lawId": "000002",
+            "name": "합성 예제법",
+            "abbreviation": null,
+            "promulgatedOn": "2026-12-20",
+            "effectiveOn": "2027-01-01",
+            "ministry": "예제기관",
+            "lawType": "법률",
+            "revisionType": "일부개정"
+          },
+          {
+            "versionId": "1004",
+            "lawId": "000003",
+            "name": "합성 예제법",
+            "abbreviation": null,
+            "promulgatedOn": null,
+            "effectiveOn": null,
+            "ministry": "예제기관",
+            "lawType": "법률",
+            "revisionType": "일부개정"
+          }
+        ],
+        "hasMore": false
+      }
+    ],
+    "requestCount": 2,
+    "recordCount": 4,
+    "hasMore": false,
+    "allResultsReturned": true,
+    "selectionBasis": "promulgation-list",
+    "legalApplicabilityVerified": false,
+    "stableSnapshotVerified": false
+  }
+}

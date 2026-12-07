@@ -190,6 +190,13 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(reviewed_calendar["result"]["workingDays"], 5)
             self.assertFalse(reviewed_calendar["networkCalled"])
             self.assertFalse(reviewed_calendar["calendarCoverageVerified"])
+            law_review = subprocess.run(["node", "scripts/ks.mjs", "review-law-search"], cwd=runtime,
+                                        input=(runtime / "examples/law/search-review.json").read_bytes(),
+                                        capture_output=True, timeout=20)
+            self.assertEqual(law_review.returncode, 0, law_review.stderr)
+            law_data = json.loads(law_review.stdout)
+            self.assertEqual(law_data["summary"]["recordCount"], 4)
+            self.assertFalse(law_data["legalApplicabilityVerified"])
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

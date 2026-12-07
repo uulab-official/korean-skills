@@ -88,3 +88,5 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## 공휴일 자료 연결형 영업일 검토
 
 `holiday-business-days [--sha256 HASH] < input.json`으로 조회 월 범위를 준비하거나 제공된 정규화 결과를 기존 영업일 계산기에 연결한다. [사용 안내](holiday-business-days.md).
+
+`review-law-search [--sha256 HASH] < input.json`으로 제공된 법령 목록의 기준일별 날짜 분류 및 버전 그룹을 확인한다. [가이드](law-search-review.md).

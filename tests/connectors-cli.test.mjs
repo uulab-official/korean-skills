@@ -21,3 +21,9 @@ test('public holiday range dry-run works through the root CLI',()=>{
  assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);
  assert.equal(r.networkCalled,false);assert.equal(r.requestCount,3);assert.deepEqual(r.months,['2026-12','2027-01','2027-02']);
 });
+
+test('law range dry-run works through the root CLI without credentials',()=>{
+ const p=call(['lookup','kr-law-search','--dry-run'],JSON.stringify({query:'합성 예제법',page:2,endPage:4,display:20}));
+ assert.equal(p.status,0,p.stderr);const r=JSON.parse(p.stdout);
+ assert.deepEqual(r.pages,[2,3,4]);assert.equal(r.maxRequestCount,3);assert.equal(r.networkCalled,false);
+});

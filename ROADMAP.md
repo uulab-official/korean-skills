@@ -177,6 +177,8 @@
 
 - [x] Offline holiday snapshot to business-day calculation bridge, exact month coverage, deduplicated exclusions, monthly breakdown and optional digest checks
 
+- [x] Bounded law-list pagination and offline metadata/date review with grouped versions, incomplete-result visibility and optional digest comparison
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

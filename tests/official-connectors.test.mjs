@@ -143,3 +143,37 @@ test('holiday range requests are sequential, complete and bounded; first failure
  }),e=>e.code==='KS_API_RATE_LIMIT');
  assert.deepEqual(calls,['202612','failure']);assert.deepEqual(pauses,[250]);
 });
+
+test('law search range dry-run exposes the approved page limit without network or query echo',async()=>{
+ const result=await law({query:'PRIVATE-QUERY',page:2,endPage:6,display:100},{fetcher:()=>assert.fail('must not call')});
+ assert.deepEqual(result.pages,[2,3,4,5,6]);assert.equal(result.maxRequestCount,5);
+ assert.equal(result.networkCalled,false);assert.ok(!JSON.stringify(result).includes('PRIVATE-QUERY'));
+ for(const input of [{query:'예제',endPage:6},{query:'예제',page:3,endPage:2},{query:'예제',page:999,endPage:1001},{query:'예제',endPage:null}])
+  assert.throws(()=>prepareLaw(input));
+});
+test('law range is bounded, sequential and stops at the final available page',async()=>{
+ const calls=[],pauses=[];
+ const r=await law({query:'예제',endPage:5,display:1},{live:true,key:'PRIVATE-KEY',clock,
+  pause:async ms=>pauses.push(ms),fetcher:async url=>{
+   const page=Number(url.searchParams.get('page'));calls.push(page);
+   return new Response(JSON.stringify(lawResponse([{...lawRow,법령일련번호:String(page)}],3,page)));
+  }});
+ assert.deepEqual(calls,[1,2,3]);assert.deepEqual(pauses,[250,250]);
+ assert.equal(r.requestCount,3);assert.equal(r.recordCount,3);assert.equal(r.allResultsReturned,true);
+ assert.equal(r.stableSnapshotVerified,false);assert.equal(r.legalApplicabilityVerified,false);
+ assert.ok(!JSON.stringify(r).includes('PRIVATE-KEY'));
+});
+test('law range rejects changing counts, duplicate versions, and transport failure without partial success or retry',async()=>{
+ for(const kind of ['count','duplicate','rate-limit']){
+  const calls=[];
+  await assert.rejects(law({query:'예제',endPage:3,display:1},{live:true,key:'PRIVATE-KEY',clock,pause:async()=>{},
+   fetcher:async url=>{
+    const page=Number(url.searchParams.get('page'));calls.push(page);
+    if(page===2&&kind==='rate-limit')return new Response('',{status:429});
+    const total=page===2&&kind==='count'?4:3;
+    const id=page===2&&kind==='duplicate'?'1':String(page);
+    return new Response(JSON.stringify(lawResponse([{...lawRow,법령일련번호:id}],total,page)));
+   }}));
+  assert.deepEqual(calls,[1,2]);
+ }
+});

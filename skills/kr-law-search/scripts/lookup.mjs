@@ -7,10 +7,15 @@ import {fail,object,exact,count,string,digits,date,array,requestJson,keyValue,no
 const ENDPOINT='https://www.law.go.kr/DRF/lawSearch.do';
 const SOURCE='https://open.law.go.kr/LSO/openApi/guideResult.do';
 export function prepare(input){
- exact(input,['query','page','display']);
+ exact(input,['query','page','display','endPage']);
  const query=string(input.query,'law-name query',100);
  const page=input.page??1,display=input.display??20;
  if(!Number.isSafeInteger(page)||page<1||page>1000||!Number.isSafeInteger(display)||display<1||display>100)fail('Invalid page or display');
+ if(Object.hasOwn(input,'endPage')){
+  const endPage=input.endPage;
+  if(!Number.isSafeInteger(endPage)||endPage<page||endPage>1000||endPage-page>=5)fail('Specify a range of 1–5 pages.');
+  return {query,page,display,endPage};
+ }
  return {query,page,display};
 }
 export function normalize(payload,params){
@@ -27,14 +32,42 @@ export function normalize(payload,params){
  });
  return {page,display:params.display,totalCount:total,records,hasMore:page*params.display<total,allResultsReturned:page===1&&entries.length===total};
 }
-export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date()}={}){
- const params=prepare(input);
- if(!live)return {mode:'dry-run',host:'www.law.go.kr',operation:'law-name-search',page:params.page,display:params.display,networkCalled:false,source:SOURCE};
- const credential=keyValue(key,'LAW_API_OC');
+async function lookupPage(params,credential,fetcher,clock){
  const url=new URL(ENDPOINT);
  for(const [k,v] of Object.entries({OC:credential,target:'law',type:'JSON',search:'1',query:params.query,page:String(params.page),display:String(params.display)}))url.searchParams.set(k,v);
  const result=normalize(await requestJson(url,{fetcher}),params);
  return noKeyEcho({mode:'live',source:SOURCE,checkedAt:clock().toISOString(),...result,selectionBasis:'promulgation-list',legalApplicabilityVerified:false},credential);
+}
+export async function lookup(input,{live=false,key,fetcher=globalThis.fetch,clock=()=>new Date(),
+ pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+ const params=prepare(input);
+ if(!Object.hasOwn(params,'endPage')){
+  if(!live)return {mode:'dry-run',host:'www.law.go.kr',operation:'law-name-search',page:params.page,display:params.display,networkCalled:false,source:SOURCE};
+  return lookupPage(params,keyValue(key,'LAW_API_OC'),fetcher,clock);
+ }
+ const scope={startPage:params.page,endPage:params.endPage,display:params.display,
+  maxRequestCount:params.endPage-params.page+1};
+ if(!live)return {mode:'dry-run',host:'www.law.go.kr',operation:'law-name-search-range',...scope,
+  pages:Array.from({length:scope.maxRequestCount},(_,i)=>params.page+i),networkCalled:false,source:SOURCE};
+ const credential=keyValue(key,'LAW_API_OC'),pages=[],seen=new Set();
+ let totalCount=null,hasMore=false;
+ for(let page=params.page;page<=params.endPage;page++){
+  if(pages.length)await pause(250);
+  const result=await lookupPage({...params,page},credential,fetcher,clock);
+  if(totalCount!==null&&result.totalCount!==totalCount)fail('Law search count changed during range lookup.');
+  totalCount=result.totalCount;hasMore=result.hasMore;
+  for(const row of result.records){
+   if(seen.has(row.versionId))fail('Duplicate law version across pages.');
+   seen.add(row.versionId);
+  }
+  pages.push({page,checkedAt:result.checkedAt,totalCount:result.totalCount,records:result.records,hasMore:result.hasMore});
+  if(!hasMore)break;
+ }
+ return noKeyEcho({mode:'live',operation:'law-name-search-range',source:SOURCE,checkedAt:clock().toISOString(),
+  ...scope,totalCount,pages,requestCount:pages.length,recordCount:seen.size,hasMore,
+  allResultsReturned:scope.startPage===1&&seen.size===totalCount&&!hasMore,
+  selectionBasis:'promulgation-list',legalApplicabilityVerified:false,
+  stableSnapshotVerified:false},credential);
 }
 if(process.argv[1]&&(()=>{try{return import.meta.url===pathToFileURL(resolve(process.argv[1])).href||import.meta.url===pathToFileURL(realpathSync(resolve(process.argv[1]))).href;}catch{return false;}})()){
  // Generated CLI boundary; do not hand-edit. See scripts/sync-standalone.mjs in the source checkout.
