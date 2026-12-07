@@ -124,7 +124,9 @@ export function prepareTaxCsv(input,version){
   reviewNeededScopes:report.summary.reviewNeededScopes,networkCalled:false,filesWritten:false,
   sourceAuthenticityVerified:false,taxReturnAmountDetermined:false,
   limitation:'CSV conversion and validation of supplied records only. No source authenticity, tax classification, completeness, payment or filing certification.'};
- return {review,envelope};
+ const preview={businessRecordedNetWon:report.result.businessRecordedNetWon,
+  vat:report.result.vatReview?.summary??null,cash:report.result.cashReview?.summary??null};
+ return {review,envelope,preview};
 }
 export function importTaxCsv(input,version,expectedSha256){
  if(typeof expectedSha256!=='string'||!HASH.test(expectedSha256))fail('A reviewed lowercase SHA-256 is required');

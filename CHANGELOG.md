@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added browser tax CSV studio with five local table inputs, templates, editable text, explicit periods and evidence, shared tax validation, Web Crypto review hashes and guarded JSON export. Preserves untouched file text and invalidates stale results. Corrected zero-amount ledger CSV regression to retain the existing helper contract.
 - Added offline tax CSV preparation for five canonical Korean/English layouts, strict typed cells and explicit cross-table allocations, full report validation, digest-bound conversion, templates and CLI/bundle regressions. No bank-format guessing, automatic classification, XLSX or CP949 input.
 - Added optional cash/ledger reconciliation to tax-prep reports with pseudonymous account balance checks, explicit split allocations, refund signs, internal transfer pairs, unallocated/over-allocated records, evidence scopes and four verified CSV exports. Compatible with VAT review; no bank connection, automated matching, completeness certification or tax-income determination.
 - Added optional VAT document review to tax-prep reports: explicit per-line rates and rounding, signed adjustments, user-supplied deduction classifications, recorded tax and one-to-one ledger reconciliation, monthly and evidence checks, and two manifest-verified CSV exports. Unknown classifications block net scenario amounts; no tax-return or deduction determination.

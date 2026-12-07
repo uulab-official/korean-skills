@@ -13,13 +13,15 @@
  <script defer src="workflow-graph.js"></script>
  <script defer src="workflow-ui.js"></script>
  <script defer src="workflow-receipt-ui.js"></script>
+ <script defer src="tax-csv-engine.js"></script>
+ <script defer src="tax-csv-ui.js"></script>
 </head>
 <body>
  <a class="skip" href="#workflow-main">편집기로 이동</a>
- <header class="header"><div class="wrap nav"><a class="brand" href="index.html">Korean Skills <span>by UULAB</span></a><nav aria-label="주 메뉴"><a href="index.html#catalog">스킬</a><a href="tools.html">계산기</a><a aria-current="page" href="workflow.html">업무 플래너</a></nav></div></header>
+ <header class="header"><div class="wrap nav"><a class="brand" href="index.html">Korean Skills <span>by UULAB</span></a><nav aria-label="주 메뉴"><a href="index.html#catalog">스킬</a><a href="tools.html">계산기</a><a aria-current="page" href="workflow.html">업무 플래너</a><a href="#tax-csv">세무 CSV</a></nav></div></header>
  <main class="wrap" id="workflow-main">
-  <section class="workflow-intro"><p class="kicker">WORKFLOW STUDIO / PREVIEW</p><h1>복잡한 업무를,<br>한 단계씩 연결하세요.</h1><p class="lead">한국형 스킬을 조합하고 실행 순서와 입력값을 검토한 뒤 로컬 CLI에서 실행할 업무 계획을 준비합니다.</p><div class="workflow-trust"><span>서버 전송 없음</span><span>자동 저장 없음</span><span>브라우저에서는 실행하지 않음</span></div></section>
-  <p class="notice">가명·합성 입력만 사용하세요. 브라우저에서는 스키마와 연결 규칙만 확인합니다. 실제 업무 실행, 공식 API 조회, 법률·세무 판단이나 출력을 인증하지 않습니다.</p>
+  <section class="workflow-intro"><p class="kicker">WORKFLOW STUDIO / PREVIEW</p><h1>복잡한 업무를,<br>한 단계씩 연결하세요.</h1><p class="lead">한국형 스킬을 조합하고 실행 순서와 입력값을 검토한 뒤 로컬 CLI에서 실행할 업무 계획을 준비합니다.</p><div class="workflow-trust"><span>서버 전송 없음</span><span>자동 저장 없음</span><span>업무 계획 자동 실행 없음</span></div></section>
+  <p class="notice">가명·합성 입력만 사용하세요. 업무 계획은 스키마와 연결 규칙만 확인합니다. 실제 업무 실행, 공식 API 조회, 법률·세무 판단이나 출력을 인증하지 않습니다.</p>
   <noscript><p class="notice">업무 편집기에는 JavaScript가 필요합니다. <a href="index.html">전체 스킬</a>은 열람할 수 있습니다.</p></noscript>
   <section class="workflow-toolbar paper" aria-label="업무 구성">
    <div class="workflow-field"><label for="wf-pack">업무 범위</label><select id="wf-pack"></select><button class="secondary" type="button" id="wf-apply-pack">범위 적용 · 초기화</button></div>
@@ -89,6 +91,25 @@ node scripts/ks.mjs run-workflow --expect-sha256 REVIEWED_SHA256 &lt; plan.json<
       <div id="wr-steps" class="workflow-step-list"></div>
      </div>
     </div>
+   </div>
+  </section>
+  <section class="paper tax-studio" id="tax-csv" aria-label="세무 CSV 자료 검토">
+   <div class="workflow-heading"><div><p class="kicker">05 / TAX DATA STUDIO</p><h2>세무 자료 한곳에서 검토하기</h2><p class="muted">한국어·영문 CSV를 가져와 기존 로컬 보고서 입력으로 변환합니다.</p></div><div class="workflow-actions"><button type="button" class="secondary" id="tc-example">합성 예제 불러오기</button><button type="button" class="secondary" id="tc-clear">전체 지우기</button></div></div>
+   <p class="notice">파일은 이 브라우저 메모리에서만 읽습니다. 서버 전송·저장·은행 연결·신고는 하지 않습니다. 가명 자료만 사용하세요. 표준 헤더와 명시적 분류값을 유지하세요.</p>
+   <div class="tax-settings"><label>보고일<input id="tc-date" type="date"></label><label>귀속연도<input id="tc-year" type="number" min="1900" max="9999" step="1" placeholder="2026"></label><label>양식 헤더<select id="tc-lang"><option value="ko">한국어</option><option value="en">English</option></select></label></div>
+   <div class="tax-layout">
+    <div class="tax-inputs">
+     <section class="tax-table" data-tax-table="ledger"><div class="workflow-heading"><div><h3>01 수입·지출 장부</h3><p class="muted">필수 · 최대 1,000건</p></div><button type="button" class="secondary" data-tax-template="ledger">양식</button></div><label for="tc-ledger-file">CSV 파일</label><input type="file" id="tc-ledger-file" accept=".csv,text/csv,text/plain"><label for="tc-ledger">CSV 내용 · 직접 수정 가능</label><textarea id="tc-ledger" rows="4" spellcheck="false" autocomplete="off"></textarea><p id="tc-ledger-status" class="muted" role="status"></p></section>
+     <fieldset class="tax-group"><legend><label><input id="tc-vat-on" type="checkbox"> 02 매입·매출 자료 포함</label></legend><div id="tc-vat-panel" hidden><div class="tax-settings"><label>시작일<input id="tc-vat-start" type="date"></label><label>종료일<input id="tc-vat-end" type="date"></label><label>반올림<select id="tc-rounding"><option value="half-up">반올림</option><option value="floor">내림</option><option value="ceil">올림</option></select></label></div><section class="tax-table" data-tax-table="vat"><div class="workflow-heading"><div><h3>매입·매출 CSV</h3><p class="muted">최대 1,000건 · 세율·공제 분류 명시</p></div><button type="button" class="secondary" data-tax-template="vat">양식</button></div><label for="tc-vat-file">CSV 파일</label><input type="file" id="tc-vat-file" accept=".csv,text/csv,text/plain"><label for="tc-vat">CSV 내용 · 직접 수정 가능</label><textarea id="tc-vat" rows="4" spellcheck="false" autocomplete="off"></textarea><p id="tc-vat-status" class="muted" role="status"></p></section></div></fieldset>
+     <fieldset class="tax-group"><legend><label><input id="tc-cash-on" type="checkbox"> 03 입출금·잔액 대사 포함</label></legend><div id="tc-cash-panel" hidden><div class="tax-settings"><label>시작일<input id="tc-cash-start" type="date"></label><label>종료일<input id="tc-cash-end" type="date"></label></div><section class="tax-table" data-tax-table="accounts"><div class="workflow-heading"><div><h3>가명 계좌</h3><p class="muted">최대 30개</p></div><button type="button" class="secondary" data-tax-template="accounts">양식</button></div><label for="tc-accounts-file">CSV 파일</label><input type="file" id="tc-accounts-file" accept=".csv,text/csv,text/plain"><label for="tc-accounts">CSV 내용 · 직접 수정 가능</label><textarea id="tc-accounts" rows="4" spellcheck="false" autocomplete="off"></textarea><p id="tc-accounts-status" class="muted" role="status"></p></section><section class="tax-table" data-tax-table="transactions"><div class="workflow-heading"><div><h3>입출금 내역</h3><p class="muted">최대 1,000건</p></div><button type="button" class="secondary" data-tax-template="transactions">양식</button></div><label for="tc-transactions-file">CSV 파일</label><input type="file" id="tc-transactions-file" accept=".csv,text/csv,text/plain"><label for="tc-transactions">CSV 내용 · 직접 수정 가능</label><textarea id="tc-transactions" rows="4" spellcheck="false" autocomplete="off"></textarea><p id="tc-transactions-status" class="muted" role="status"></p></section><section class="tax-table" data-tax-table="allocations"><div class="workflow-heading"><div><h3>장부 배분</h3><p class="muted">최대 4,000건 · 배분이 없으면 헤더만 입력</p></div><button type="button" class="secondary" data-tax-template="allocations">양식</button></div><label for="tc-allocations-file">CSV 파일</label><input type="file" id="tc-allocations-file" accept=".csv,text/csv,text/plain"><label for="tc-allocations">CSV 내용 · 직접 수정 가능</label><textarea id="tc-allocations" rows="4" spellcheck="false" autocomplete="off"></textarea><p id="tc-allocations-status" class="muted" role="status"></p></section></div></fieldset>
+     <details><summary>선택: 증빙·연결 설정</summary><label for="tc-meta">sources / bindings JSON</label><textarea id="tc-meta" rows="5" spellcheck="false" autocomplete="off"></textarea><p class="muted">비워 두면 증빙 미입력으로 표시합니다.</p></details>
+    </div>
+    <aside class="tax-output">
+     <div class="workflow-heading"><h3>검토 결과</h3><button type="button" class="primary" id="tc-review">CSV 검토</button></div>
+     <p class="muted" id="tc-status" role="status">자료 입력 대기</p><p class="workflow-error" id="tc-error" role="alert" hidden></p>
+     <div id="tc-result" hidden><div id="tc-summary" class="workflow-summary"></div><div id="tc-preview"></div><div id="tc-tables"></div><label for="tc-digest">검토 SHA-256</label><textarea id="tc-digest" rows="2" readonly spellcheck="false"></textarea><div class="workflow-actions"><button class="primary" type="button" id="tc-export" disabled>보고서 입력 JSON 저장</button><button class="secondary" type="button" id="tc-copy" disabled>검토 해시 복사</button></div><p id="tc-copy-status" role="status" class="muted"></p><details id="tc-json-details"><summary>변환된 JSON 보기 · 공유 전 확인</summary><textarea id="tc-json" rows="8" readonly spellcheck="false"></textarea></details><p class="notice">아래 명령은 내려받은 입력의 로컬 보고서 검토입니다. 결과는 실제 신고·납부·환급액이 아닙니다.</p><pre><code>node scripts/ks.mjs report tax-prep-review &lt; tax-report-input.json</code></pre></div>
+     <p class="muted">원본 파일을 자동 변경하지 않습니다. 입력 수정 시 검토 결과와 저장 버튼을 초기화합니다. 보안 컨텍스트의 Web Crypto가 필요합니다.</p><a href="https://github.com/uulab-official/korean-skills/blob/main/docs/tax-csv-import.md">CSV 규격 및 분류 가이드 ↗</a>
+    </aside>
    </div>
   </section>
  </main>

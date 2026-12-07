@@ -197,6 +197,8 @@
 
 - [x] Tax CSV templates and strict five-table import with report validation and digest-bound conversion
 
+- [x] Local web tax CSV studio with template downloads, bounded UTF-8 file import, review and CLI input export
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

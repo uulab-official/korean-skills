@@ -380,3 +380,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 세무 보고서의 입출금 장부 대사를 추가했다. 가명 계좌의 잔액 비교, 명시적 분할 배분, 내부이체 짝, 장부 미배분·초과 배분, 증빙 검토와 4개 CSV를 지원한다. 은행 연결·과세소득 인증은 하지 않는다. [가이드](docs/hr-tax-reports.md).
 
 세무 CSV 가져오기: `tax-csv-templates`, `review-tax-csv`, `import-tax-csv --expect-sha256`로 한글/영문 헤더 5종의 자료를 검토하고 기존 세무 보고서 입력으로 변환한다. [가이드](docs/tax-csv-import.md). 자동 은행 연동이나 원본 양식 추론은 하지 않는다.
+
+정적 웹 업무 플래너의 **세무 CSV 스튜디오**에서 5종 CSV 파일을 직접 읽고 수정·검토하고 보고서 입력 JSON으로 저장할 수 있다. CLI와 같은 검증 소스, 원문 해시, 산술 요약을 사용하며 네트워크 전송·영구 저장은 하지 않는다.

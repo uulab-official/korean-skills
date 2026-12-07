@@ -85,3 +85,25 @@
 .receipt-row[data-status=completed] summary{color:var(--green)}
 .receipt-row[data-status=failed] summary{color:var(--ink)}
 @media(max-width:740px){.workflow-receipt-grid{grid-template-columns:minmax(0,1fr);gap:12px}.workflow-receipts{padding:14px}}
+
+/* Tax data studio */
+.tax-studio{margin:0 0 40px;scroll-margin-top:24px;min-width:0}
+.tax-studio h3{font-size:16px;margin:0}
+.tax-studio .workflow-heading p{margin:4px 0 0}
+.tax-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
+.tax-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.tax-studio label{display:block;font-weight:700;font-size:13px}
+.tax-studio input:not([type=checkbox]),.tax-studio select,.tax-studio textarea{display:block;width:100%;max-width:100%;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:12px;margin:5px 0 10px}
+.tax-studio textarea{font:12px/1.6 ui-monospace,monospace;resize:vertical;overflow:auto}
+.tax-studio input[type=file]{overflow:hidden}
+.tax-table,.tax-group{padding:12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;min-width:0}
+.tax-group legend{padding:0 5px}
+.tax-group legend label{display:flex;align-items:center;gap:8px}
+.tax-output{min-width:0;border:1px solid var(--line);border-radius:10px;padding:14px}
+.tax-output pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+.tax-output button:disabled{opacity:.45;cursor:not-allowed}
+.tax-output .workflow-summary{margin-bottom:12px}
+.tax-preview-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px;overflow-wrap:anywhere}
+.tax-studio [hidden]{display:none!important}
+.tax-hash{overflow-wrap:anywhere;font:10px/1.5 ui-monospace,monospace;color:var(--muted);margin:4px 0}
+@media(max-width:740px){.tax-layout{grid-template-columns:minmax(0,1fr);gap:12px}.tax-studio{padding:14px}}

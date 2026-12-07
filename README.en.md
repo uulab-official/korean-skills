@@ -177,3 +177,5 @@ Optional VAT document review links explicit rates, signed adjustments, user-supp
 Optional cash ledger review adds pseudonymous statement records, explicit split allocations, transfer-pair and balance arithmetic, separate evidence checks and four verified CSV exports alongside VAT review. No bank connection, automated matching, payment or tax-income determination.
 
 Offline tax CSV import supports five canonical Korean/English table layouts, strict typed parsing, full report validation and digest-bound conversion to a report envelope. No automatic bank export mapping, XLSX/CP949 import, or tax classification. [Guide](docs/tax-csv-import.md).
+
+The static workflow page now includes a local tax CSV studio with canonical templates, UTF-8 file selection and editing, review summaries and export of report input JSON. Shared validation and Web Crypto digests are tested against CLI output. No upload or persistent storage.
