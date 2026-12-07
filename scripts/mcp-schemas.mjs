@@ -80,7 +80,9 @@ export const workflowSchemas={
 const contractTarget={type:'string',maxLength:80,pattern:'^(?:kr-[a-z0-9]+(?:-[a-z0-9]+)*|workflow:[a-z0-9]+(?:-[a-z0-9]+)*)$'};
 const planStepId={type:'string',minLength:1,maxLength:32,pattern:'^[a-z][a-z0-9-]{0,31}$',description:'Short pseudonymous step identifier.'};
 const planInput={type:'object',properties:{},required:[],additionalProperties:true};
-const planStep=obj({id:planStepId,target:contractTarget,dependsOn:arr(planStepId,19),input:planInput},['id','target']);
+const bindingField={type:'string',minLength:1,maxLength:64,pattern:'^[a-zA-Z][a-zA-Z0-9]*$'};
+const planBinding=obj({fromStep:planStepId,fromField:bindingField,toField:bindingField});
+const planStep=obj({id:planStepId,target:contractTarget,dependsOn:arr(planStepId,19),input:planInput,bindings:arr(planBinding,16,1)},['id','target']);
 export const discoverySchemas={
  kr_plan_workflow:obj({recipe:planStepId,steps:arr(planStep,20,1),inputs:arr(obj({stepId:planStepId,input:planInput}),20)},[]),
  kr_skill_contract:obj({target:contractTarget}),

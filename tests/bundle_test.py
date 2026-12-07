@@ -163,6 +163,18 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result["summary"]["completed"], 2)
             self.assertEqual(result["steps"][0]["result"]["koreanUnits"], "1만 2500원")
             self.assertFalse(result["externalCallsPerformed"])
+            bound_input = (runtime / "examples/plans/bound-quotation.json").read_bytes()
+            reviewed = subprocess.run(["node", "scripts/ks.mjs", "review-workflow"], cwd=runtime,
+                                      input=bound_input, capture_output=True, timeout=20)
+            self.assertEqual(reviewed.returncode, 0, reviewed.stderr)
+            executed = subprocess.run(["node", "scripts/ks.mjs", "run-workflow", "--expect-sha256",
+                                       json.loads(reviewed.stdout)["reviewSha256"]], cwd=runtime,
+                                      input=bound_input, capture_output=True, timeout=20)
+            self.assertEqual(executed.returncode, 0, executed.stderr)
+            bound = json.loads(executed.stdout)
+            self.assertEqual(bound["steps"][1]["result"]["won"], 2200)
+            self.assertTrue(bound["automaticDataBinding"])
+            self.assertEqual(bound["summary"]["bindingAppliedCount"], 1)
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

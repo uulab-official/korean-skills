@@ -3,7 +3,8 @@
 import {readFileSync} from 'node:fs';
 import {discoverySchemas,matches} from './mcp-schemas.mjs';
 import {safeJsonTree} from './json-boundary.mjs';
-import {skillContract,validateSkillInput} from './skill-contracts.mjs';
+import {skillContract,validateSkillInput,validateBoundSkillInput} from './skill-contracts.mjs';
+import {checkedBindingUnit} from './workflow-bindings.mjs';
 
 const root=new URL('../',import.meta.url);
 const readJson=path=>JSON.parse(readFileSync(new URL(path,root),'utf8'));
@@ -105,13 +106,36 @@ export function planWorkflow(request,{packId=null}={}){
  // Resolve all targets first, so a forbidden step cannot produce a partial
  // result or leak any input diagnostics from this plan.
  const resolved=ordered.map(({step:s,wave})=>({step:s,wave,contract:skillContract(s.target,{packId})}));
+ const byId=new Map(resolved.map(row=>[row.step.id,row]));
+ const bindingMap=new Map();let bindingCount=0;
+ for(const {step:s,contract:c} of resolved){
+  if(!s.bindings)continue;
+  const seen=new Set(),bindings=[];
+  for(const b of s.bindings){
+   const source=byId.get(b.fromStep);
+   if(!source||!(s.dependsOn??[]).includes(b.fromStep)||seen.has(b.toField)||
+      Object.hasOwn(s.input??{},b.toField)||!source.contract.mcpTool||!c.mcpTool)
+    throw new Error('Invalid workflow binding dependency or input collision');
+   seen.add(b.toField);
+   const unit=checkedBindingUnit(source.step.target,s.target,b.fromField,b.toField);
+   bindings.push({...b,unit});
+   if(++bindingCount>64)throw new Error('Too many workflow bindings');
+  }
+  bindingMap.set(s.id,bindings);
+ }
  const summary={stepCount:steps.length,schemaMatched:0,missingInput:0,
-  schemaMismatch:0,manualReview:0,dependencyReview:0};
+  schemaMismatch:0,manualReview:0,dependencyReview:0,...(bindingCount?{bindingPending:0}:{})};
  const results=resolved.map(({step:s,wave,contract:c})=>{
   const provided=Object.hasOwn(s,'input'),dependencies=[...(s.dependsOn??[])];
   let inputState,validation=null,nextAction;
+  const bindings=bindingMap.get(s.id);
   if(!c.schemaAvailable){
    inputState='schema-unavailable';nextAction='manual-review';summary.manualReview++;
+  }else if(bindings){
+   validation=validateBoundSkillInput(s.target,s.input??{},bindings.map(b=>b.toField),{packId});
+   inputState=validation.state;
+   if(validation.providedFieldsMatch){summary.bindingPending++;nextAction='resolve-bindings-at-runtime';}
+   else{summary.schemaMismatch++;nextAction='correct-input';}
   }else if(!provided){
    inputState='missing-input';nextAction='provide-input';summary.missingInput++;
   }else{
@@ -127,6 +151,7 @@ export function planWorkflow(request,{packId=null}={}){
   return {id:s.id,target:s.target,title:c.title,capability:c.capability,
    wave,dependsOn:dependencies,dependencyState:dependencies.length?'unverified':'not-required',
    inputProvided:provided,inputState,nextAction,
+   ...(bindings?{bindings}:{}),
    requiredFields:c.inputSchema?.required??[],validation,
    mcpTool:c.mcpTool,guidePath:c.guidePath,examplePath:c.examplePath,
    liveApprovalRequired:c.liveApprovalRequired};
@@ -135,5 +160,7 @@ export function planWorkflow(request,{packId=null}={}){
   summary.manualReview?'manual-review-required':'prepared-for-review';
  return {...common,state,recipeId,title,summary,
   waveCount:Math.max(...results.map(s=>s.wave)),steps:results,
-  limitation:'This is a review-order plan only. Dependencies are not executed or verified; no output is automatically mapped into another input. Schema matches do not prove business or legal validity.'};
+  ...(bindingCount?{bindingCount}:{}),
+  limitation:bindingCount?'This is a review-order plan only. Explicit same-unit ports are deferred until local CLI execution; actual values and dependencies are not verified here. No business or legal validity is established.':
+   'This is a review-order plan only. Dependencies are not executed or verified; no output is automatically mapped into another input. Schema matches do not prove business or legal validity.'};
 }

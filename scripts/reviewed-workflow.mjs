@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Explicit, reviewed local execution only. No arbitrary code, commands, I/O
-// destinations, dynamic output bindings, or official/live adapters.
+// destinations, undeclared output bindings, or official/live adapters.
 import {readFileSync} from 'node:fs';
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {planWorkflow} from './workflow-planner.mjs';
 import {profileFor} from './mcp-tools.mjs';
 import {safeJsonTree} from './json-boundary.mjs';
+import {validateSkillInput} from './skill-contracts.mjs';
+import {validBindingValue} from './workflow-bindings.mjs';
 
 const root=new URL('../',import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL('catalog.json',root),'utf8'));
@@ -17,7 +19,7 @@ const runtimePaths=[
  'catalog.json','packs.json','scripts/ks.mjs','scripts/mcp-tools.mjs',
  'scripts/mcp-schemas.mjs','scripts/workflows.mjs','scripts/search.mjs',
  'scripts/json-boundary.mjs','scripts/skill-contracts.mjs',
- 'scripts/workflow-planner.mjs','scripts/reviewed-workflow.mjs',
+ 'scripts/workflow-planner.mjs','scripts/reviewed-workflow.mjs','scripts/workflow-bindings.mjs',
  ...catalog.skills.filter(s=>s.status==='helper-preview').map(s=>{
   if(!/^kr-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.name)||s.helper!=='scripts/run.mjs')
    throw new Error('Invalid trusted helper metadata');
@@ -39,11 +41,11 @@ function prepare(request,packId){
   runtimeSha256:null,plan,executionPerformed:false,externalCallsPerformed:false},
   inputs:null,profile:null};
  const profile=profileFor(packId);
- // Recipes and explicit plans both carry only caller-supplied input objects.
- // They are never synthesized from examples or other steps' results.
+ // Recipes carry literal inputs only. Explicit plans can additionally
+ // declare typed bindings; missing bound fields are resolved only at runtime.
  const inputs=new Map(Object.hasOwn(request,'recipe')?
   (request.inputs??[]).map(s=>[s.stepId,s.input]):
-  request.steps.map(s=>[s.id,s.input]));
+  request.steps.map(s=>[s.id,s.input??{}]));
  if(plan.steps.some(s=>!profile.hasTool(s.mcpTool)||!inputs.has(s.id)))throw new Error('Execution scope or input mismatch');
  const runtimeSha256=runtimeDigest();
  const reviewSha256=sha(JSON.stringify({domain:'korean-skills-reviewed-workflow-v1',
@@ -60,18 +62,40 @@ export function runReviewedWorkflow(request,expectedSha256,{packId=null}={}){
  if(review.state!=='review-ready')throw new Error('Workflow requires manual or input review. No steps executed.');
  if(!timingSafeEqual(Buffer.from(expectedSha256,'hex'),Buffer.from(review.reviewSha256,'hex')))
   throw new Error('Reviewed workflow SHA-256 mismatch. Review the current plan again. No steps executed.');
- const steps=[];
- let stopped=false,attempted=0,completed=0,failed=0,skipped=0,resultBytes=0;
+ const steps=[],completedResults=new Map();
+ let stopped=false,attempted=0,completed=0,failed=0,skipped=0,resultBytes=0,bindingAppliedCount=0;
  for(const step of review.plan.steps){
   const metadata={id:step.id,target:step.target,wave:step.wave,dependsOn:step.dependsOn};
   if(stopped){steps.push({...metadata,status:'skipped',reason:'prior-step-failed'});skipped++;continue;}
   attempted++;
-  let result,encoded,reason=null;
-  try{
-   // Dispatch only through the existing, scope-checked local registry.
-   // Clone the exact reviewed JSON so helpers cannot mutate later inputs.
-   result=profile.invoke(step.mcpTool,JSON.parse(JSON.stringify(inputs.get(step.id))));
-  }catch{reason='local-execution-failed';}
+  let result,encoded,reason=null,bindingReceipt=null;
+  const input=JSON.parse(JSON.stringify(inputs.get(step.id)));
+  if(step.bindings){
+   const resolvedBindings=[];
+   for(const b of step.bindings){
+    const source=completedResults.get(b.fromStep);
+    if(!source||!Object.hasOwn(source.result,b.fromField)){reason='binding-source-unavailable';break;}
+    const value=source.result[b.fromField];
+    if(!validBindingValue(b.unit,value)){reason='binding-value-invalid';break;}
+    input[b.toField]=value;
+    resolvedBindings.push({...b,sourceResultSha256:source.resultSha256});
+   }
+   if(reason===null){
+    try{
+     if(!validateSkillInput(step.target,input,{packId}).schemaMatches)reason='resolved-input-invalid';
+    }catch{reason='resolved-input-invalid';}
+   }
+   if(reason===null){
+    bindingAppliedCount+=resolvedBindings.length;
+    bindingReceipt={resolvedBindings,resolvedInputSha256:sha(JSON.stringify(input))};
+   }
+  }
+  if(reason===null){
+   try{
+    // Dispatch only through the existing, scope-checked local registry.
+    result=profile.invoke(step.mcpTool,input);
+   }catch{reason='local-execution-failed';}
+  }
   if(reason===null){
    try{
     encoded=JSON.stringify(result);
@@ -86,17 +110,18 @@ export function runReviewedWorkflow(request,expectedSha256,{packId=null}={}){
    }catch{reason='invalid-result';}
   }
   if(reason!==null){
-   steps.push({...metadata,status:'failed',reason});failed++;stopped=true;
+   steps.push({...metadata,status:'failed',reason,...(bindingReceipt??{})});failed++;stopped=true;
   }else{
-   steps.push({...metadata,status:'completed',resultSha256:sha(encoded),result});completed++;
+   const receipt={...metadata,status:'completed',resultSha256:sha(encoded),result,...(bindingReceipt??{})};
+   steps.push(receipt);completedResults.set(step.id,receipt);completed++;
   }
  }
  return {schemaVersion:1,state:stopped?'stopped':'completed',
   profile:profile.id,libraryVersion:catalog.version,
   reviewSha256:review.reviewSha256,runtimeSha256:review.runtimeSha256,
   reviewedDigestMatched:true,executionPerformed:attempted>0,
-  externalCallsPerformed:false,filesWrittenByWorkflow:false,automaticDataBinding:false,
+  externalCallsPerformed:false,filesWrittenByWorkflow:false,automaticDataBinding:bindingAppliedCount>0,
   businessApprovalVerified:false,
-  summary:{stepCount:steps.length,attempted,completed,failed,skipped,resultBytes},steps,
+  summary:{stepCount:steps.length,attempted,completed,failed,skipped,resultBytes,...(review.plan.bindingCount?{bindingAppliedCount}:{})},steps,
   limitation:'Completed means the local helper returned a bounded result, not that a business, legal, evidence or approval check passed. Outputs may include supplied data; review before sharing.'};
 }

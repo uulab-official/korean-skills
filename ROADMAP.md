@@ -165,6 +165,8 @@
 
 - [x] Reviewed local CLI execution with input/profile/runtime digest binding, bounded result receipts and fail-fast dependency ordering; no MCP executor or automatic data binding
 
+- [x] Explicit typed scalar data binding for registered helper ports with deferred preflight, runtime input validation, failure isolation and hash lineage
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

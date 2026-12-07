@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added explicit same-unit helper result bindings in reviewed CLI workflows (KRW, days, units, date). Scoped contract ports, deferred literal-input diagnostics, runtime full schema validation and result/input hash lineage; no arbitrary paths, coercion or MCP execution. Added golden-port, failure, CLI and extracted-runtime regressions.
 - Added CLI-only reviewed workflow execution: complete local plans receive a digest binding inputs, profile and known runtime sources; explicit digest is required to execute. Scope checks, fail-fast execution, bounded per-step results and result digests, no automatic data binding or external calls. Added unit, CLI and extracted-runtime regressions.
 - Added read-only workflow planning (44 MCP tools): seven scoped Korean recipes, explicit dependency graphs of up to 20 steps, deterministic topological ordering and per-step input readiness. No automatic data binding or execution. Added CLI, stdio, client self-check, scope, cycle and extracted-runtime regressions.
 - Added two scoped MCP discovery tools (43 total) and CLI contract/check-input commands for agent execution contracts and bounded schema-only diagnostics across 34 helpers and three workflows. No execution or input-value echo; added full catalog, fixture, pack, stdio, client self-check and extracted-runtime regressions.

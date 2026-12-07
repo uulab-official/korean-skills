@@ -18,3 +18,5 @@ MCP에서는 `kr_skill_contract`에 `target`을 전달하고, `kr_validate_input
 CLI는 스키마 일치 시 종료 코드 0, 불일치 또는 스키마 미제공 시 1을 반환한다. 정상적으로 검사한 MCP 응답은 `schemaMatches`가 false인 경우도 결과 객체로 반환한다. 스키마가 없는 대상은 `schemaMatches: null`, `state: schema-unavailable`이다. 실제 helper 실행, 업무상 조건·날짜 유효성·증빙 진위·법적 기준 검토, 설치 또는 공식 API 조회를 하지 않는다. 원문 개인정보·비밀값은 전달하지 않는다.
 
 여러 실행 계약을 검토 순서에 따라 연결하려면 [업무 계획](workflow-planner.md)을 사용한다.
+
+로컬 helper 계약의 `bindingPorts`는 검토 기반 CLI 실행에서 연결할 수 있는 최상위 입력·결과 필드와 단위(KRW, days, units, date)를 제공한다. 빈 목록은 해당 방향의 연결을 제공하지 않는다는 뜻이다. 동일 단위라도 업무상 의미가 같은지는 별도 확인한다. [데이터 연결 안내](reviewed-workflow.md).

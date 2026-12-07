@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {skillSchemas,workflowSchemas,matches} from './mcp-schemas.mjs';
 import {safeJsonTree} from './json-boundary.mjs';
 import {workflows} from './workflows.mjs';
+import {bindingPorts} from './workflow-bindings.mjs';
 
 const root=new URL('../',import.meta.url);
 const readJson=path=>JSON.parse(readFileSync(new URL(path,root),'utf8'));
@@ -58,6 +59,7 @@ export function skillContract(target,{packId=null}={}){
    ['python','skills/kr-hwpx-document/scripts/hwpx.py','--help']:null,
   stdinJson:local||official,credentialEnv:official?adapter.keyEnv:null,
   liveApprovalRequired:official,fileWritesExposedByMcp:false,
+  bindingPorts:bindingPorts(s.name),
   relatedWorkflows:resolved.pack?[]:workflows.filter(w=>w.skills.includes(s.name)).map(w=>'workflow:'+w.id)};
 }
 
@@ -103,8 +105,9 @@ function diagnostics(schema,input){
  walk(schema,input,[]);
  return {issues,issueCount,issuesTruncated:issueCount>issues.length};
 }
-export function validateSkillInput(target,input,{packId=null}={}){
- const resolved=resolveTarget(target,packId),schema=schemaFor(resolved);
+function validateInput(target,input,packId,deferredFields){
+ const resolved=resolveTarget(target,packId),original=schemaFor(resolved);
+ const schema=deferredFields.length?{...original,required:original.required.filter(k=>!deferredFields.includes(k))}:original;
  if(!input||typeof input!=='object'||Array.isArray(input)||!safeJsonTree(input)||
   Buffer.byteLength(JSON.stringify(input),'utf8')>MAX_INPUT_BYTES)throw new Error('Expected bounded JSON object');
  const common={schemaVersion:1,target,profile:packId??'all',businessRulesChecked:false,
@@ -114,5 +117,19 @@ export function validateSkillInput(target,input,{packId=null}={}){
  // The same matcher used for actual MCP dispatch remains authoritative.
  const schemaMatches=matches(schema,input);
  if(schemaMatches!==(result.issueCount===0))throw new Error('Schema diagnostic invariant failed');
+ if(deferredFields.length)return {...common,state:schemaMatches?'binding-pending':'schema-mismatch',
+  schemaMatches:schemaMatches?null:false,providedFieldsMatch:schemaMatches,deferredFields:[...deferredFields],...result};
  return {...common,state:schemaMatches?'schema-match':'schema-mismatch',schemaMatches,...result};
+}
+export function validateSkillInput(target,input,{packId=null}={}){
+ return validateInput(target,input,packId,[]);
+}
+// Internal planner entry: only known input ports may be deferred, never
+// a literal value or an arbitrary schema property. Public validation stays strict.
+export function validateBoundSkillInput(target,input,deferredFields,{packId=null}={}){
+ const allowed=bindingPorts(target).inputs;
+ if(!input||typeof input!=='object'||Array.isArray(input)||!Array.isArray(deferredFields)||
+  !deferredFields.length||deferredFields.length>16||new Set(deferredFields).size!==deferredFields.length||
+  deferredFields.some(k=>!Object.hasOwn(allowed,k)||Object.hasOwn(input,k)))throw new Error('Invalid deferred input fields');
+ return validateInput(target,input,packId,deferredFields);
 }
