@@ -80,3 +80,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## 복합 업무 계획
 
 `plan-workflow [--pack ID] < plan.json`으로 레시피 또는 명시적인 단계의 입력·의존 관계를 검토한다. [업무 계획 가이드](workflow-planner.md).
+
+## 검토 기반 로컬 실행
+
+`review-workflow [--pack ID] < plan.json` 및 `run-workflow --expect-sha256 HASH [--pack ID] < plan.json`을 사용한다. [실행 가이드](reviewed-workflow.md).

@@ -342,3 +342,7 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 ## 복합 업무 계획 엔진
 
 7개 한국형 업무 레시피와 최대 20개 명시적 스킬 단계의 의존성, 입력 준비 상태를 검토한다. `kr_plan_workflow` 또는 `node scripts/ks.mjs plan-workflow < examples/plans/explicit.json`을 사용한다. 자동 실행이나 데이터 연결은 하지 않는다. [업무 계획 가이드](docs/workflow-planner.md).
+
+## 검토 기반 복합 업무 로컬 실행
+
+`review-workflow`에서 전체 입력·의존성·실행 범위와 해시를 검토한 뒤 `run-workflow --expect-sha256`으로 로컬 helper를 순차 실행할 수 있다. 수동/공식 API 단계와 누락 입력은 실행 전 차단하며 실패 시 후속 단계는 건너뛴다. [실행 가이드](docs/reviewed-workflow.md).

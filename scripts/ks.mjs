@@ -14,13 +14,13 @@ import {writeReport,verifyReport,verifyReportInput} from './report-io.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog=JSON.parse(readFileSync(join(root,'catalog.json'),'utf8'));
 const packs=JSON.parse(readFileSync(join(root,'packs.json'),'utf8')).packs;
-const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
+const usage='Korean Skills '+catalog.version+'\n\nUsage:\n  node scripts/ks.mjs list [--helpers] [--json]\n  node scripts/ks.mjs search <query> [--helpers] [--json]\n  node scripts/ks.mjs route <task> [--helpers]\n  node scripts/ks.mjs info <skill>\n  node scripts/ks.mjs contract <skill|workflow:id>\n  node scripts/ks.mjs check-input <skill|workflow:id> < input.json\n  node scripts/ks.mjs plan-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs review-workflow [--pack ID] < plan.json\n  node scripts/ks.mjs run-workflow --expect-sha256 HASH [--pack ID] < plan.json\n  node scripts/ks.mjs example <skill>\n  node scripts/ks.mjs run <skill> < input.json\n  node scripts/ks.mjs install-command <skill>\n  node scripts/ks.mjs audit-project <directory> [--markdown]\n  node scripts/ks.mjs packs [--json]\n  node scripts/ks.mjs pack <pack-id>\n  node scripts/ks.mjs workflows\n  node scripts/ks.mjs workflow-example <workflow>\n  node scripts/ks.mjs workflow <workflow> [--markdown] < input.json\n  node scripts/ks.mjs connectors [--json]\n  node scripts/ks.mjs lookup <skill> --dry-run|--live < input.json\n  node scripts/ks.mjs reports\n  node scripts/ks.mjs report-example <report-type>\n  node scripts/ks.mjs report <report-type> [--out <new-directory>] < input.json\n  node scripts/ks.mjs verify-report <directory>\n  node scripts/ks.mjs verify-report-input <directory> < input.json\n  node scripts/ks.mjs setup profiles|plan|check [options]\n  node scripts/ks.mjs doctor\n\nOnly explicitly requested lookup --live accesses official APIs. No automatic installation. Node.js >=22.';
 function error(message){console.error(message);process.exitCode=1;}
 function skill(name){return catalog.skills.find(s=>s.name===name);}
 function output(x){console.log(JSON.stringify(x,null,2));}
 function textRows(rows){for(const s of rows)console.log(s.name+'\t'+s.title+'\t'+(s.status==='helper-preview'?'helper':'workflow'));}
 function readInput(){return readBoundedObject();}
-function run(){
+async function run(){
  const [cmd='help',...args]=process.argv.slice(2);
  if(['help','--help','-h'].includes(cmd)){console.log(usage);return;}
  if(cmd==='--version'){console.log(catalog.version);return;}
@@ -46,6 +46,26 @@ function run(){
   if(args.length!==0&&!(args.length===2&&args[0]==='--pack'&&!args[1].startsWith('-'))){error('Usage: plan-workflow [--pack ID] < plan.json');return;}
   const result=planWorkflow(readInput(),{packId:args[1]??null});output(result);
   if(result.state==='input-review-required')process.exitCode=1;
+  return;
+ }
+ if(cmd==='review-workflow'||cmd==='run-workflow'){
+  let packId=null,expected=null;
+  for(let i=0;i<args.length;i+=2){
+   const flag=args[i],value=args[i+1];
+   if(!value||value.startsWith('-')){error('Missing workflow option value');return;}
+   if(flag==='--pack'&&packId===null)packId=value;
+   else if(cmd==='run-workflow'&&flag==='--expect-sha256'&&expected===null)expected=value;
+   else {error('Unknown or duplicate workflow option');return;}
+  }
+  if(cmd==='run-workflow'&&expected===null){error('run-workflow requires --expect-sha256');return;}
+  const {reviewWorkflow,runReviewedWorkflow}=await import('./reviewed-workflow.mjs');
+  const request=readInput();
+  const result=cmd==='review-workflow'?reviewWorkflow(request,{packId}):
+   runReviewedWorkflow(request,expected,{packId});
+  // Compact execution output retains the bounded result payload without
+  // multiplying it with indentation.
+  if(cmd==='run-workflow')console.log(JSON.stringify(result));else output(result);
+  if(!['review-ready','completed'].includes(result.state))process.exitCode=1;
   return;
  }
  if(cmd==='reports'){
@@ -116,4 +136,4 @@ function run(){
  if(cmd==='example'){const file=join(base,'assets','example.json');if(!existsSync(file)){error('Example not available');return;}process.stdout.write(readFileSync(file,'utf8'));return;}
  const p=spawnSync(process.execPath,[join(base,'scripts','run.mjs')],{stdio:'inherit',shell:false});if(p.error){error('Helper process failed to start');return;}process.exitCode=p.status??1;
 }
-try{run();}catch(e){error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Command failed');}
+try{await run();}catch(e){error(e instanceof SyntaxError?'Invalid JSON':e instanceof Error?e.message:'Command failed');}

@@ -163,6 +163,8 @@
 
 - [x] Seven curated task recipes and explicit bounded dependency-graph planning with input readiness and scoped discovery (no automatic execution)
 
+- [x] Reviewed local CLI execution with input/profile/runtime digest binding, bounded result receipts and fail-fast dependency ordering; no MCP executor or automatic data binding
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

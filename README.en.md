@@ -143,3 +143,5 @@ Optional `--check-tables` gates HWPX previews, normalization, creation and verif
 Read-only skill contracts and input checks are available via CLI and MCP for all 74 skills and three composite workflows. Supported helper/workflow schemas are checked without execution; unknown keys and input values are never echoed. See [skill contracts](docs/skill-contracts.md).
 
 The read-only workflow planner provides seven curated Korean task recipes and explicit dependency graphs of up to 20 steps, with scoped capability and input-schema checks. No execution, automatic data binding, or dependency-completion claims. [Planner guide](docs/workflow-planner.md).
+
+Reviewed local workflow execution is available through CLI-only `review-workflow` and `run-workflow --expect-sha256`. It binds the reviewed inputs, profile and known runtime source digest, invokes only registered local helpers/workflows, and stops subsequent steps after failure. No automatic data binding, external calls or MCP executor. [Execution guide](docs/reviewed-workflow.md).
