@@ -159,6 +159,8 @@
 - [x] Production-directory browser regression definition
 - [ ] Confirm actual Cloudflare public deployment and independent domain review
 
+- [x] Shared read-only capability contracts for 74 skills and three workflows; bounded schema diagnostics in CLI/MCP, scoped profile and extracted runtime coverage
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering

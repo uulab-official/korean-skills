@@ -230,7 +230,7 @@ npm test
 
 ## v0.5 — 로컬 MCP
 
-**41개 MCP 도구**: 34개 로컬 계산·검토 도구, 3개 복합 업무, 4개 검색·추천·가이드·팩 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
+**43개 MCP 도구**: 34개 로컬 계산·검토 도구, 3개 복합 업무, 6개 검색·추천·가이드·팩·실행 계약·입력 검증 도구. Node.js 22+만으로 stdio를 통해 제공한다. 외부 API live 호출, 파일 쓰기, 임의 파일 접근, 셸 실행은 MCP로 노출하지 않는다.
 
 ```sh
 codex mcp add korean-skills -- node /absolute/path/korean-skills/scripts/mcp.mjs
@@ -329,3 +329,12 @@ HWPX에서 동일 문자 서식의 연속 런에 분할된 치환 토큰을 명�
 HWPX `table-check`로 표의 선언된 행·열·병합 범위, 셀 겹침 및 누락을 로컬에서 검토할 수 있다. `--strict`로 자동화 검증 게이트에 연결하며 실제 레이아웃 검증은 별도다.
 
 HWPX 생성·정규화·미리보기·재검증에 `--check-tables`를 적용해 잘못된 표 구조가 포함된 결과의 저장을 차단할 수 있다. 표 없는 문서는 허용하며 실제 렌더링은 별도다.
+
+## 에이전트 실행 전 계약 및 입력 검증
+
+74개 스킬과 3개 복합 업무의 실제 실행 경로, 지원 스키마와 합성 예제를 확인하는 `kr_skill_contract` 및 실행하지 않고 입력을 점검하는 `kr_validate_input`을 추가했다. [사용 가이드](docs/skill-contracts.md).
+
+```sh
+node scripts/ks.mjs contract kr-quotation
+node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/example.json
+```

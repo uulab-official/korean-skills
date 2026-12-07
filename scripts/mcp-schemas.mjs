@@ -77,7 +77,10 @@ export const workflowSchemas={
  'launch-review':obj({asOf:day,items:checklist(launchKeys),files:nullable(auditFiles)},['asOf']),
  'pii-access-review':obj({policyRef:identifier,allowedReasons:piiPolicy.allowedReasons,permissions:piiPolicy.permissions,cases:arr(piiCase,100,1)})
 };
+const contractTarget={type:'string',maxLength:80,pattern:'^(?:kr-[a-z0-9]+(?:-[a-z0-9]+)*|workflow:[a-z0-9]+(?:-[a-z0-9]+)*)$'};
 export const discoverySchemas={
+ kr_skill_contract:obj({target:contractTarget}),
+ kr_validate_input:obj({target:contractTarget,input:{type:'object',properties:{},required:[],additionalProperties:true}}),
  kr_search_skills:obj({query:str(300),helpersOnly:bool,limit:integer(1,30)},['query']),
  kr_get_skill:obj({name:{type:'string',pattern:'^kr-[a-z0-9]+(?:-[a-z0-9]+)*$',maxLength:64}}),
  kr_list_packs:obj({}),
@@ -99,7 +102,7 @@ export function matches(schema,value){
    const keys=Object.keys(value);
    if(schema.required.some(k=>!Object.hasOwn(value,k)))return false;
    if(schema.additionalProperties===false&&keys.some(k=>!Object.hasOwn(schema.properties,k)))return false;
-   return keys.every(k=>Object.hasOwn(schema.properties,k)&&matches(schema.properties[k],value[k]));
+   return keys.every(k=>Object.hasOwn(schema.properties,k)?matches(schema.properties[k],value[k]):schema.additionalProperties===true);
   }
   default:return false;
  }

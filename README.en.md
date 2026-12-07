@@ -42,7 +42,7 @@ Seven task-specific packs; offline, explicit-destination installer with plan/app
 
 ## Local MCP (v0.5)
 
-41 tools: 34 offline helpers, three review workflows and four discovery tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
+43 tools: 34 offline helpers, three review workflows and six discovery/input-check tools. No remote endpoint, live API, arbitrary file access or write tools are exposed. Register `node /absolute/path/korean-skills/scripts/mcp.mjs` in a compatible stdio client. See [MCP guide](docs/mcp.md) for protocol versions and limits. The aggregate archive also includes the required CLI/MCP runtime. Actual client recognition and model usage require separate verification.
 
 ## Browser tool lab (v0.6)
 
@@ -139,3 +139,5 @@ HWPX `normalize-preview` and reviewed-digest `normalize-template` can repair spl
 HWPX `table-check` reviews declared table dimensions, cell coordinates, merged spans, overlaps and gaps, with independent nested tables, bounded grid work and optional strict exit status. It does not modify documents or certify OWPML validity or rendering.
 
 Optional `--check-tables` gates HWPX previews, normalization, creation and verification on bounded declared grid review of each actual document. Invalid or incomplete reviews fail before writing; table-free documents remain allowed. Unguarded behavior and embedded manifests are unchanged.
+
+Read-only skill contracts and input checks are available via CLI and MCP for all 74 skills and three composite workflows. Supported helper/workflow schemas are checked without execution; unknown keys and input values are never echoed. See [skill contracts](docs/skill-contracts.md).

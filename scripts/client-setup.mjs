@@ -70,8 +70,12 @@ export function checkLocal(packId=null){
   const messages=modern?[make(1,'server/discover')]:[req(1,'initialize',{protocolVersion:protocol,capabilities:{},clientInfo:{name:'korean-skills-local-check',version}}),note];
   messages.push(make(2,'tools/list'),make(3,'ping'),make(4,'tools/call',callParams('kr_get_skill',{name:inside})),make(5,'tools/call',callParams('kr_list_packs',{})),make(6,'tools/call',callParams('kr_search_skills',{query:inside})),make(7,'tools/call',callParams('kr_route_task',{query:inside})));
   if(scoped)messages.push(make(8,'tools/call',callParams('kr_get_skill',{name:outside})),make(9,'tools/call',callParams(outsideTool,{})),make(10,'tools/call',callParams('kr_search_skills',{query:outside})),make(11,'tools/call',callParams('kr_route_task',{query:outside})));
+  messages.push(make(12,'tools/call',callParams('kr_skill_contract',{target:inside})),
+    make(13,'tools/call',callParams('kr_validate_input',{target:inside,input:{}})));
+  if(scoped)messages.push(make(14,'tools/call',callParams('kr_skill_contract',{target:outside})),
+    make(15,'tools/call',callParams('kr_validate_input',{target:outside,input:{}})));
   const rows=exchange(command,args,messages);
-  if(rows.size!==(scoped?11:7))fail('Unexpected MCP response count');
+  if(rows.size!==(scoped?15:9))fail('Unexpected MCP response count');
   const hello=requireResult(rows,1),identity=modern?hello._meta?.[prefix+'serverInfo']:hello.serverInfo;
   if(identity?.name!==profile.name||identity?.version!==version||(!modern&&hello.protocolVersion!==protocol)||(modern&&!hello.supportedVersions?.includes(protocol)))fail('MCP identity or protocol mismatch');
   const listed=requireResult(rows,2).tools;
@@ -82,7 +86,11 @@ export function checkLocal(packId=null){
   if(scoped&&(!Array.isArray(packResult.packs)||packResult.packs.length!==1||packResult.packs[0].id!==packId))fail('MCP pack scope differs');
   const search=toolResult(rows,6,protocol),route=toolResult(rows,7,protocol);
   if(search.skills?.[0]?.name!==inside||route.suggestions?.[0]?.skill!==inside)fail('MCP discovery check failed');
+  const contract=toolResult(rows,12,protocol),validated=toolResult(rows,13,protocol);
+  if(contract.target!==inside||validated.target!==inside||validated.executionPerformed!==false||
+     contract.profile!==profile.id||validated.profile!==profile.id)fail('MCP input contract check failed');
   if(scoped){
+   if(requireResult(rows,14).isError!==true||requireResult(rows,15).isError!==true)fail('Hidden MCP contract accessible');
    if(requireResult(rows,8).isError!==true||rows.get(9)?.error?.code!==-32602)fail('Hidden MCP capability accessible');
    if(toolResult(rows,10,protocol).skills.some(s=>!profile.skills.includes(s.name))||toolResult(rows,11,protocol).suggestions.some(s=>!profile.skills.includes(s.skill)))fail('MCP discovery scope leak');
   }

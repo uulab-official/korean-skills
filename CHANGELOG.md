@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added two scoped MCP discovery tools (43 total) and CLI contract/check-input commands for agent execution contracts and bounded schema-only diagnostics across 34 helpers and three workflows. No execution or input-value echo; added full catalog, fixture, pack, stdio, client self-check and extracted-runtime regressions.
 - Integrated opt-in HWPX table-grid review into single/batch previews, normalization, generation and verification (`--check-tables`). Rejects invalid or incomplete reviews before writing, checks actual archive members, allows table-free documents, preserves existing output bytes/manifests and adds policy, tampering, compatibility and CLI regressions.
 - Added read-only HWPX table-check for declared direct row/cell geometry, merged spans, overlaps, gaps and invalid addresses; nested tables are independent. Bounded grid work and truncated diagnostic reports, optional strict CLI exit status, and synthetic geometry/privacy/read-only regressions. Existing fill behavior remains unchanged.
 - Added explicit HWPX same-style split-token normalization preview and reviewed-digest output, preserving concatenated text, run attributes and unedited paragraphs. Mixed controls/styles and partially repairable templates fail closed; existing fill behavior and ZIP serialization are retained. Added structural, CLI and non-overwrite regressions.

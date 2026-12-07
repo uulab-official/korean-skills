@@ -133,8 +133,16 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             responses = [json.loads(line) for line in result.stdout.splitlines()]
             self.assertEqual(len(responses), 3)
-            self.assertEqual(len(responses[1]["result"]["tools"]), 41)
+            self.assertEqual(len(responses[1]["result"]["tools"]), 43)
             self.assertEqual(responses[2]["result"]["structuredContent"]["koreanUnits"], "1만원")
+            contract = subprocess.run(["node", "scripts/ks.mjs", "contract", "kr-korean-currency"],
+                                      cwd=runtime, capture_output=True, timeout=20)
+            self.assertEqual(contract.returncode, 0, contract.stderr)
+            self.assertEqual(json.loads(contract.stdout)["mcpTool"], "kr_korean_currency")
+            checked = subprocess.run(["node", "scripts/ks.mjs", "check-input", "kr-korean-currency"],
+                                     cwd=runtime, input=b'{"won":10000}', capture_output=True, timeout=20)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["schemaMatches"])
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

@@ -1,6 +1,6 @@
 # Korean Skills MCP (v0.18 preview)
 
-Korean Skills의 34개 입력 기반 Node.js 도구, 2개 복합 검토 업무, 4개 스킬 탐색 도구를 AI 클라이언트에서 직접 호출하는 로컬 stdio MCP 서버다. Node.js 22 이상과 신뢰할 수 있는 이 저장소(또는 전체 ZIP)가 필요하다. npm 의존성, 별도 호스팅 서버, API 키는 필요하지 않다.
+Korean Skills의 34개 입력 기반 Node.js 도구, 3개 복합 검토 업무, 6개 스킬 탐색·입력 검증 도구를 AI 클라이언트에서 직접 호출하는 로컬 stdio MCP 서버다. Node.js 22 이상과 신뢰할 수 있는 이 저장소(또는 전체 ZIP)가 필요하다. npm 의존성, 별도 호스팅 서버, API 키는 필요하지 않다.
 
 ## Codex 연결
 
@@ -39,7 +39,7 @@ Windows에서는 JSON 안의 백슬래시 이스케이프와 Node 실행 경로�
 - "제공한 판매·재고·정산 JSON을 종합 검토해 줘." → kr_workflow_seller_review
 - "내가 제공한 출시 체크리스트와 비식별 코드 단서를 합쳐줘." → kr_workflow_launch_review
 
-각 도구의 JSON Schema는 명시된 필수/선택 필드·자료형·단위만 허용한다. 개별 도구의 실제 검증 로직은 추가 업무 제약을 검사한다. tool list는 41개이며 검색, 가이드 조회, 팩 목록도 포함한다. 법률, 세무, 노무 관련 입력은 적용 시점의 공식 기준을 확인하고 전문가 검토를 거친다.
+각 도구의 JSON Schema는 명시된 필수/선택 필드·자료형·단위만 허용한다. 개별 도구의 실제 검증 로직은 추가 업무 제약을 검사한다. tool list는 43개이며 검색, 가이드 조회, 팩 목록도 포함한다. 법률, 세무, 노무 관련 입력은 적용 시점의 공식 기준을 확인하고 전문가 검토를 거친다.
 
 ## 지원 프로토콜 및 범위
 
@@ -70,6 +70,8 @@ npm test
 
 ## v0.18 팩별 범위 및 연결 준비
 
-`node scripts/mcp.mjs --pack <pack-id>`는 선택 팩의 helper 및 범위 제한된 4개 탐색 도구만 제공한다. 외부 팩의 helper/가이드 및 복합 MCP 업무는 거부한다. 기존 인수 없는 서버는 그대로 유지한다. `node scripts/ks.mjs setup check --pack <pack-id>`로 로컬 실제 stdio 검사를 실행하고 `setup plan --client codex --pack <pack-id>`로 설정 예시를 만든다. [클라이언트 연결 가이드](client-setup.md). 실제 앱 연결 검증이나 OS 보안 격리는 별도다.
+`node scripts/mcp.mjs --pack <pack-id>`는 선택 팩의 helper 및 범위 제한된 6개 탐색·입력 검증 도구만 제공한다. 외부 팩의 helper/가이드 및 복합 MCP 업무는 거부한다. 기존 인수 없는 서버는 그대로 유지한다. `node scripts/ks.mjs setup check --pack <pack-id>`로 로컬 실제 stdio 검사를 실행하고 `setup plan --client codex --pack <pack-id>`로 설정 예시를 만든다. [클라이언트 연결 가이드](client-setup.md). 실제 앱 연결 검증이나 OS 보안 격리는 별도다.
 
 - 가명 정책과 권한 기대 시나리오를 비교하려면 `kr_workflow_pii_access_review`를 사용한다. 전체 프로필에서만 제공하며 실제 접근제어·감사 저장·네트워크 호출은 수행하지 않는다.
+
+`kr_skill_contract`와 `kr_validate_input`은 실제 지원 스키마와 실행 경로를 조회하고 입력 오류를 실행 전에 진단한다. 업무 팩 범위를 유지하며 실제 업무 규칙 검사와 실행은 하지 않는다. [실행 계약 가이드](skill-contracts.md).

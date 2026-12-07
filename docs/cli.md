@@ -72,3 +72,7 @@ node scripts/ks.mjs audit-project /path/to/authorized/project --markdown > launc
 ## v0.18 클라이언트 연결
 
 `setup profiles`, `setup plan [--client codex|claude-code|cursor|generic] [--pack ID]`, `setup check [--pack ID]`를 지원한다. 설정 자동 변경 없이 현재 로컬 경로의 구성 예시와 실제 MCP 프로세스 검사를 제공한다. [사용법](client-setup.md).
+
+## 에이전트 실행 계약과 사전 입력 검증
+
+`contract <skill|workflow:id>` 및 `check-input <skill|workflow:id> < input.json`으로 실행 가능 범위와 입력 스키마 오류를 확인한다. [실행 계약 가이드](skill-contracts.md).
