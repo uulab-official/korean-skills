@@ -205,6 +205,11 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(business_data["comparisonSummary"]["metadataChanged"], 1)
             self.assertEqual(business_data["comparisonSummary"]["reviewRequired"], 1)
             self.assertFalse(business_data["referenceIdentityVerified"])
+            portfolio = subprocess.run(["node", "scripts/ks.mjs", "workflow", "seller-review"], cwd=runtime,
+                                        input=(runtime / "examples/workflows/seller-portfolio.json").read_bytes(),
+                                        capture_output=True, timeout=20)
+            self.assertEqual(portfolio.returncode, 0, portfolio.stderr)
+            self.assertEqual(json.loads(portfolio.stdout)["portfolio"]["base"]["profitBeforeTaxWon"], 75000)
             payload = (runtime / "examples/workflows/pii-access-review.json").read_bytes()
             review = subprocess.run(["node", "scripts/ks.mjs", "workflow", "pii-access-review"],
                                     cwd=runtime, input=payload, capture_output=True, timeout=20)

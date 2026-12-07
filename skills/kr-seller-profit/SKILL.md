@@ -51,3 +51,5 @@ node scripts/run.mjs < assets/example.json
 예제 출력: `{"fee":1000,"totalVariableCost":12500,"contribution":7500,"marginBps":3750,"breakEvenUnits":10}`
 
 실제 개인정보·비밀값을 명령행 인자나 저장소에 기록하지 않는다. 입력의 적용 근거와 반올림 정책은 공식 자료 확인 후 별도로 기록한다.
+
+전체 저장소의 `seller-review` 복합 업무는 선택적 `portfolio` 입력으로 여러 SKU의 판매량 가정과 공통 고정비를 함께 비교할 수 있다. 공통 비용과 상품 전용 비용을 분리하여 입력하고, 단위 경제성을 유지한 판매량 시나리오의 계획 손익을 확인한다. 합성 예제는 `examples/workflows/seller-portfolio.json`에 있다.

@@ -102,6 +102,10 @@ export function buildReport(type,envelope,version){
     if(p.inventory)scopes.push({scope:'product:'+p.sku+':inventory',start,end,refs:[]});
    }
    if(result.settlement)scopes.push({scope:'settlement',start,end,refs:[]});
+   if(result.portfolio){
+    scopes.push({scope:'portfolio:costs',start,end,refs:[]},{scope:'portfolio:base',start,end,refs:[]});
+    for(const s of result.portfolio.scenarios)scopes.push({scope:'portfolio:scenario:'+s.scenarioId,start,end,refs:[]});
+   }
   }else if(type==='pii-access-review'){
    const dates=result.results.map(row=>koreanCaseDate(row.auditPreview.at)).sort();
    scopes.push({scope:'policy:'+result.policyRef,start:dates[0],end:dates.at(-1),refs:[]});
@@ -152,6 +156,18 @@ function reportTables(r){
  else if(r.type==='seller-review'){
   sections.push({title:'상품별 경제성',rows:table(['SKU','공헌이익(원)','마진율(%)','계획 세전손익(원)','발주 검토(개)'],r.result.products.map(p=>[p.sku,p.unitEconomics.contribution,p.unitEconomics.marginBps/100,p.scenario?.profitBeforeTaxWon??null,p.inventory?.suggestedOrderUnits??null]))});
   if(r.result.settlement)sections.push({title:'정산 대사',rows:table(['주문 참조','기대(원)','입력 실정산(원)','차이(원)','상태'],r.result.settlement.rows.map(p=>[p.orderId,p.expectedWon,p.actualWon,p.deltaWon,p.state]))});
+  if(r.result.portfolio){
+   const p=r.result.portfolio;
+   sections.push({title:'전체 상품 고정비 및 목표',rows:table(['항목','금액 또는 검토 내용'],[
+    ['상품 전용 고정비(원)',p.productFixedCostWon],['공통 고정비(원) · 한 번 차감',p.sharedFixedCostWon],
+    ['전체 고정비(원)',p.totalFixedCostWon],['목표 계획 손익(원)',p.targetProfitWon],
+    ['고정비 미입력 SKU',p.missingFixedCostSkus.join(', ')||'없음'],['기준 판매량 미입력 SKU',p.base.missingQuantitySkus.join(', ')||'없음'],
+    ['기준','동일한 단위 경제성과 기간 고정비 가정 · 실제 정산과 별도']
+   ])});
+   sections.push({title:'전체 상품 판매량 시나리오',file:'portfolio.csv',rows:table(
+    ['시나리오','상태','판매량','매출(원)','공헌이익(원)','계획 세전손익(원)','목표 차이(원)','기준 대비(원)'],
+    [p.base,...p.scenarios].map(s=>[s.scenarioId,s.state,s.plannedUnits,s.salesWon,s.contributionWon,s.profitBeforeTaxWon,s.targetVarianceWon,s.profitChangeFromBaseWon]))});
+  }
   sections.push({title:'검토 신호',rows:table(['범위','검토 신호'],r.result.warnings.map(w=>[w.scope,w.code]))});
  }else if(r.type==='pii-access-review'){
   const p=r.result,s=p.summary;
@@ -199,6 +215,7 @@ export function reportFiles(bundle){
  }else if(r.type==='seller-review'){
   out.set('products.csv',csv(sections[0].rows));
   if(r.result.settlement)out.set('settlement.csv',csv(sections[1].rows));
+  if(r.result.portfolio)out.set('portfolio.csv',csv(sections.find(s=>s.file==='portfolio.csv').rows));
  }else if(r.type==='launch-review'){
   out.set('checklist.csv',csv(sections[0].rows));
   if(r.result.privacy)out.set('privacy-hints.csv',csv(sections[1].rows));

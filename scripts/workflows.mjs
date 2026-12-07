@@ -19,6 +19,57 @@ function nonneg(v,key){if(!Number.isSafeInteger(v)||v<0)throw new Error('Invalid
 function safe(v){if(v>BigInt(Number.MAX_SAFE_INTEGER)||v<BigInt(Number.MIN_SAFE_INTEGER))throw new Error('Result outside safe integer range');return Number(v);}
 function date(v,key){if(typeof v!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(v)||v.startsWith('0000'))throw new Error('Invalid date: '+key);const t=new Date(v+'T00:00:00.000Z');if(!Number.isFinite(+t)||t.toISOString().slice(0,10)!==v)throw new Error('Invalid date: '+key);return v;}
 function period(v){obj(v,'period');const start=date(v.start,'period.start'),end=date(v.end,'period.end');if(start>end)throw new Error('Period is reversed');return {start,end};}
+// Portfolio mode is opt-in. Product fixed costs must be explicitly known,
+// even when units are zero. Shared period costs are deducted exactly once.
+function sellerPortfolio(input,products){
+ const config=input.portfolio,source=new Map(input.products.map(p=>[p.sku,p]));
+ const bySku=new Map(products.map(p=>[p.sku,p]));
+ const missingFixedCostSkus=input.products.filter(p=>!Object.hasOwn(p.economics,'fixedCost')).map(p=>p.sku);
+ const shared=nonneg(config.sharedFixedCostWon,'sharedFixedCostWon');
+ const target=Object.hasOwn(config,'targetProfitWon')?nonneg(config.targetProfitWon,'targetProfitWon'):null;
+ const fixed=missingFixedCostSkus.length?null:input.products.reduce((n,p)=>n+nonneg(p.economics.fixedCost,'fixedCost'),0n);
+ const totalFixed=fixed===null?null:fixed+shared;
+ const baseUnits=new Map(input.products.filter(p=>p.plannedUnits!=null).map(p=>[p.sku,nonneg(p.plannedUnits,'plannedUnits')]));
+ function calculate(scenarioId,quantities){
+  const missingQuantitySkus=products.filter(p=>!quantities.has(p.sku)).map(p=>p.sku);
+  const complete=!missingQuantitySkus.length&&fixed!==null;
+  const common={scenarioId,state:complete?'calculated':'inputs-incomplete',missingQuantitySkus};
+  if(!complete)return {...common,plannedUnits:null,salesWon:null,variableCostWon:null,contributionWon:null,
+   contributionMarginBps:null,profitBeforeTaxWon:null,targetVarianceWon:null,profitChangeFromBaseWon:null};
+  let units=0n,sales=0n,variable=0n,contribution=0n;
+  for(const [sku,n] of quantities){
+   const e=source.get(sku).economics,u=bySku.get(sku).unitEconomics;
+   units+=n;sales+=nonneg(e.price,'price')*n;
+   variable+=BigInt(u.totalVariableCost)*n;contribution+=BigInt(u.contribution)*n;
+  }
+  if(sales-variable!==contribution)throw new Error('Portfolio arithmetic invariant failed');
+  const profit=contribution-totalFixed;
+  return {...common,plannedUnits:safe(units),salesWon:safe(sales),variableCostWon:safe(variable),
+   contributionWon:safe(contribution),contributionMarginBps:sales===0n?null:safe(contribution*10000n/sales),
+   profitBeforeTaxWon:safe(profit),targetVarianceWon:target===null?null:safe(profit-target),profitChangeFromBaseWon:null};
+ }
+ const base=calculate('base',baseUnits),seen=new Set(['base']),scenarios=[];
+ for(const s of config.scenarios??[]){
+  if(seen.has(s.id.toLowerCase()))throw new Error('Duplicate or reserved scenario reference');
+  seen.add(s.id.toLowerCase());
+  const quantities=new Map();
+  for(const row of s.quantities){
+   if(!bySku.has(row.sku)||quantities.has(row.sku))throw new Error('Unknown or duplicate scenario SKU');
+   quantities.set(row.sku,nonneg(row.units,'scenario units'));
+  }
+  if(quantities.size!==products.length)throw new Error('Each scenario must include every SKU');
+  const result=calculate(s.id,quantities);
+  if(base.profitBeforeTaxWon!==null&&result.profitBeforeTaxWon!==null)
+   result.profitChangeFromBaseWon=safe(BigInt(result.profitBeforeTaxWon)-BigInt(base.profitBeforeTaxWon));
+  scenarios.push(result);
+ }
+ if(base.profitBeforeTaxWon!==null)base.profitChangeFromBaseWon=0;
+ return {state:base.state,productCount:products.length,missingFixedCostSkus,
+  productFixedCostWon:fixed===null?null:safe(fixed),sharedFixedCostWon:safe(shared),
+  totalFixedCostWon:totalFixed===null?null:safe(totalFixed),targetProfitWon:target===null?null:safe(target),
+  base,scenarios,actualProfitVerified:false,sharedCostDeductedOnce:true,
+  limitation:'Projected volume scenarios using the same supplied unit economics and period fixed costs. Check for duplicate cost allocation; settlement remains separate. No forecast or tax determination.'};
+}
 function sellerReview(input){
  obj(input,'input');const range=period(input.period),rows=list(input.products,'products',100);if(rows.length===0)throw new Error('At least one product is required');
  const seen=new Set(),warnings=[];
@@ -44,7 +95,14 @@ function sellerReview(input){
  const settlement=input.settlement==null?null:reconcile(input.settlement);
  if(!settlement)warnings.push({scope:'settlement',code:'missing-settlement'});
  else if(settlement.unmatchedCount>0)warnings.push({scope:'settlement',code:'settlement-mismatch'});
- return {schemaVersion:1,workflow:'seller-review',period:range,products,settlement,warnings,reviewRequired:true,networkCalled:false,ordersPlaced:false,limitations:['KRW inputs and fees are supplied by the user; current channel terms and tax treatment are not verified.','Product scenarios and reported settlement are separate; do not treat projected profit as realized profit or sum shared fixed costs twice.','Inventory output is a reorder-review suggestion, not a purchase authorization.']};
+ const portfolio=Object.hasOwn(input,'portfolio')?sellerPortfolio(input,products):null;
+ if(portfolio){
+  for(const sku of portfolio.missingFixedCostSkus)warnings.push({scope:sku,code:'portfolio-fixed-cost-missing'});
+  if(portfolio.state==='inputs-incomplete')warnings.push({scope:'portfolio',code:'portfolio-inputs-incomplete'});
+  if(portfolio.base.profitBeforeTaxWon!==null&&portfolio.base.profitBeforeTaxWon<0)warnings.push({scope:'portfolio',code:'portfolio-planned-loss'});
+  if(portfolio.base.targetVarianceWon!==null&&portfolio.base.targetVarianceWon<0)warnings.push({scope:'portfolio',code:'portfolio-target-shortfall'});
+ }
+ return {schemaVersion:1,workflow:'seller-review',period:range,products,settlement,warnings,...(portfolio?{portfolio}:{}),reviewRequired:true,networkCalled:false,ordersPlaced:false,limitations:['KRW inputs and fees are supplied by the user; current channel terms and tax treatment are not verified.','Product scenarios and reported settlement are separate; do not treat projected profit as realized profit or sum shared fixed costs twice.','Inventory output is a reorder-review suggestion, not a purchase authorization.']};
 }
 function launchReview(input){
  obj(input,'input');const asOf=date(input.asOf,'asOf');
@@ -95,6 +153,15 @@ export function workflowMarkdown(r){
  if(r.workflow==='seller-review'){
   lines.push('# 쇼핑몰 운영 종합 검토','',r.period.start+' ~ '+r.period.end,'','**입력 기반 시뮬레이션 · 실제 정산 및 발주 승인과 별도**','','## 상품별 단위 경제성','','| SKU | 단위 공헌이익 | 마진율 | 손익분기 수량 | 계획 손익 | 발주 검토 수량 |','|---|---:|---:|---:|---:|---:|');
   for(const p of r.products)lines.push('| '+cell(p.sku)+' | '+money(p.unitEconomics.contribution)+' | '+(p.unitEconomics.marginBps/100).toFixed(2)+'% | '+(p.unitEconomics.breakEvenUnits??'미도달')+' | '+money(p.scenario?.profitBeforeTaxWon??null)+' | '+(p.inventory?.suggestedOrderUnits??'미확인')+' |');
+  if(r.portfolio){
+   const p=r.portfolio;
+   lines.push('','## 전체 상품 판매량 시나리오','','- 상품 전용 고정비: '+money(p.productFixedCostWon),'- 공통 고정비 (한 번 차감): '+money(p.sharedFixedCostWon),'- 전체 고정비: '+money(p.totalFixedCostWon),'- 목표 계획 손익: '+money(p.targetProfitWon));
+   if(p.missingFixedCostSkus.length)lines.push('- 고정비 미입력 SKU: '+p.missingFixedCostSkus.map(cell).join(', '));
+   lines.push('','| 시나리오 | 상태 | 판매량 | 매출 | 공헌이익 | 계획 세전손익 | 목표 차이 | 기준 대비 |','|---|---|---:|---:|---:|---:|---:|---:|');
+   for(const s of [p.base,...p.scenarios])lines.push('| '+cell(s.scenarioId)+' | '+cell(s.state)+' | '+(s.plannedUnits??'미확인')+' | '+money(s.salesWon)+' | '+money(s.contributionWon)+' | '+money(s.profitBeforeTaxWon)+' | '+money(s.targetVarianceWon)+' | '+money(s.profitChangeFromBaseWon)+' |');
+   if(p.base.missingQuantitySkus.length)lines.push('','- 기준 판매량 미입력 SKU: '+p.base.missingQuantitySkus.map(cell).join(', '));
+   lines.push('','- 동일한 단위 경제성과 기간 고정비를 적용한 가정입니다. 실제 정산과 별도로 확인하세요.');
+  }
   lines.push('','## 정산 대사','');
   if(r.settlement)lines.push('- 기대 정산액: '+money(r.settlement.expectedWon),'- 입력 실정산액: '+money(r.settlement.actualWon),'- 차이: '+money(r.settlement.deltaWon),'- 불일치 주문: '+r.settlement.unmatchedCount+'건');
   else lines.push('- 정산 입력 없음.');

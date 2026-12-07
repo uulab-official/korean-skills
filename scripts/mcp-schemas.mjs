@@ -72,8 +72,10 @@ const piiCase=obj({
  expectedDecision:enumeration('allow-simulation','deny'),
  expectedReason:enumeration('policy-match','explicit-deny','no-active-permission','reason-not-allowed')
 },['actorId','screenId','fieldId','recordRef','requestId','asOf','expectedDecision']);
+const portfolioScenario=obj({id:identifier,quantities:arr(obj({sku:identifier,units:integer()}),100,1)});
+const sellerPortfolio=obj({sharedFixedCostWon:amount,targetProfitWon:amount,scenarios:arr(portfolioScenario,10)},['sharedFixedCostWon']);
 export const workflowSchemas={
- 'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement)},['period','products']),
+ 'seller-review':obj({period:obj({start:day,end:day}),products:arr(obj({sku:identifier,economics:seller,plannedUnits:nullable(integer()),inventory:nullable(inventory)},['sku','economics']),100,1),settlement:nullable(settlement),portfolio:sellerPortfolio},['period','products']),
  'launch-review':obj({asOf:day,items:checklist(launchKeys),files:nullable(auditFiles)},['asOf']),
  'pii-access-review':obj({policyRef:identifier,allowedReasons:piiPolicy.allowedReasons,permissions:piiPolicy.permissions,cases:arr(piiCase,100,1)})
 };

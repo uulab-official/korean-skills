@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.23.0 — preview
+- Added opt-in seller portfolio scenarios: explicit dedicated and shared fixed costs, missing-input guards, BigInt totals, target and baseline profit variances and up to ten complete SKU volume alternatives. Shared CLI/MCP/schema/report CSV, evidence scopes and manifest checks, preserving existing requests.
 - Added optional local-only pseudonymous references to the NTS adapter and offline review-business-status for normalized snapshot comparison by label, explicit missing/unavailable/new/absent states, opaque field changes and independent snapshot digest checks. Preserved unlabeled lookup output and added mock, CLI and extracted-runtime regressions; no identity or registration verdict.
 - Added bounded law-list pagination (up to five pages), sequential fail-fast lookup with count and version checks, and offline review-law-search for normalized single/range snapshots, as-of date classification, law-version grouping and optional digest comparison. Added mock, CLI and extracted-runtime tests. No actual legal applicability or source authentication claims.
 - Added offline holiday-business-days CLI: required month planning, strict normalized holiday snapshot checks, record/date reconciliation, custom exclusion union, monthly arithmetic using the existing helper and optional trusted snapshot digest. Added mock adapter integration, edge-case, CLI and extracted bundle regressions; no external retrieval or legal deadline claims.

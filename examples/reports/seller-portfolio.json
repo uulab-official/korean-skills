@@ -1,0 +1,131 @@
+{
+  "reportDate": "2026-12-04",
+  "input": {
+    "period": {
+      "start": "2026-11-01",
+      "end": "2026-11-30"
+    },
+    "products": [
+      {
+        "sku": "DEMO-001",
+        "economics": {
+          "price": 20000,
+          "costs": [
+            8000,
+            2500,
+            1000
+          ],
+          "feeRateBps": 500,
+          "rounding": "half-up",
+          "fixedCost": 75000
+        },
+        "plannedUnits": 20,
+        "inventory": {
+          "observedDays": 10,
+          "soldUnits": 50,
+          "stock": 12,
+          "incoming": 0,
+          "reserved": 2,
+          "leadDays": 3,
+          "safetyUnits": 5,
+          "packSize": 6
+        }
+      },
+      {
+        "sku": "DEMO-002",
+        "economics": {
+          "price": 10000,
+          "costs": [
+            4000
+          ],
+          "feeRateBps": 1000,
+          "rounding": "half-up",
+          "fixedCost": 20000
+        },
+        "plannedUnits": 10
+      }
+    ],
+    "settlement": {
+      "expected": [
+        {
+          "orderId": "A",
+          "won": 1000
+        },
+        {
+          "orderId": "B",
+          "won": 2000
+        }
+      ],
+      "transactions": [
+        {
+          "transactionId": "T1",
+          "orderId": "A",
+          "won": 1000
+        },
+        {
+          "transactionId": "T2",
+          "orderId": "B",
+          "won": 1900
+        }
+      ]
+    },
+    "portfolio": {
+      "sharedFixedCostWon": 30000,
+      "targetProfitWon": 100000,
+      "scenarios": [
+        {
+          "id": "growth",
+          "quantities": [
+            {
+              "sku": "DEMO-001",
+              "units": 30
+            },
+            {
+              "sku": "DEMO-002",
+              "units": 20
+            }
+          ]
+        },
+        {
+          "id": "slow",
+          "quantities": [
+            {
+              "sku": "DEMO-001",
+              "units": 8
+            },
+            {
+              "sku": "DEMO-002",
+              "units": 5
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sources": [
+    {
+      "ref": "SRC-COST",
+      "title": "합성 원가 확인 자료",
+      "kind": "internal",
+      "reviewedOn": "2026-12-04",
+      "reviewState": "user-reviewed",
+      "validFrom": "2026-11-01",
+      "validTo": "2026-11-30"
+    },
+    {
+      "ref": "SRC-FEE",
+      "title": "합성 수수료 근거 (실제 채널 기준 아님)",
+      "kind": "internal",
+      "reviewState": "unreviewed"
+    }
+  ],
+  "bindings": [
+    {
+      "scope": "product:DEMO-001:economics",
+      "sourceRefs": [
+        "SRC-COST",
+        "SRC-FEE"
+      ]
+    }
+  ]
+}

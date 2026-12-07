@@ -364,3 +364,5 @@ node scripts/ks.mjs check-input kr-quotation < skills/kr-quotation/assets/exampl
 법제처 목록의 최대 5페이지 범위 조회와 오프라인 기준일별 날짜 검토를 추가했다. 법령 ID별 버전 묶음, 공포일·시행일 구분, 불완전한 목록 표시 및 선택적 해시 대조를 지원한다. [사용법](docs/law-search-review.md). 실제 현행 법령 판단은 별도다.
 
 국세청 조회 결과에 가명 참조를 연결하고 `review-business-status`로 이전·현재 자료의 상태 기록을 비교한다. 배열 순서 변경, 조회 누락, 추가·제외 참조, 코드 변경을 구분하며 실제 사업자 동일성이나 거래 안전성을 판단하지 않는다. [사용 안내](docs/business-status-review.md).
+
+쇼핑몰 운영 복합 업무에 선택적 전체 상품 판매량 포트폴리오를 추가했다. 공통 고정비를 한 번 차감하고 목표 손익·최대 10개 판매량 대안·누락 입력을 검토한다. 기존 CLI/MCP와 보고서의 `portfolio.csv` 및 근거 연결을 지원한다. [가이드](docs/workflows.md).

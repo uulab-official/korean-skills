@@ -35,3 +35,14 @@ node scripts/ks.mjs workflow pii-access-review --markdown < examples/workflows/p
 ```
 
 공통 `policyRef`, `allowedReasons`, `permissions` (최대 1,000개) 및 `cases` (1–100개)를 입력한다. 각 시나리오는 가명 actorId, screenId, fieldId, recordRef, 고유 requestId, asOf, 선택 reasonCode와 필수 expectedDecision(`allow-simulation` 또는 `deny`), 선택 expectedReason을 가진다. 기존 권한 스킬과 같은 시뮬레이터로 각 요청을 평가하고 기대와 비교한다. 예상 외 허용, 예상 외 거부, 사유 불일치를 분리 집계한다. 예제에는 의도적인 불일치 3건이 포함된다. 실제 접근 허용, 로그 저장, 법적 적합성 판정은 수행하지 않는다. 원문 개인정보를 넣지 않는다. MCP 전체 프로필에서는 `kr_workflow_pii_access_review`를 사용한다. 모든 복합 업무는 CLI와 MCP에서 공통 스키마로 미등록 필드와 잘못된 입력 형식을 거부한다.
+
+## 전체 상품 판매량·손익 시나리오
+
+기존 `seller-review`에 선택적인 `portfolio` 객체를 지정한다. `sharedFixedCostWon`(필수, 0도 명시), `targetProfitWon`(선택), `scenarios`(선택, 최대 10개)를 지원한다. 상품별 `economics.fixedCost`는 해당 상품 전용 기간 고정비이며 공통 고정비에 이미 포함한 비용을 다시 넣지 않는다. 모든 SKU의 전용 고정비와 기준 `plannedUnits`를 명시해야 기준 합산 손익이 계산된다. 누락은 0으로 가정하지 않는다.
+
+```sh
+node scripts/ks.mjs workflow seller-review < examples/workflows/seller-portfolio.json
+node scripts/ks.mjs workflow seller-review --markdown < examples/workflows/seller-portfolio.json
+```
+
+각 대안 `scenarios`는 고유 `id`(대소문자 무시, base 예약)와 모든 SKU의 `quantities`(sku, units)를 명시한다. 판매가·단위 변동비·수수료·기간 고정비는 동일하게 유지하고 판매량만 변경한다. 매출, 변동비, 공헌이익, 전체 고정비 및 계획 세전손익, 목표 대비 차이(손익-목표), 기준 대비 차이를 산출한다. 공헌이익률 bps는 0 방향 정수 절사하며 매출 0이면 null이다. 공통 고정비는 전체 손익에서 한 번만 차감하고 상품별 손익은 이전과 동일한 입력 시나리오로 유지한다. 정산액을 계획 손익에 합치지 않는다. 안전 정수 범위를 초과하면 실패한다. 실제 판매 전망, 현행 수수료, 세금, 비용 중복 입력 여부는 별도 검토한다. 기존 portfolio 없는 요청과 결과는 유지한다.

@@ -82,3 +82,7 @@ node scripts/ks.mjs verify-report-input ../pii-review < examples/reports/pii-acc
 ```
 
 입력은 기존 개인정보 권한 시나리오 workflow와 동일하며, 증빙 범위는 `policy:<policyRef>`와 `case:<requestId>`이다. 정책 증빙은 전체 시나리오의 최초~최종 KST 날짜를 포함해야 하고 개별 증빙은 해당 시나리오 날짜를 포함해야 한다. 기준일 이후 KST 날짜는 계획 시나리오로 표시한다. 정책 검토와 기대값 불일치는 서로 다른 상태로 보존한다. 모든 시나리오, 불일치만 추린 CSV, 정책 요약을 출력한다. 불일치가 없으면 해당 CSV에 헤더만 출력한다. 실제 접근 허용, 로그 저장, 법적 적합성 인증은 하지 않는다. 총 6종의 보고서를 지원한다.
+
+### 판매량 포트폴리오 시나리오
+
+`node scripts/ks.mjs report seller-review < examples/reports/seller-portfolio.json`은 전체 상품 고정비·목표 및 판매량 시나리오 표를 추가한다. 명시적 새 출력 폴더 생성 시 `portfolio.csv`도 포함하고 기존 manifest/입력 재생성 검증을 적용한다. 선택적 증빙 범위는 `portfolio:costs`, `portfolio:base`, `portfolio:scenario:<id>`이다. 증빙 상태와 산술 결과는 분리한다. 실제 손익 및 비용 중복 여부를 인증하지 않는다.

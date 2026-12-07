@@ -181,6 +181,8 @@
 
 - [x] Pseudonymous business status snapshot review and comparison, reordered input support, missing-result separation and optional trusted digests
 
+- [x] Seller portfolio volume scenario analysis, explicit shared/dedicated costs, missing-input guards and report evidence/CSV integration
+
 ## 1.0 preparation
 - [ ] Additional official API adapters with rate limits and error handling
 - [ ] Richer HWPX editing and independently verified rendering
